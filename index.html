@@ -1205,6 +1205,19 @@ footer .footer-legal-links{justify-content:flex-end}
 }
 </style>
 </head>
+
+<style id="nowa-mobile-footer-left-align">
+@media(max-width:768px){
+ footer .foot{display:flex !important;flex-direction:column !important;align-items:flex-start !important;text-align:left !important;gap:12px !important}
+ footer .footer-brand,footer .visitor-counter,footer .foot>div:last-child{width:100% !important;max-width:100% !important;justify-self:start !important;align-self:flex-start !important;text-align:left !important;justify-content:flex-start !important}
+ footer .footer-brand{justify-content:flex-start !important}
+ footer .footer-brand>div{text-align:left !important}
+ footer .visitor-counter{display:flex !important;justify-content:flex-start !important;text-align:left !important;padding:0 !important}
+ footer .visitor-counter-lines{text-align:left !important}
+ footer .foot>div:last-child{text-align:left !important}
+ footer .footer-legal-links{justify-content:flex-start !important}
+}
+</style>
 <body>
 <div class="topline"></div>
 <header><img class="site-flag-gif" src="/img/bayrak.gif" alt="" aria-hidden="true"><div class="wrap nav">
@@ -2795,32 +2808,10 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
 
 <style id="nowa-context-menu-protection">
 html,body,img,svg,video{ -webkit-touch-callo
-<style id="nowa-mobile-footer-left-align">
-@media (max-width: 768px){
- body footer,
- body .site-footer,
- body .footer,
- body #footer{
-  text-align:left !important;
- }
- body footer .container,
- body .site-footer .container,
- body .footer .container,
- body #footer .container{
-  text-align:left !important;
- }
- body footer .container > *,
- body .site-footer .container > *,
- body .footer .container > *,
- body #footer .container > *{
-  text-align:left !important;
- }
-}
-</style>
-ut:none; }
-</style>
+
 <script id="nowa-context-menu-protection-script">
-(()=>{
- document.addEventListener("contextmenu",event=>event.preventDefault(),{capture:true});
-})();
+(()=>{document.addEventListener("contextmenu",event=>event.preventDefault(),{capture:true});})();
 </script>
+
+</body>
+</html>
