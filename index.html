@@ -2801,10 +2801,13 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
  let started=false;
  let userPaused=false;
  const start=()=>{
-  if(userPaused||!document.hasFocus())return;
+  if(userPaused||!document.hasFocus()||started)return;
   const attempt=audio.play();
   if(attempt&&typeof attempt.then==="function"){
-   attempt.then(()=>{started=true;}).catch(()=>{});
+   attempt.then(()=>{
+    started=true;
+    cleanupStartListeners();
+   }).catch(()=>{});
   }
  };
  const pauseForInactiveTab=()=>{
@@ -2818,10 +2821,14 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
   if(userPaused)return;
   start();
  };
+ const startEvents=["pointerdown","touchstart","keydown","click","wheel","scroll","mousemove"];
+ const cleanupStartListeners=()=>{
+  startEvents.forEach(type=>document.removeEventListener(type,resumeAfterInteraction,true));
+ };
  document.addEventListener("visibilitychange",pauseForInactiveTab);
  window.addEventListener("blur",pauseForInactiveTab);
  window.addEventListener("focus",pauseForInactiveTab);
- ["pointerdown","touchstart","keydown","click"].forEach(type=>document.addEventListener(type,resumeAfterInteraction,{capture:true,passive:true}));
+ startEvents.forEach(type=>document.addEventListener(type,resumeAfterInteraction,{capture:true,passive:true}));
  start();
 })();
 </script>
