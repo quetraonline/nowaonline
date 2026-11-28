@@ -343,7 +343,16 @@ body:has(.modalbg.open) .mobile-menu-toggle{opacity:0!important;visibility:hidde
 .launcher-platform{color:#ef8950;font-size:12px;font-weight:900;letter-spacing:.16em;margin-bottom:8px}
 .launcher-heading{font-family:Georgia,"Times New Roman",serif;font-size:clamp(27px,3.5vw,44px);line-height:1.08;letter-spacing:-.035em;margin:0;color:#f5f3f4;font-weight:900}
 .launcher-heading span{color:#ef5148}
-.launcher-heading-logo{display:flex;align-items:center;min-height:58px;margin:0 0 8px}.launcher-heading-logo img{display:block;width:min(310px,100%);max-height:90px;height:auto;object-fit:contain;object-position:left center}
+.launcher-brand-device-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 8px;min-width:0}
+.launcher-heading-logo{display:flex;align-items:center;min-height:58px;margin:0;flex:1;min-width:0}
+.launcher-heading-logo img{display:block;width:min(310px,100%);max-height:90px;height:auto;object-fit:contain;object-position:left center}
+.launcher-device-card{display:flex;align-items:center;gap:11px;flex:0 0 auto;min-width:188px;min-height:68px;padding:10px 14px;border:1px solid #ffffff20;border-radius:14px;background:rgba(19,20,25,.88);box-shadow:0 8px 22px #0003}
+.launcher-device-icon{display:grid;place-items:center;width:25px;height:25px;color:#f08b4e;flex:0 0 25px}
+.launcher-device-icon svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.launcher-device-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.launcher-device-copy small{color:#92919c;font-size:10px;font-weight:800;letter-spacing:.07em;line-height:1.25}
+.launcher-device-copy strong{color:#f1f0f3;font-size:14px;font-weight:850;line-height:1.3}
+@media(max-width:600px){.launcher-brand-device-row{gap:10px}.launcher-device-card{min-width:0;min-height:58px;padding:8px 9px;gap:7px;border-radius:11px}.launcher-device-icon{width:21px;height:21px;flex-basis:21px}.launcher-device-icon svg{width:20px;height:20px}.launcher-device-copy small{font-size:8px}.launcher-device-copy strong{font-size:11px}.launcher-heading-logo img{max-width:230px}}
 .launcher-tagline{margin:10px 0 22px;color:#c6c4cb;font-size:15px}
 .launcher-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .launcher-feature{min-height:112px;padding:14px 13px;border:1px solid #ffffff20;border-radius:14px;background:rgba(19,20,25,.83);display:flex;flex-direction:column;gap:5px}
@@ -583,7 +592,10 @@ body:has(.modalbg.open) .mobile-menu-toggle{opacity:0!important;visibility:hidde
  <div class="launcher-showcase">
   <div class="launcher-copy">
    <div class="launcher-platform">Android · İOS · APK</div>
-   <div class="launcher-heading-logo"><img src="/img/c12449a6-73d4-4bcd-8234-dd18147dc63c.png" alt="Nowa Online World logosu"></div>
+   <div class="launcher-brand-device-row">
+    <div class="launcher-heading-logo"><img src="/img/c12449a6-73d4-4bcd-8234-dd18147dc63c.png" alt="Nowa Online World logosu"></div>
+    <div class="launcher-device-card" id="launcherDeviceCard" aria-label="Algılanan cihaz"><span class="launcher-device-icon" id="launcherDeviceIcon" aria-hidden="true"></span><span class="launcher-device-copy"><small>ALGILANAN CİHAZ</small><strong id="launcherDeviceName">Cihaz algılanıyor</strong></span></div>
+   </div>
 
    <div class="launcher-features">
     <div class="launcher-feature launcher-feature-store-only launcher-badge-card"><a class="launcher-feature-store" href="https://play.google.com/store/apps/details?id=com.NOWAGames.NOWAOnlineWorldA" target="_blank" rel="noopener noreferrer" aria-label="Google Play üzerinden indir"><img src="/img/google-play.webp" alt="Google Play’den indir"></a></div>
@@ -1158,6 +1170,19 @@ document.addEventListener("click",async event=>{
   }
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>load().catch(e=>console.warn("Yayıncı kartları yüklenemedi:",e)),{once:true});else load().catch(e=>console.warn("Yayıncı kartları yüklenemedi:",e));
+})();
+</script>
+<script>
+(function(){
+ const ua=navigator.userAgent||"",platform=navigator.userAgentData?.platform||navigator.platform||"";
+ let name="Bilinmeyen cihaz",icon='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>';
+ if(/Android/i.test(ua)){name="Android";icon='<svg viewBox="0 0 24 24"><path d="M7 9 5.5 6.5M17 9l1.5-2.5M5 10h14v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9 10V8a3 3 0 0 1 6 0v2M8 13v3m8-3v3M3 12v4m18-4v4"/></svg>'}
+ else if(/iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(platform)&&navigator.maxTouchPoints>1)){name=/iPad/i.test(ua)?"iPad":"iPhone / iOS";icon='<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>'}
+ else if(/Windows/i.test(platform)||/Windows/i.test(ua)){name="Windows";icon='<svg viewBox="0 0 24 24"><path d="M3 5.5 10.5 4v7H3zm9-1.8L21 2v9h-9zM3 13h7.5v7L3 18.5zm9 0H21v9l-9-1.7z"/></svg>'}
+ else if(/Mac/i.test(platform)||/Macintosh/i.test(ua)){name="macOS";icon='<svg viewBox="0 0 24 24"><path d="M16.5 13c0-2 1.6-3 1.7-3.1a3.7 3.7 0 0 0-2.9-1.6c-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7a3.9 3.9 0 0 0-3.3 2c-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2s1.4-.6 2.5-.6 1.5.6 2.5.6 1.7-1 2.4-2"/></svg>'}
+ else if(/Linux/i.test(platform)||/Linux/i.test(ua)){name="Linux"}
+ const label=document.getElementById("launcherDeviceName"),symbol=document.getElementById("launcherDeviceIcon");
+ if(label)label.textContent=name;if(symbol)symbol.innerHTML=icon;
 })();
 </script>
 </body></html>
