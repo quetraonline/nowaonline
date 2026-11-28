@@ -2798,15 +2798,14 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
  audio.tabIndex=-1;
  audio.style.display="none";
  document.body.appendChild(audio);
- let started=false;
  let userPaused=false;
+ let hasUserInteracted=false;
  const start=()=>{
-  if(userPaused||!document.hasFocus()||started)return;
+  if(userPaused||document.hidden||!document.hasFocus()||!audio.paused)return;
   const attempt=audio.play();
   if(attempt&&typeof attempt.then==="function"){
    attempt.then(()=>{
-    started=true;
-    cleanupStartListeners();
+    if(hasUserInteracted)cleanupStartListeners();
    }).catch(()=>{});
   }
  };
@@ -2819,6 +2818,7 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
  };
  const resumeAfterInteraction=()=>{
   if(userPaused)return;
+  hasUserInteracted=true;
   start();
  };
  const startEvents=["pointerdown","touchstart","keydown","click","wheel","scroll","mousemove"];
