@@ -655,18 +655,14 @@ loadTopNextWeeklyEvent();
 setInterval(updateTopNextWeeklyEvent,1000);
 </script>
 <script>
+const liveCountDb=window.supabase.createClient("https://hfmosadynxpwkscvpard.supabase.co","sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S");
 async function refreshTopLivePublisherCount(){
  const output=document.getElementById("topLiveCount");
  if(!output)return;
  try{
-  if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Supabase istemcisi yüklenemedi");
-  const client=window.supabase.createClient(
-   "https://hfmosadynxpwkscvpard.supabase.co",
-   "sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S"
-  );
-  const publishedResult=await client.from("nowa_publishers").select("id").eq("is_published",true);
+  const publishedResult=await liveCountDb.from("nowa_publishers").select("id").eq("is_published",true);
   if(publishedResult.error)throw publishedResult.error;
-  const sessionsResult=await client.from("nowa_stream_sessions").select("publisher_id,platform").is("ended_at",null);
+  const sessionsResult=await liveCountDb.from("nowa_stream_sessions").select("publisher_id,platform").is("ended_at",null);
   if(sessionsResult.error)throw sessionsResult.error;
   const publishedIds=new Set((publishedResult.data||[]).map(row=>String(row.id)));
   const supportedPlatforms=new Set(["tiktok","twitch","youtube","kick"]);
@@ -677,7 +673,6 @@ async function refreshTopLivePublisherCount(){
    if(id&&publishedIds.has(id)&&supportedPlatforms.has(platform))livePublisherIds.add(id);
   });
   output.textContent=livePublisherIds.size+" yayıncı";
-  client.removeAllChannels?.();
  }catch(error){
   console.error("Üst bant canlı yayıncı sayacı hatası:",error);
   output.textContent="Sayaç yüklenemedi";
