@@ -369,6 +369,22 @@ body:has(.modalbg.open) .mobile-menu-toggle{opacity:0!important;visibility:hidde
 
 <style id="mobile-download-menu-styles">.mobile-download-menu{display:none!important}@media(max-width:700px){.mobile-download-menu{display:block!important;border-bottom:1px solid #ffffff18}.mobile-download-trigger{display:flex;align-items:center;gap:13px;width:100%;min-height:56px;padding:7px 4px;border:0;border-radius:0;background:transparent;color:#e8e9ed;text-align:left;font:inherit;font-size:15px;font-weight:800;line-height:1.25;cursor:pointer}.mobile-download-trigger>svg:first-child{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:#a6a6b3;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mobile-download-trigger:hover,.mobile-download-trigger:active,.mobile-download-trigger:focus,.mobile-download-menu.open .mobile-download-trigger{background:transparent;color:#e8e9ed;outline:none;box-shadow:none}.mobile-download-trigger:hover>svg:first-child,.mobile-download-trigger:active>svg:first-child,.mobile-download-trigger:focus>svg:first-child,.mobile-download-menu.open .mobile-download-trigger>svg:first-child{stroke:#a6a6b3}.mobile-download-chevron{width:17px;height:17px;margin-left:auto;fill:none;stroke:#a6a6b3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.mobile-download-menu.open .mobile-download-chevron{transform:rotate(180deg)}.mobile-download-options{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 8px 16px}.mobile-download-options[hidden]{display:none!important}.mobile-download-options a{display:flex;align-items:center;justify-content:center;flex:1;min-width:0;min-height:58px;padding:7px 9px;border:1px solid #ffffff1c;border-radius:10px;background:#171c25}.mobile-download-options a:active{border-color:#c9a24a;background:#202735}.mobile-download-options img{display:block;width:100%;max-width:148px;height:auto;object-fit:contain}}</style><style id="mobile-legal-menu-hide">@media(max-width:700px){#siteMenu>.menu-dropdown>a[href="/gizlilik-politikasi"],#siteMenu>.menu-dropdown>a[href="/kullanim-sartlari"]{display:none!important}}</style><style id="shared-mobile-hamburger-alignment">@media(max-width:700px){.mobile-menu-toggle{display:grid!important;place-items:center!important;box-sizing:border-box!important;position:fixed!important;top:10px!important;right:14px!important;left:auto!important;bottom:auto!important;transform:none!important;align-self:auto!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:1px solid #39414e!important;border-radius:12px!important;background:#171b23!important;color:#e8b95c!important;z-index:2147483000!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;}.mobile-menu-toggle svg{display:block!important;width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important;}body.mobile-menu-open .mobile-menu-toggle{visibility:hidden!important;opacity:0!important;pointer-events:none!important;}}</style>
 <style id="desktop-logo-menu-click-fix">@media(min-width:701px){#siteMenu{position:relative!important;z-index:50!important}#siteMenu>.brand-menu{pointer-events:auto!important;cursor:pointer!important;position:relative!important;z-index:51!important}#siteMenu>.menu-dropdown{z-index:50!important}#siteMenu.open>.menu-dropdown{opacity:1!important;visibility:visible!important;transform:translateY(0)!important;pointer-events:auto!important}}</style>
+<style id="nowa-footer-counter-fix">
+footer .foot{display:flex;justify-content:space-between;align-items:center;gap:18px;min-width:0}
+footer .footer-brand{flex:0 1 30%;min-width:0}
+footer .visitor-counter{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 auto;min-width:0;color:#aeb8c5;font-size:11px;text-align:center}
+footer .visitor-counter-lines{display:block;line-height:1.7}
+footer .visitor-counter strong{color:var(--gold);font-size:15px;font-variant-numeric:tabular-nums}
+footer .visitor-counter .visitor-icon{font-size:15px;flex:0 0 auto}
+footer .foot>div:last-child{flex:0 1 34%;min-width:0;text-align:right}
+@media(max-width:650px){
+ footer .foot{flex-direction:column;align-items:center;text-align:center;gap:12px}
+ footer .footer-brand{flex:0 0 auto}
+ footer .footer-brand>div{text-align:left}
+ footer .visitor-counter{flex:0 0 auto;max-width:100%;justify-content:center}
+ footer .foot>div:last-child{flex:0 0 auto;text-align:center}
+}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -446,23 +462,19 @@ body:has(.modalbg.open) .mobile-menu-toggle{opacity:0!important;visibility:hidde
   let visitorId=localStorage.getItem("nowa_online_visitor_id");
   if(!visitorId){visitorId=crypto.randomUUID();localStorage.setItem("nowa_online_visitor_id",visitorId)}
   const key="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
-  const response=await fetch("https://hfmosadynxpwkscvpard.supabase.co/rest/v1/rpc/register_nowa_site_visit_with_daily",{method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},body:JSON.stringify({p_visitor_id:visitorId}),cache:"no-store"});
+  const response=await fetch("https://hfmosadynxpwkscvpard.supabase.co/rest/v1/rpc/register_nowa_site_visit_with_daily",{
+   method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},
+   body:JSON.stringify({p_visitor_id:visitorId}),cache:"no-store"
+  });
   if(!response.ok)throw new Error("Sayaç isteği başarısız: HTTP "+response.status);
   const data=await response.json();
   totalOutput.textContent=Number(data.total||0).toLocaleString("tr-TR");
   todayOutput.textContent=Number(data.today||0).toLocaleString("tr-TR");
  }catch(error){
   console.warn("Ziyaretçi sayacı yüklenemedi:",error);
-  totalOutput.textContent="—";
-  todayOutput.textContent="—";
- }
-}put.textContent=Number(data||0).toLocaleString("tr-TR");
- }catch(error){
-  console.warn("Ziyaretçi sayacı yüklenemedi:",error);
-  output.textContent="—";
+  totalOutput.textContent="—";todayOutput.textContent="—";
  }
 }
-/* Eski scroll ile menüyü kapatan kod kaldırıldı; ortak mobil menü kontrolcüsü yönetiyor. */
 loadVisitorCount();
 </script><script id="nowa-gold-cursor">
 (() => {
