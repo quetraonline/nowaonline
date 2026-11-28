@@ -1254,3 +1254,12 @@ document.addEventListener("click",async event=>{
 
 </body>
 </html>
+
+<style id="nowa-context-menu-protection">
+html,body,img,svg,video{ -webkit-touch-callout:none; }
+</style>
+<script id="nowa-context-menu-protection-script">
+(()=>{
+ document.addEventListener("contextmenu",event=>event.preventDefault(),{capture:true});
+})();
+</script>
