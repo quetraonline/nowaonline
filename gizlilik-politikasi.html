@@ -668,13 +668,21 @@ async function refreshTopLivePublisherCount(){
  const output=document.getElementById("topLiveCount");
  if(!output)return;
  try{
+  // Ana sayfadaki loadLivePublisherPlatforms() ile aynı filtreleme:
+  // yalnızca yayında olan, yayınlanan yayıncılar ve desteklenen platformlar.
   const {data:published,error:publisherError}=await subpageDb.from("nowa_publishers").select("id").eq("is_published",true);
   if(publisherError)throw publisherError;
-  const ids=(published||[]).map(row=>String(row.id)).filter(Boolean);
-  if(!ids.length){output.textContent="0 yayıncı";return;}
-  const {data:sessions,error}=await subpageDb.from("nowa_stream_sessions").select("publisher_id,platform").is("ended_at",null).in("publisher_id",ids).in("platform",["TikTok","Twitch","YouTube","Kick"]);
+  const publishedIds=new Set((published||[]).map(row=>String(row.id)).filter(Boolean));
+  if(!publishedIds.size){output.textContent="0 yayıncı";return;}
+  const {data:sessions,error}=await subpageDb.from("nowa_stream_sessions").select("publisher_id,platform").is("ended_at",null);
   if(error)throw error;
-  const uniquePublishers=new Set((sessions||[]).map(row=>String(row.publisher_id)).filter(Boolean));
+  const supported=new Set(["tiktok","twitch","youtube","kick"]);
+  const uniquePublishers=new Set();
+  for(const row of sessions||[]){
+   const publisherId=String(row.publisher_id||"");
+   const platform=String(row.platform||"").toLowerCase();
+   if(publishedIds.has(publisherId)&&supported.has(platform))uniquePublishers.add(publisherId);
+  }
   output.textContent=uniquePublishers.size+" yayıncı";
  }catch(error){console.warn("Canlı yayıncı sayısı alınamadı:",error);}
 }
