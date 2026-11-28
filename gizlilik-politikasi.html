@@ -480,28 +480,7 @@ footer .footer-legal-links{justify-content:flex-end}
 <a href="/gizlilik-politikasi" style="color:#e8b95c;text-decoration:none;font-size:12px;display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>Gizlilik Politikası</a>
 <a href="/kullanim-sartlari" style="color:#e8b95c;text-decoration:none;font-size:12px;display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l4 4v14H4V3h4Z"/><path d="M16 3v5h5M8 12h8M8 16h8"/></svg>Kullanım Şartları</a>
 </div></div></div></footer>
-<button class="back-to-top" id="backToTop" type="button" aria-label="Yukarı çık" title="Yukarı çık"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/>async function loadVisitorCount(){
- const totalOutput=document.getElementById("visitorCount");
- const todayOutput=document.getElementById("todayVisitorCount");
- if(!totalOutput||!todayOutput)return;
- try{
-  let visitorId=localStorage.getItem("nowa_online_visitor_id");
-  if(!visitorId){visitorId=crypto.randomUUID();localStorage.setItem("nowa_online_visitor_id",visitorId)}
-  const key="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
-  const response=await fetch("https://hfmosadynxpwkscvpard.supabase.co/rest/v1/rpc/register_nowa_site_visit_with_daily",{
-   method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},
-   body:JSON.stringify({p_visitor_id:visitorId}),cache:"no-store"
-  });
-  if(!response.ok)throw new Error("Sayaç isteği başarısız: HTTP "+response.status);
-  const data=await response.json();
-  totalOutput.textContent=Number(data.total||0).toLocaleString("tr-TR");
-  todayOutput.textContent=Number(data.today||0).toLocaleString("tr-TR");
- }catch(error){
-  console.warn("Ziyaretçi sayacı yüklenemedi:",error);
-  totalOutput.textContent="—";todayOutput.textContent="—";
- }
-}
-loadVisitorCount();
+<button class="back-to-top" id="backToTop" type="button" aria-label="Yukarı çık" title="Yukarı çık"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/>loadVisitorCount();
 </script><script id="nowa-gold-cursor">
 (() => {
   const finePointer = window.matchMedia('(pointer: fine)');
@@ -849,5 +828,32 @@ setInterval(refreshTopLivePublisherCount,30000);
  window.addEventListener("resize",()=>{if(!desktop())close();},{passive:true});
 })();
 </script>
-<script id="mobile-download-menu-script">(()=>{const init=()=>{const b=document.getElementById("mobileDownloadToggle"),o=document.getElementById("mobileDownloadOptions"),m=document.getElementById("mobileDownloadMenu");if(!b||!o||b.dataset.ready==="1")return;b.dataset.ready="1";b.addEventListener("click",()=>{const open=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!open));o.hidden=open;m?.classList.toggle("open",!open);});};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script></body>
+<script id="mobile-download-menu-script">(()=>{const init=()=>{const b=document.getElementById("mobileDownloadToggle"),o=document.getElementById("mobileDownloadOptions"),m=document.getElementById("mobileDownloadMenu");if(!b||!o||b.dataset.ready==="1")return;b.dataset.ready="1";b.addEventListener("click",()=>{const open=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!open));o.hidden=open;m?.classList.toggle("open",!open);});};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script><script id="nowa-universal-visitor-counter">
+(async function(){
+ const total=document.getElementById("visitorCount");
+ const today=document.getElementById("todayVisitorCount");
+ if(!total||!today)return;
+ const key="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
+ try{
+  let id=localStorage.getItem("nowa_online_visitor_id");
+  if(!id){
+   if(window.crypto&&crypto.randomUUID)id=crypto.randomUUID();
+   else id="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
+   localStorage.setItem("nowa_online_visitor_id",id);
+  }
+  const response=await fetch("https://hfmosadynxpwkscvpard.supabase.co/rest/v1/rpc/register_nowa_site_visit_with_daily",{
+   method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},
+   body:JSON.stringify({p_visitor_id:id}),cache:"no-store"
+  });
+  if(!response.ok)throw new Error("HTTP "+response.status+" "+await response.text());
+  const data=await response.json();
+  total.textContent=Number(data.total??0).toLocaleString("tr-TR");
+  today.textContent=Number(data.today??0).toLocaleString("tr-TR");
+ }catch(error){
+  console.error("Ziyaretçi sayacı yüklenemedi:",error);
+  total.textContent="—";today.textContent="—";
+ }
+})();
+</script>
+</body>
 </html>
