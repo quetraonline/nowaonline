@@ -412,6 +412,27 @@ footer .footer-legal-links{justify-content:flex-end}
 }
 </style>
 </head>
+<style id="nowa-mobile-footer-left-align">
+@media (max-width: 768px) {
+  footer,
+  footer .foot,
+  footer .foot > *,
+  footer .footer-brand,
+  footer .visitor-counter,
+  footer .visitor-counter-lines,
+  footer .footer-legal-links {
+    text-align: left !important;
+    justify-content: flex-start !important;
+    justify-items: start !important;
+    align-items: flex-start !important;
+  }
+  footer .foot > * { width: 100%; }
+  footer .footer-legal-links { flex-wrap: wrap; }
+}
+</style>
+<style id="nowa-context-menu-protection">
+html, body, img, svg, video { -webkit-touch-callout: none; }
+</style>
 <body>
 <div class="topline"></div>
 <header><img class="site-flag-gif" src="/img/bayrak.gif" alt="" aria-hidden="true"><div class="wrap nav">
@@ -930,40 +951,10 @@ setInterval(refreshTopLivePublisherCount,30000);
  setInterval(load,300000);
 })();
 </script>
-
-
-
-</body>
-</html>
-
-<style id="nowa-mobile-footer-left-align">
-@media (max-width: 768px){
- body footer,
- body .site-footer,
- body .footer,
- body #footer{
-  text-align:left !important;
- }
- body footer .container,
- body .site-footer .container,
- body .footer .container,
- body #footer .container{
-  text-align:left !important;
- }
- body footer .container > *,
- body .site-footer .container > *,
- body .footer .container > *,
- body #footer .container > *{
-  text-align:left !important;
- }
-}
-</style>
-
-<style id="nowa-context-menu-protection">
-html,body,img,svg,video{ -webkit-touch-callout:none; }
-</style>
 <script id="nowa-context-menu-protection-script">
-(()=>{
- document.addEventListener("contextmenu",event=>event.preventDefault(),{capture:true});
+(() => {
+  document.addEventListener("contextmenu", event => event.preventDefault(), { capture: true });
 })();
 </script>
+</body>
+</html>
