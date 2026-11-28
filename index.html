@@ -2787,4 +2787,33 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
  }
 })();
 </script>
+<script id="nowa-background-music">
+(()=>{
+ const audio=document.createElement("audio");
+ audio.src="/img/town.mp3";
+ audio.loop=true;
+ audio.preload="auto";
+ audio.volume=0.25;
+ audio.setAttribute("aria-hidden","true");
+ audio.tabIndex=-1;
+ audio.style.display="none";
+ document.body.appendChild(audio);
+ let started=false;
+ const start=()=>{
+  if(started)return;
+  const attempt=audio.play();
+  if(attempt&&typeof attempt.then==="function"){
+   attempt.then(()=>{
+    started=true;
+    cleanup();
+   }).catch(()=>{});
+  }
+ };
+ const cleanup=()=>{
+  ["pointerdown","touchstart","keydown","click"].forEach(type=>document.removeEventListener(type,start,true));
+ };
+ ["pointerdown","touchstart","keydown","click"].forEach(type=>document.addEventListener(type,start,{capture:true,passive:true}));
+ start();
+})();
+</script>
 </body></html>
