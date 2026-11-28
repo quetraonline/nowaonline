@@ -635,12 +635,11 @@ function updateTopNextWeeklyEvent(){
 async function loadTopNextWeeklyEvent(){
  const ids=["topNextEventName","topNextEventTime","topNextEventCountdown","topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown"];
  const [name,time,timer,sName,sTime,sTimer]=ids.map(id=>document.getElementById(id));
+ if(ids.some(id=>!document.getElementById(id)))return;
  try{
-  const response=await fetch(SUBPAGE_SUPABASE_URL+"/rest/v1/nowa_game_events?select=*&is_active=eq.true&order=sort_order.asc,start_time.asc",{headers:{apikey:SUBPAGE_SUPABASE_KEY,Authorization:"Bearer "+SUBPAGE_SUPABASE_KEY},cache:"no-store"});
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  const data=await response.json();
-  if(!Array.isArray(data))throw new Error("Etkinlik verisi geçersiz");
-  gameEventsCache=data;
+  const {data,error}=await subpageDb.from("nowa_game_events").select("*").eq("is_active",true).order("sort_order").order("start_time");
+  if(error)throw error;
+  gameEventsCache=Array.isArray(data)?data:[];
   updateTopNextWeeklyEvent();
  }catch(error){
   console.warn("Üst alan etkinlikleri yüklenemedi:",error);
