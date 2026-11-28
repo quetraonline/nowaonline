@@ -858,5 +858,58 @@ setInterval(refreshTopLivePublisherCount,30000);
  }
 })();
 </script>
+<script id="legal-page-top-event-ticker-fix">
+(()=> {
+ const url="https://hfmosadynxpwkscvpard.supabase.co/rest/v1/nowa_game_events?select=section,weekday,event_name,event_title,start_time,is_active&is_active=eq.true&order=sort_order.asc,start_time.asc";
+ const key="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
+ const ids={weekly:["topNextEventName","topNextEventTime","topNextEventCountdown"],special:["topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown"]};
+ const nodes={};
+ for(const group of Object.keys(ids))nodes[group]=ids[group].map(id=>document.getElementById(id));
+ if(Object.values(nodes).some(group=>group.some(node=>!node)))return;
+ const dayNames={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+ let events=[];
+ const clock=()=>{
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Istanbul",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const val=k=>parts.find(p=>p.type===k)?.value||"0";
+  return {day:dayNames[val("weekday")],seconds:Number(val("hour"))*3600+Number(val("minute"))*60+Number(val("second"))};
+ };
+ const seconds=value=>{const p=String(value||"00:00").split(":").map(Number);return (p[0]||0)*3600+(p[1]||0)*60+(p[2]||0)};
+ const paint=()=>{
+  const now=clock();
+  for(const group of ["weekly","special"]){
+   const [name,time,countdown]=nodes[group];
+   const candidates=events.filter(e=>e.section===group&&e.start_time).map(e=>{
+    const start=seconds(e.start_time),weekday=Number(e.weekday);
+    let remaining=((weekday-now.day+7)%7)*86400+start-now.seconds;
+    if(group==="special"&&start<21600)remaining-=86400;
+    if(remaining<=0)remaining+=604800;
+    return {event:e,remaining};
+   }).sort((a,b)=>a.remaining-b.remaining);
+   const item=candidates[0];
+   if(!item){name.textContent="Etkinlik bulunmuyor";time.textContent="--:--";countdown.textContent="--:--:--";continue;}
+   name.textContent=item.event.event_title||item.event.event_name||"Etkinlik";
+   time.textContent=String(item.event.start_time).slice(0,5);
+   const h=Math.floor(item.remaining/3600),m=Math.floor(item.remaining%3600/60),s=item.remaining%60;
+   countdown.textContent=[h,m,s].map(v=>String(v).padStart(2,"0")).join(":");
+  }
+ };
+ const load=async()=>{
+  try{
+   const response=await fetch(url,{headers:{apikey:key,Authorization:"Bearer "+key},cache:"no-store"});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const data=await response.json();
+   if(!Array.isArray(data))throw new Error("Etkinlik verisi geçersiz");
+   events=data;
+   paint();
+  }catch(error){
+   console.error("Üst bilgi şeridi etkinlikleri yüklenemedi:",error);
+   for(const group of Object.keys(nodes)){nodes[group][0].textContent="Etkinlik bilgisi alınamadı";nodes[group][1].textContent="--:--";nodes[group][2].textContent="--:--:--";}
+  }
+ };
+ load();
+ setInterval(paint,1000);
+ setInterval(load,300000);
+})();
+</script>
 </body>
 </html>
