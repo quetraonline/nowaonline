@@ -383,6 +383,32 @@ footer .foot>div:last-child{flex:0 1 34%;min-width:0;text-align:right}
  footer .foot>div:last-child{flex:0 0 auto;text-align:center}
 }
 </style>
+<style id="nowa-footer-alignment-fix">
+/* Footer hizalaması: masaüstünde üç dengeli sütun, mobilde ortalı dikey düzen */
+footer .foot{
+ display:grid !important;
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ align-items:center;
+ column-gap:24px;
+ row-gap:12px;
+}
+footer .footer-brand{justify-self:start;min-width:0}
+footer .visitor-counter{justify-self:center;min-width:0;max-width:100%;white-space:normal}
+footer .foot>div:last-child{justify-self:end;text-align:right;min-width:0}
+footer .footer-legal-links{justify-content:flex-end}
+@media(max-width:900px){
+ footer .foot{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+ footer .footer-brand,footer .visitor-counter,footer .foot>div:last-child{justify-self:center;text-align:center}
+ footer .footer-brand{justify-content:center}
+ footer .visitor-counter{justify-content:center}
+ footer .foot>div:last-child{ text-align:center }
+ footer .footer-legal-links{justify-content:center}
+}
+@media(max-width:420px){
+ footer .visitor-counter{max-width:100%;padding:0 8px}
+ footer .visitor-counter-lines{overflow-wrap:anywhere}
+}
+</style>
 </head>
 <body><div class="topline"></div>
 <header><img class="site-flag-gif" src="/img/bayrak.gif" alt="" aria-hidden="true"><div class="wrap nav">
