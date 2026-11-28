@@ -1133,35 +1133,7 @@ setInterval(refreshTopLivePublisherCount,30000);
 })();
 </script>
 
-<style id="nowa-falling-leaves-style">
-#nowa-falling-leaves{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9999;contain:strict}
-#nowa-falling-leaves .falling-leaf{position:absolute;top:-48px;width:var(--leaf-size);height:var(--leaf-size);object-fit:contain;opacity:var(--leaf-opacity);animation:nowa-leaf-fall var(--fall-duration) linear var(--fall-delay) infinite;will-change:transform}
-@keyframes nowa-leaf-fall{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}25%{transform:translate3d(var(--drift),25vh,0) rotate(100deg)}50%{transform:translate3d(calc(var(--drift)*-.65),55vh,0) rotate(210deg)}75%{transform:translate3d(var(--drift),82vh,0) rotate(300deg)}100%{transform:translate3d(0,115vh,0) rotate(420deg)}}
-@media(prefers-reduced-motion:reduce){#nowa-falling-leaves{display:none}}
-</style>
-<script id="nowa-falling-leaves-script">
-(()=>{
- const addLeaves=()=>{
-  if(document.getElementById("nowa-falling-leaves"))return;
-  const layer=document.createElement("div");
-  layer.id="nowa-falling-leaves";
-  layer.setAttribute("aria-hidden","true");
-  for(let i=0;i<12;i++){
-   const leaf=document.createElement("img");
-   leaf.className="falling-leaf";leaf.src="/img/leaf.svg";leaf.alt="";leaf.draggable=false;
-   leaf.style.left=(Math.random()*100)+"%";
-   leaf.style.setProperty("--leaf-size",(16+Math.random()*19)+"px");
-   leaf.style.setProperty("--leaf-opacity",(0.65+Math.random()*0.3).toFixed(2));
-   leaf.style.setProperty("--fall-duration",(19+Math.random()*13)+"s");
-   leaf.style.setProperty("--fall-delay",(-Math.random()*30)+"s");
-   leaf.style.setProperty("--drift",(-85+Math.random()*170)+"px");
-   layer.appendChild(leaf);
-  }
-  document.body.appendChild(layer);
- };
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addLeaves,{once:true});else addLeaves();
-})();
-</script>
+
 
 </body>
 </html>
