@@ -44,7 +44,7 @@ header .menu-dropdown{z-index:40}
 
 
 
-footer{border-top:1px solid #ffffff12;padding:27px 0 35px;color:#8994a3;font-size:11px}.foot{display:flex;justify-content:space-between;gap:15px;align-items:center}.footer-brand{display:flex;align-items:center;gap:11px}.footer-brand .mark{width:38px;height:38px;flex:0 0 38px}\n.mark img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;user-drag:none}.foot b{color:#e7c16e;letter-spacing:.12em}.visitor-counter{display:flex;align-items:center;justify-content:center;gap:7px;color:#aeb8c5;font-size:11px;text-align:center}.visitor-counter strong{color:var(--gold);font-size:15px;font-variant-numeric:tabular-nums}.visitor-counter .visitor-icon{font-size:15px}@media(max-width:650px){.foot{flex-direction:column;align-items:flex-start;text-align:left;gap:12px}.footer-brand{align-self:flex-start}.footer-brand>div{text-align:left}.visitor-counter{justify-content:flex-start;text-align:left}.footer-legal-links{justify-content:flex-start;text-align:left}}
+footer{border-top:1px solid #ffffff12;padding:27px 0 35px;color:#8994a3;font-size:11px}.foot{display:flex;justify-content:space-between;gap:15px;align-items:center}.footer-brand{display:flex;align-items:center;gap:11px}.footer-brand .mark{width:38px;height:38px;flex:0 0 38px}\n.mark img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;user-drag:none}.foot b{color:#e7c16e;letter-spacing:.12em}.visitor-counter{display:flex;align-items:center;justify-content:center;gap:8px;color:#aeb8c5;font-size:11px;text-align:center}.visitor-counter-lines{display:block;line-height:1.7}.visitor-counter strong{color:var(--gold);font-size:15px;font-variant-numeric:tabular-nums}.visitor-counter .visitor-icon{font-size:15px;flex:0 0 auto}@media(max-width:650px){.foot{flex-direction:column;align-items:flex-start;text-align:left;gap:12px}.footer-brand{align-self:flex-start}.footer-brand>div{text-align:left}.visitor-counter{justify-content:flex-start;text-align:left}.footer-legal-links{justify-content:flex-start;text-align:left}}
 
 
 main{padding:18px 0 76px}
@@ -425,25 +425,29 @@ body:has(.modalbg.open) .mobile-menu-toggle{opacity:0!important;visibility:hidde
 </section>
 </div>
 </main>
-<footer><div class="wrap foot"><div class="footer-brand"><span class="mark"><img src="https://a.favicon.im/nowaonlineworld.com?larger=true" alt="Nowa Online World favicon"></span><div><b>NOWA ONLINE WORLD</b><div>Nowa Online topluluğunun yayıncıları.</div></div></div><div class="visitor-counter"><span class="visitor-icon" aria-hidden="true">👥</span><span>Bu siteyi <strong id="visitorCount">...</strong> kişi ziyaret etti</span></div><div>© 2024 NowaOnlineWorld.tv - Tüm hakları saklıdır.<div class="footer-legal-links" style="margin-top:5px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<footer><div class="wrap foot"><div class="footer-brand"><span class="mark"><img src="https://a.favicon.im/nowaonlineworld.com?larger=true" alt="Nowa Online World favicon"></span><div><b>NOWA ONLINE WORLD</b><div>Nowa Online topluluğunun yayıncıları.</div></div></div><div class="visitor-counter"><span class="visitor-icon" aria-hidden="true">👥</span><div class="visitor-counter-lines">Siteyi bugün <strong id="todayVisitorCount">...</strong> kişi, toplamda <strong id="visitorCount">...</strong> kişi ziyaret etti.</div></div><div>© 2024 NowaOnlineWorld.tv - Tüm hakları saklıdır.<div class="footer-legal-links" style="margin-top:5px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
 <a href="/gizlilik-politikasi" style="color:#e8b95c;text-decoration:none;font-size:12px;display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>Gizlilik Politikası</a>
 <a href="/kullanim-sartlari" style="color:#e8b95c;text-decoration:none;font-size:12px;display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l4 4v14H4V3h4Z"/><path d="M16 3v5h5M8 12h8M8 16h8"/></svg>Kullanım Şartları</a>
 </div></div></div></footer>
-<button class="back-to-top" id="backToTop" type="button" aria-label="Yukarı çık" title="Yukarı çık"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-
-<script>
-const SUPABASE_URL="https://hfmosadynxpwkscvpard.supabase.co";
-const SUPABASE_KEY="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
-async function loadVisitorCount(){
- const output=document.getElementById("visitorCount");
- if(!output)return;
+<button class="back-to-top" id="backToTop" type="button" aria-label="Yukarı çık" title="Yukarı çık"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/>async function loadVisitorCount(){
+ const totalOutput=document.getElementById("visitorCount");
+ const todayOutput=document.getElementById("todayVisitorCount");
+ if(!totalOutput||!todayOutput)return;
  try{
   let visitorId=localStorage.getItem("nowa_online_visitor_id");
   if(!visitorId){visitorId=crypto.randomUUID();localStorage.setItem("nowa_online_visitor_id",visitorId)}
-  const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/register_nowa_site_visit",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({p_visitor_id:visitorId})});
+  const key="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
+  const response=await fetch("https://hfmosadynxpwkscvpard.supabase.co/rest/v1/rpc/register_nowa_site_visit_with_daily",{method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},body:JSON.stringify({p_visitor_id:visitorId}),cache:"no-store"});
   if(!response.ok)throw new Error("Sayaç isteği başarısız: HTTP "+response.status);
   const data=await response.json();
-  output.textContent=Number(data||0).toLocaleString("tr-TR");
+  totalOutput.textContent=Number(data.total||0).toLocaleString("tr-TR");
+  todayOutput.textContent=Number(data.today||0).toLocaleString("tr-TR");
+ }catch(error){
+  console.warn("Ziyaretçi sayacı yüklenemedi:",error);
+  totalOutput.textContent="—";
+  todayOutput.textContent="—";
+ }
+}put.textContent=Number(data||0).toLocaleString("tr-TR");
  }catch(error){
   console.warn("Ziyaretçi sayacı yüklenemedi:",error);
   output.textContent="—";
