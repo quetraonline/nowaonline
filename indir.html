@@ -762,7 +762,7 @@ function getNowaVisitorUuid(){
   const hex=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
   id=hex.slice(0,8)+"-"+hex.slice(8,12)+"-"+hex.slice(12,16)+"-"+hex.slice(16,20)+"-"+hex.slice(20);
  }else{
-  id="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/loadVisitorCount();
+  id="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/
 document.getElementById("contactForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;const button=f.querySelector('button[type="submit"]');const status=document.getElementById("formStatus");button.disabled=true;button.textContent="Gönderiliyor...";status.textContent="Mesajınız gönderiliyor...";status.style.color="#e8b95c";try{const response=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.name.value,email:f.email.value,subject:f.subject.value,message:f.message.value,website:f.website.value})});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.message||"Mesaj gönderilemedi.");status.textContent="Mesajınız başarıyla gönderildi. Teşekkür ederiz.";status.style.color="#72d6a0";f.reset()}catch(error){status.textContent=error.message||"Bir hata oluştu. Lütfen tekrar deneyin.";status.style.color="#ff8585"}finally{button.disabled=false;button.textContent="Mesajı gönder"}});
 </script><button class="back-to-top" id="backToTop" type="button" aria-label="Yukarı çık" title="Yukarı çık"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><script></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
