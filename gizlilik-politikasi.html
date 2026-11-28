@@ -667,26 +667,29 @@ setInterval(updateTopNextWeeklyEvent,1000);
 async function refreshTopLivePublisherCount(){
  const output=document.getElementById("topLiveCount");
  if(!output)return;
- output.textContent="Yükleniyor...";
  try{
-  const [{data:published,error:publisherError},{data:sessions,error:sessionError}]=await Promise.all([
-   subpageDb.from("nowa_publishers").select("id").eq("is_published",true),
-   subpageDb.from("nowa_stream_sessions").select("publisher_id,platform").is("ended_at",null)
-  ]);
-  if(publisherError)throw publisherError;
-  if(sessionError)throw sessionError;
-  const publishedIds=new Set((published||[]).map(row=>String(row.id)));
-  const supported=new Set(["tiktok","twitch","youtube","kick"]);
-  const livePublishers=new Set();
-  for(const row of sessions||[]){
+  if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Supabase istemcisi yüklenemedi");
+  const client=window.supabase.createClient(
+   "https://hfmosadynxpwkscvpard.supabase.co",
+   "sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S"
+  );
+  const publishedResult=await client.from("nowa_publishers").select("id").eq("is_published",true);
+  if(publishedResult.error)throw publishedResult.error;
+  const sessionsResult=await client.from("nowa_stream_sessions").select("publisher_id,platform").is("ended_at",null);
+  if(sessionsResult.error)throw sessionsResult.error;
+  const publishedIds=new Set((publishedResult.data||[]).map(row=>String(row.id)));
+  const supportedPlatforms=new Set(["tiktok","twitch","youtube","kick"]);
+  const livePublisherIds=new Set();
+  (sessionsResult.data||[]).forEach(row=>{
    const id=String(row.publisher_id||"");
    const platform=String(row.platform||"").trim().toLowerCase();
-   if(id&&publishedIds.has(id)&&supported.has(platform))livePublishers.add(id);
-  }
-  output.textContent=livePublishers.size+" yayıncı";
+   if(id&&publishedIds.has(id)&&supportedPlatforms.has(platform))livePublisherIds.add(id);
+  });
+  output.textContent=livePublisherIds.size+" yayıncı";
+  client.removeAllChannels?.();
  }catch(error){
-  console.error("Canlı yayıncı sayısı alınamadı:",error);
-  output.textContent="— yayıncı";
+  console.error("Üst bant canlı yayıncı sayacı hatası:",error);
+  output.textContent="Sayaç yüklenemedi";
  }
 }
 refreshTopLivePublisherCount();
