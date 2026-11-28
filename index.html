@@ -2423,6 +2423,14 @@ async function loadVisitorCount(){
  }
 }
 loadVisitorCount();
+// Ana sayfa içeriklerini yükle
+loadPublishers();
+loadSocialLinks();
+loadGameEvents();
+loadAnnouncement();
+loadGameEventsSectionVisibility();
+loadFlagVisibility();
+loadLogoFlagVisibility();
 const tiktokConnectionStatus=new URLSearchParams(location.search).get("tiktok_connection");
 if(tiktokConnectionStatus){
  const messages={success:"TikTok hesabı başarıyla bağlandı.",cancelled:"TikTok hesap bağlantısı iptal edildi.",invalid_state:"Güvenlik doğrulaması başarısız oldu. Yeniden deneyin.",failed:"TikTok hesabı bağlanamadı. Hesap adı ve izinleri kontrol edin."};
