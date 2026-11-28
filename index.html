@@ -1206,17 +1206,27 @@ footer .footer-legal-links{justify-content:flex-end}
 </style>
 </head>
 
+
 <style id="nowa-mobile-footer-left-align">
-@media(max-width:768px){
- footer .foot{display:flex !important;flex-direction:column !important;align-items:flex-start !important;text-align:left !important;gap:12px !important}
- footer .footer-brand,footer .visitor-counter,footer .foot>div:last-child{width:100% !important;max-width:100% !important;justify-self:start !important;align-self:flex-start !important;text-align:left !important;justify-content:flex-start !important}
- footer .footer-brand{justify-content:flex-start !important}
- footer .footer-brand>div{text-align:left !important}
- footer .visitor-counter{display:flex !important;justify-content:flex-start !important;text-align:left !important;padding:0 !important}
- footer .visitor-counter-lines{text-align:left !important}
- footer .foot>div:last-child{text-align:left !important}
- footer .footer-legal-links{justify-content:flex-start !important}
+@media (max-width: 768px) {
+  footer,
+  footer .foot,
+  footer .foot > *,
+  footer .footer-brand,
+  footer .visitor-counter,
+  footer .visitor-counter-lines,
+  footer .footer-legal-links {
+    text-align: left !important;
+    justify-content: flex-start !important;
+    justify-items: start !important;
+    align-items: flex-start !important;
+  }
+  footer .foot > * { width: 100%; }
+  footer .footer-legal-links { flex-wrap: wrap; }
 }
+</style>
+<style id="nowa-context-menu-protection">
+html, body, img, svg, video { -webkit-touch-callout: none; }
 </style>
 <body>
 <div class="topline"></div>
@@ -2800,6 +2810,10 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
  }
 })();
 </script>
-<script id="nowa-context-menu-protection-script">(()=>{document.addEventListener("contextmenu",event=>event.preventDefault(),{capture:true});})();</script>
+<script id="nowa-context-menu-protection-script">
+(() => {
+  document.addEventListener("contextmenu", event => event.preventDefault(), { capture: true });
+})();
+</script>
 </body>
 </html>
