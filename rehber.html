@@ -922,5 +922,24 @@ setInterval(refreshTopLivePublisherCount,30000);
   document.addEventListener("contextmenu", event => event.preventDefault(), { capture: true });
 })();
 </script>
+<script id="nowa-devtools-shortcut-protection">
+(() => {
+  document.addEventListener("keydown", (event) => {
+    const key = (event.key || "").toLowerCase();
+    const blocked =
+      key === "f12" ||
+      (event.ctrlKey && event.shiftKey && ["i", "j", "c"].includes(key)) ||
+      (event.ctrlKey && key === "u");
+    if (blocked) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === "function") {
+        event.stopImmediatePropagation();
+      }
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
