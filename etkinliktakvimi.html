@@ -1058,6 +1058,7 @@ setInterval(refreshTopLivePublisherCount,30000);
 </bo
 
 dy></ht
+
 <style id="nowa-falling-leaves-style">
 #nowa-falling-leaves{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9999;contain:strict}
 #nowa-falling-leaves .falling-leaf{position:absolute;top:-48px;width:var(--leaf-size);height:var(--leaf-size);object-fit:contain;opacity:var(--leaf-opacity);animation:nowa-leaf-fall var(--fall-duration) linear var(--fall-delay) infinite;will-change:transform}
@@ -1077,8 +1078,8 @@ dy></ht
    leaf.style.left=(Math.random()*100)+"%";
    leaf.style.setProperty("--leaf-size",(16+Math.random()*19)+"px");
    leaf.style.setProperty("--leaf-opacity",(0.65+Math.random()*0.3).toFixed(2));
-   leaf.style.setProperty("--fall-duration",(9+Math.random()*10)+"s");
-   leaf.style.setProperty("--fall-delay",(-Math.random()*19)+"s");
+   leaf.style.setProperty("--fall-duration",(19+Math.random()*13)+"s");
+   leaf.style.setProperty("--fall-delay",(-Math.random()*30)+"s");
    leaf.style.setProperty("--drift",(-85+Math.random()*170)+"px");
    layer.appendChild(leaf);
   }
@@ -1087,4 +1088,6 @@ dy></ht
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addLeaves,{once:true});else addLeaves();
 })();
 </script>
-ml>
+
+</body>
+</html>
