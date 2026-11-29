@@ -454,6 +454,7 @@ header .menu-dropdown{z-index:40}
 .game-event-row.is-next .game-event-status{background:#75501b;color:#ffe29a}
 .game-event-row.is-next .game-event-status{font-size:12px;font-weight:950;letter-spacing:.25px;padding:6px 9px;color:#fff0c2;text-shadow:0 1px 2px #000;min-width:0;text-align:center;box-shadow:0 0 0 1px rgba(255,255,255,.18);line-height:1.2}
 .game-events-empty{padding:13px 8px;color:#9aa5b4;font-size:11px;text-align:center}
+#specialEventsList .game-events-empty{padding:24px 12px;border:1px dashed #394657;border-radius:12px;color:#9aa5b4;font-size:12px;text-align:center;min-height:70px;display:flex;align-items:center;justify-content:center}
 .game-events-timezone{margin-top:8px;color:#aab4c1;font-size:10px;text-align:right}
 /* Etkinlik alanındaki metinleri daha okunaklı yap */
 .game-events-panel-head h3{font-size:16px;text-shadow:0 1px 2px #000}
@@ -2195,7 +2196,7 @@ function renderGameEvents(){
     day.textContent=new Intl.DateTimeFormat("tr-TR",{timeZone:"Etc/GMT-3",day:"numeric",month:"long",weekday:"long"}).format(date);
    }
    if(!selected.length){
-    list.innerHTML='<div class="game-events-empty">Planlanmış özel etkinlik bulunmuyor.</div>'+specialDayDownloadMarkup(displayWeekday);
+    list.innerHTML='<div class="game-events-empty">Bu gün için planlanmış etkinlik bulunmuyor.</div>'+specialDayDownloadMarkup(displayWeekday);
    }else{
     list.innerHTML=selected.map(e=>{
      const remaining=e._live?e._left:e._remaining;
