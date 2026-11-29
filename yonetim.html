@@ -947,7 +947,7 @@ html.admin-route #modal .admin-activity-refresh{width:32px;height:32px;min-heigh
 html.admin-route #modal .admin-activity-list{display:grid;gap:0}
 html.admin-route #modal .admin-activity-item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #293442;min-width:0}
 html.admin-route #modal .admin-activity-item:last-child{border-bottom:0}
-html.admin-route #modal .admin-activity-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:1px solid #51432d;border-radius:8px;background:#282219;color:var(--gold);font-size:17px;font-weight:900}
+html.admin-route #modal .admin-activity-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #66502e;border-radius:9px;background:linear-gradient(145deg,#302719,#191b20);color:var(--gold);box-shadow:inset 0 1px 0 #ffffff0d,0 2px 7px #0003}html.admin-route #modal .admin-activity-icon svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html.admin-route #modal .admin-activity-copy{display:grid;gap:4px;min-width:0;flex:1}
 html.admin-route #modal .admin-activity-copy strong{font-size:11px;color:#e8edf3;font-weight:800;overflow-wrap:anywhere}
 html.admin-route #modal .admin-activity-copy small{font-size:10px;color:var(--muted)}
@@ -1973,12 +1973,18 @@ async function loadAdminActivity(){
  const {data,error}=await db.from("nowa_admin_activity_log").select("id,action,entity_type,entity_name,description,actor_email,created_at").order("created_at",{ascending:false}).limit(8);
  if(error){root.innerHTML='<div class="admin-activity-empty">İşlem geçmişi yüklenemedi: '+esc(error.message)+'</div>';return}
  if(!data?.length){root.innerHTML='<div class="admin-activity-empty">Henüz kaydedilmiş bir yönetim işlemi yok. Bundan sonra yapılan değişiklikler burada görünecek.</div>';return}
- const icons={create:"plus",update:"edit",delete:"trash-2",settings:"sliders-horizontal",refresh:"refresh-cw"};
+ const activityIcons={
+  create:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  update:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>',
+  delete:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>',
+  settings:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.9.1 1.7 1.7 0 0 0-.8 1.5v.2h-3.4v-.2a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.2.1-1.7-2.9.2-.1a1.7 1.7 0 0 0 .6-1.8 1.7 1.7 0 0 0-1.4-1.1H6v-3.4h.2a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.2 2.9-1.7.1.2a1.7 1.7 0 0 0 1.8.6 1.7 1.7 0 0 0 1.1-1.4V5h3.4v.2a1.7 1.7 0 0 0 1.1 1.6 1.7 1.7 0 0 0 1.8-.3l.2-.1 1.7 2.9-.2.1a1.7 1.7 0 0 0-.6 1.8 1.7 1.7 0 0 0 1.4 1.1h.2v3.4h-.2a1.7 1.7 0 0 0-1.6 1.1Z"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>'
+ };
  root.innerHTML=data.map(item=>{
   const date=new Date(item.created_at);
   const dateText=date.toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  const icon=icons[item.action]||"activity";
-  return '<article class="admin-activity-item"><span class="admin-activity-icon" aria-hidden="true">'+(item.action==="delete"?"−":item.action==="create"?"+":item.action==="refresh"?"↻":"•")+'</span><div class="admin-activity-copy"><strong>'+esc(item.description)+'</strong><small>'+esc(item.actor_email||"Yönetici")+' · '+esc(dateText)+'</small></div><span class="admin-activity-type">'+esc(item.entity_type||"İşlem")+'</span></article>';
+  const icon=activityIcons[item.action]||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  return '<article class="admin-activity-item"><span class="admin-activity-icon" aria-hidden="true">'+icon+'</span><div class="admin-activity-copy"><strong>'+esc(item.description)+'</strong><small>'+esc(item.actor_email||"Yönetici")+' · '+esc(dateText)+'</small></div><span class="admin-activity-type">'+esc(item.entity_type||"İşlem")+'</span></article>';
  }).join("");
 }
 
