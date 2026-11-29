@@ -1379,6 +1379,12 @@ html, body, img, svg, video { -webkit-touch-callout: none; }
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
+/* Yönetim paneli için CDN yedek yükleyici: ana CDN yanıt vermezse alternatif kaynaktan yükle. */
+if(!window.supabase||typeof window.supabase.createClient!=="function"){
+ document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.119.0"><\\/script>');
+}
+</script>
+<script>
 const SUPABASE_URL="https://hfmosadynxpwkscvpard.supabase.co";
 const SUPABASE_KEY="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -3276,5 +3282,11 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
 })();
 </script>
 
+<script id="nowa-admin-client-fallback">
+if(document.documentElement.classList.contains("admin-route")&&(!window.supabase||typeof window.supabase.createClient!=="function")){
+ const body=document.getElementById("modalBody");
+ if(body&&!body.innerHTML.trim()) body.innerHTML='<div style="margin:20px;padding:16px;border:1px solid #765d36;border-radius:10px;background:#211b13;color:#f0d49b"><b>Yönetim paneli bağlantısı yüklenemedi.</b><p style="margin:8px 0 0;color:#c8bda8">Bağlantı kütüphanesi yüklenemedi. Sayfayı yenileyerek tekrar deneyin.</p><button type="button" onclick="location.reload()" style="margin-top:12px;padding:9px 14px;border:0;border-radius:8px;background:#e8b95c;color:#17120a;font-weight:800">Tekrar dene</button></div>';
+}
+</script>
 </body>
 </html>
