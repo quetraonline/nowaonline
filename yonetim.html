@@ -3214,8 +3214,9 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
   trigger.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
   const options=document.createElement("span");options.className="admin-filter-options";options.setAttribute("role","listbox");options.setAttribute("aria-label",select.getAttribute("aria-label")||select.closest(".formfield")?.querySelector("label")?.textContent||"Filtre seçenekleri");options.hidden=true;
   picker.append(trigger);select.insertAdjacentElement("afterend",picker);
-  // Menüleri body altında tutarak modal/transform katmanlarının kaydırma davranışından ayır.
-  document.body.append(options);
+  // /yonetim sayfasında body altındaki modal dışı elemanlar gizlendiği için menüyü modal içinde tut.
+  const adminOverlay=document.getElementById("modal");
+  (adminOverlay||document.body).append(options);
   const ref={select,picker,trigger,current,options};refs.set(select,ref);
   trigger.addEventListener("click",()=>{
    if(!options.hidden){close(ref);return;}
