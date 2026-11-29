@@ -700,14 +700,16 @@ async function refreshTopLivePublisherCount(){
  const output=document.getElementById("topLiveCount");
  if(!output)return;
  try{
-  // Etkinlik ve duyuru alanlarında çalışan mevcut Supabase istemcisini kullan.
-  const [publishedResult,sessionsResult]=await Promise.all([
-   subpageDb.from("nowa_publishers").select("id").eq("is_published",true),
+  // Ana sayfadaki canlı yayıncı hesabıyla aynı kaynak ve filtreleri kullan.
+  const [publishersResult,sessionsResult]=await Promise.all([
+   subpageDb.from("nowa_publishers").select("id,is_published"),
    subpageDb.from("nowa_stream_sessions").select("publisher_id,platform").is("ended_at",null)
   ]);
-  if(publishedResult.error)throw publishedResult.error;
+  if(publishersResult.error)throw publishersResult.error;
   if(sessionsResult.error)throw sessionsResult.error;
-  const publishedIds=new Set((publishedResult.data||[]).map(row=>String(row.id)));
+  const publishedIds=new Set((publishersResult.data||[])
+   .filter(row=>row.is_published===true)
+   .map(row=>String(row.id)));
   const supportedPlatforms=new Set(["tiktok","twitch","youtube","kick"]);
   const livePublisherIds=new Set();
   for(const row of sessionsResult.data||[]){
@@ -718,7 +720,7 @@ async function refreshTopLivePublisherCount(){
   output.textContent=livePublisherIds.size+" yayıncı";
  }catch(error){
   console.error("Üst bant canlı yayıncı sayacı hatası:",error);
-  // Son bilinen sayı ekranda kalır; sonsuza kadar Yükleniyor gösterilmez.
+  output.textContent="— yayıncı";
  }
 }
 refreshTopLivePublisherCount();
