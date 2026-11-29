@@ -433,7 +433,22 @@ head>
 <style id="nowa-context-menu-protection">
 html, body, img, svg, video { -webkit-touch-callout: none; }
 </style>
-<body><div class="topline"></div>
+<b</<style id="nowa-desktop-top-right-navigation">
+@media (min-width: 701px) {
+ header .nav { width:min(1160px,calc(100% - 32px))!important;display:flex!important;align-items:center!important; }
+ #siteMenu { position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:20px!important;width:100%!important;min-width:0!important; }
+ #siteMenu>.brand-menu { flex:0 0 auto!important;position:relative!important;z-index:41!important;cursor:pointer!important; }
+ #siteMenu>.menu-dropdown { position:static!important;display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important; }
+ #siteMenu>.menu-dropdown>.mobile-drawer-head { display:none!important; }
+ #siteMenu>.menu-dropdown>a { display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:38px!important;padding:8px 9px!important;border:1px solid transparent!important;border-radius:8px!important;color:#dce2eb!important;background:transparent!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important; }
+ #siteMenu>.menu-dropdown>a svg { width:15px!important;height:15px!important;flex:0 0 15px!important;color:var(--gold,#e8b95c)!important; }
+ #siteMenu>.menu-dropdown>a:hover,#siteMenu>.menu-dropdown>a[aria-current="page"] { color:var(--gold,#e8b95c)!important;background:#b8873b14!important;border-color:#8d6a3666!important; }
+ #siteMenu>.menu-dropdown>.mobile-download-menu { display:none!important; }
+ #mobileMenuToggle,.mobile-menu-toggle { display:none!important; }
+}
+</style>
+head>
+ody><div class="topline"></div>
 <header><img class="site-flag-gif" src="/img/bayrak.gif" alt="" aria-hidden="true"><div class="wrap nav">
 <div class="menu" id="siteMenu"><a class="brand brand-menu" id="menuTrigger" href="/" aria-label="Ana sayfaya git"><span class="mark"><img src="https://a.favicon.im/nowaonlineworld.com?larger=true" alt="Nowa Online World favicon"></span><span class="brand-copy"><strong>NOWA ONLINE WORLD</strong><small>YAYINCI REHBERİ</small></span><img class="site-ataturk-flag-gif" src="/img/ataturkbayrak.gif" alt="" aria-hidden="true"></a><nav class="menu-dropdown" aria-label="Ana menü"><div class="mobile-drawer-head"><div class="mobile-drawer-brand"><img src="https://a.favicon.im/nowaonlineworld.com?larger=true" alt=""><span>NOWA ONLINE WORLD<small>YAYINCI REHBERİ</small></span></div><button class="mobile-drawer-close" id="mobileMenuClose" type="button" aria-label="Menüyü kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Ana Sayfa</span></a><a href="/rehber" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5V22m4-15h8m-8 4h8"/></svg><span>Yayıncı Rehberi</span></a><a href="/etkinlikler"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"/></svg><span>Etkinlikler</span></a><a href="/etkinliktakvimi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"/></svg><span>Etkinlik Takvimi</span></a><a href="/indir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg><span>Oyunu İndir</span></a><a href="/iletisim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>İletişim</span></a></nav></div><button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Menüyü aç" aria-controls="siteMenu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 
@@ -923,18 +938,4 @@ setInterval(refreshTopLivePublisherCount,30000);
 })();
 </script>
 </body>
-</htm<style id="nowa-desktop-top-right-navigation">
-@media (min-width:701px){
- header .nav{width:min(1160px,calc(100% - 32px))!important;display:flex!important;align-items:center!important}
- #siteMenu{position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:24px!important;width:100%!important;min-width:0!important}
- #siteMenu>.brand-menu{position:relative!important;z-index:41!important;flex:0 0 auto!important;pointer-events:auto!important;cursor:pointer!important}
- #siteMenu>.menu-dropdown{position:static!important;inset:auto!important;display:flex!important;flex:0 1 auto!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;width:auto!important;max-width:calc(100% - 280px)!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}
- #siteMenu>.menu-dropdown>.mobile-drawer-head{display:none!important}
- #siteMenu>.menu-dropdown>a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:40px!important;padding:9px 10px!important;border:1px solid transparent!important;border-radius:9px!important;color:#dce2eb!important;background:transparent!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important}
- #siteMenu>.menu-dropdown>a svg{width:16px!important;height:16px!important;flex:0 0 16px!important;color:var(--gold,#e8b95c)!important}
- #siteMenu>.menu-dropdown>a:hover,#siteMenu>.menu-dropdown>a[aria-current="page"]{color:var(--gold,#e8b95c)!important;background:#b8873b14!important;border-color:#8d6a3666!important}
- #siteMenu>.menu-dropdown>.mobile-download-menu{display:none!important}
- #mobileMenuToggle,.mobile-menu-toggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
-}
-</style>
-l>
+</html>
