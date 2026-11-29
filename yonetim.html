@@ -1377,11 +1377,11 @@ html, body, img, svg, video { -webkit-touch-callout: none; }
 <button class="back-to-top" id="backToTop" type="button" aria-label="Yukarı çık" title="Yukarı çık"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <div class="modalbg" id="modal"><div class="modal"><div class="modalhead"><h3 id="modalTitle">Yönetici Paneli</h3><a class="admin-home-link" href="/">Ana siteye dön</a><button class="close" id="closeModal">✕</button></div><div id="modalBody"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script>
 /* Yönetim paneli için CDN yedek yükleyici: ana CDN yanıt vermezse alternatif kaynaktan yükle. */
 if(!window.supabase||typeof window.supabase.createClient!=="function"){
- document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.119.0"><\/script>');
+ document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"><\/script>');
 }
 </script>
 <script>
