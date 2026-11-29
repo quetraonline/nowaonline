@@ -848,6 +848,8 @@ html.admin-route #modal .close{display:none!important}
 html.admin-route #modal #modalBody{flex:1;min-width:0}
 html.admin-route #modal #modalBody:has(.admin-tabs){display:grid;grid-template-columns:205px minmax(0,1fr);align-items:stretch;min-height:calc(100vh - 124px)}
 html.admin-route #modal .admin-tabs{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0;padding:17px 11px;border:0;border-right:1px solid var(--line);border-radius:0 0 0 16px;background:linear-gradient(180deg,#111822,#0d1219)}
+/* Yönetim panelindeki tüm metinleri masaüstü ve mobilde sans-serif kullan */
+html.admin-route #modal,html.admin-route #modal *{font-family:Arial,Helvetica,sans-serif!important}
 html.admin-route #modal .admin-tabs:before{content:"YÖNETİM MENÜSÜ";display:block;padding:0 10px 9px;color:#788597;font-size:9px;font-weight:900;letter-spacing:.16em}
 html.admin-route #modal .admin-tab-button{display:flex;align-items:center;gap:10px;min-height:43px;padding:10px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#aeb8c6;text-align:left;font-size:12px;font-weight:850;transition:background .18s,border-color .18s,color .18s}
 html.admin-route #modal .admin-tab-button:before{display:grid;place-items:center;width:23px;height:23px;flex:0 0 23px;border:1px solid #394555;border-radius:7px;background:#19222e;color:#aeb8c6;font-size:12px}
