@@ -711,7 +711,7 @@ async function refreshTopLivePublisherCount(){
   output.textContent=livePublisherIds.size+" yayıncı";
  }catch(error){
   console.error("Üst bant canlı yayıncı sayacı hatası:",error);
-  output.textContent="— yayıncı";
+  // Hata anında doğrulanmış mevcut sayıyı silme; sonraki 30 saniyelik denemede tekrar güncelle.
  }
 }
 refreshTopLivePublisherCount();
