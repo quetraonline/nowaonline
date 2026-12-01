@@ -1360,6 +1360,35 @@ html, body, img, svg, video { -webkit-touch-callout: none; }
  .nowa-rating-copy strong{font-size:10.5px}
  .nowa-rating-copy span{font-size:9.5px}
 }
+
+/* Yönetim ana sayfası ziyaretçi analizleri */
+.admin-visitor-analytics{margin:20px 0 22px;padding:16px;border:1px solid #354153;border-radius:12px;background:linear-gradient(145deg,#151d28,#10161f);min-width:0}
+.admin-visitor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.admin-visitor-heading h4{margin:0;color:#f0c66f;font-size:14px;letter-spacing:.06em}
+.admin-visitor-heading p{margin:4px 0 0;color:#8995a5;font-size:10px}
+.admin-visitor-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.admin-visitor-kpi{min-width:0;padding:11px;border:1px solid #303c4d;border-radius:9px;background:#0e141d}
+.admin-visitor-kpi span{display:block;color:#9aa6b5;font-size:10px;font-weight:700}
+.admin-visitor-kpi strong{display:block;margin-top:5px;color:#e8c56f;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}
+.admin-visitor-kpi small{display:block;margin-top:4px;color:#748194;font-size:9px}
+.admin-visitor-chart-wrap{padding:13px;border:1px solid #2d3948;border-radius:10px;background:#0d131c}
+.admin-visitor-chart-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;color:#e7edf5;font-size:11px;font-weight:800}
+.admin-visitor-chart{display:flex;align-items:flex-end;gap:4px;height:145px;min-width:0;padding:0 2px}
+.admin-visitor-day{display:flex;flex:1 1 0;min-width:0;height:100%;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+.admin-visitor-bar-track{display:flex;align-items:flex-end;justify-content:center;width:100%;height:122px}
+.admin-visitor-bar{display:block;width:min(100%,15px);min-width:3px;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,#f0c66f,#a9752f);box-shadow:0 0 8px #dca84b22}
+.admin-visitor-day small{height:13px;color:#7f8b9c;font-size:8px;line-height:13px}
+.admin-visitor-locations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.admin-visitor-location-panel{min-width:0;padding:12px;border:1px solid #2d3948;border-radius:10px;background:#0d131c}
+.admin-visitor-location-panel h5{margin:0 0 9px;color:#e8c56f;font-size:11px;letter-spacing:.04em}
+.admin-visitor-location-list{display:grid;gap:7px}
+.admin-visitor-location-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid #ffffff0d;color:#cbd3dd;font-size:10px}
+.admin-visitor-location-row:last-child{padding-bottom:0;border-bottom:0}
+.admin-visitor-location-row strong{color:#f0c66f;font-variant-numeric:tabular-nums}
+.admin-visitor-empty{color:#8793a3;font-size:10px;line-height:1.5}
+.admin-visitor-privacy{margin:11px 0 0;color:#778496;font-size:9px;line-height:1.5}
+@media(max-width:900px){.admin-visitor-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.admin-visitor-analytics{padding:11px;margin:16px 0}.admin-visitor-heading{align-items:flex-start}.admin-visitor-heading h4{font-size:12px}.admin-visitor-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.admin-visitor-kpi{padding:9px}.admin-visitor-kpi strong{font-size:19px}.admin-visitor-chart{gap:2px;height:125px}.admin-visitor-bar-track{height:103px}.admin-visitor-locations{grid-template-columns:1fr;gap:8px}}
 </style>
 </head>
 <body>
@@ -2104,6 +2133,51 @@ async function loadAdminOverview(){
 }
 
 
+async function loadAdminVisitorAnalytics(){
+ const root=$("adminVisitorAnalytics");
+ if(!root)return;
+ root.innerHTML='<div class="notice">Ziyaretçi istatistikleri yükleniyor...</div>';
+ try{
+  const {data,error}=await db.rpc("get_nowa_site_visit_analytics",{p_days:30});
+  if(error)throw error;
+  const stats=data||{};
+  const number=value=>Number(value||0).toLocaleString("tr-TR");
+  const dateLabel=value=>new Date(String(value)+"T12:00:00+03:00").toLocaleDateString("tr-TR",{day:"2-digit",month:"short",timeZone:"Europe/Istanbul"});
+  const countryName=code=>{
+   try{return new Intl.DisplayNames(["tr"],{type:"region"}).of(code)||code}
+   catch{return code||"Bilinmiyor"}
+  };
+  const metrics=[
+   ["Toplam Ziyaretçi",stats.total,"Tüm zamanların tekil ziyaretçisi"],
+   ["Bugün",stats.today,"Bugünkü tekil ziyaretçi"],
+   ["Dün",stats.yesterday,"Dünkü tekil ziyaretçi"],
+   ["Son 7 Gün",stats.last_7_days,"Günlük tekil ziyaretçi toplamı"],
+   ["Son 30 Gün",stats.last_30_days,"Günlük tekil ziyaretçi toplamı"]
+  ];
+  const metricHtml=metrics.map(([label,value,detail])=>'<article class="admin-visitor-kpi"><span>'+label+'</span><strong>'+number(value)+'</strong><small>'+detail+'</small></article>').join("");
+  const daily=Array.isArray(stats.daily)?stats.daily:[];
+  const maxDaily=Math.max(1,...daily.map(x=>Number(x.visitors||0)));
+  const bars=daily.map((item,index)=>{
+   const value=Number(item.visitors||0);
+   const height=value>0?Math.max(4,Math.round(value/maxDaily*116)):2;
+   const date=new Date(String(item.date)+"T12:00:00+03:00");
+   const showLabel=index===0||index%5===0||index===daily.length-1;
+   const label=showLabel?String(date.getDate()):"";
+   return '<div class="admin-visitor-day" title="'+esc(dateLabel(item.date)+": "+number(value)+" ziyaretçi")+'"><div class="admin-visitor-bar-track"><span class="admin-visitor-bar" style="height:'+height+'px"></span></div><small>'+label+'</small></div>';
+  }).join("");
+  const countries=Array.isArray(stats.countries)?stats.countries:[];
+  const cities=Array.isArray(stats.cities)?stats.cities:[];
+  const countryRows=countries.map(item=>'<div class="admin-visitor-location-row"><span>'+esc(countryName(item.country))+' ('+esc(item.country)+')</span><strong>'+number(item.visitors)+'</strong></div>').join("");
+  const cityRows=cities.map(item=>'<div class="admin-visitor-location-row"><span>'+esc(item.city)+(item.country?' · '+esc(countryName(item.country)):'')+'</span><strong>'+number(item.visitors)+'</strong></div>').join("");
+  root.innerHTML='<div class="admin-visitor-heading"><div><h4>ZİYARETÇİ İSTATİSTİKLERİ</h4><p>Günlük tekil ziyaretçiler · Türkiye saati (TSİ)</p></div><button type="button" class="btn goldbtn" id="refreshVisitorAnalytics">↻ Yenile</button></div><div class="admin-visitor-kpis">'+metricHtml+'</div><div class="admin-visitor-chart-wrap"><div class="admin-visitor-chart-title"><span>SON 30 GÜNLÜK ZİYARETÇİ GRAFİĞİ</span><span>'+number(stats.last_30_days)+' toplam</span></div><div class="admin-visitor-chart">'+bars+'</div></div><div class="admin-visitor-locations"><section class="admin-visitor-location-panel"><h5>ÜLKELERE GÖRE</h5><div class="admin-visitor-location-list">'+(countryRows||'<div class="admin-visitor-empty">Konum kayıtları henüz oluşmadı. Yeni ziyaretlerle dolmaya başlayacak.</div>')+'</div></section><section class="admin-visitor-location-panel"><h5>ŞEHİRLERE GÖRE</h5><div class="admin-visitor-location-list">'+(cityRows||'<div class="admin-visitor-empty">Şehir verileri henüz oluşmadı. Yeni ziyaretlerle dolmaya başlayacak.</div>')+'</div></section></div><p class="admin-visitor-privacy">Ülke ve şehir bilgileri IP adresinden yaklaşık olarak belirlenir. IP adresi veya hassas konum bilgisi veritabanına kaydedilmez. Konum istatistikleri bu sürüm yayınlandıktan sonra birikmeye başlayacak.</p>';
+  $("refreshVisitorAnalytics").onclick=loadAdminVisitorAnalytics;
+ }catch(error){
+  root.innerHTML='<div class="admin-overview-error">Ziyaretçi istatistikleri alınamadı. '+esc(error.message||String(error))+'</div>';
+  console.warn("Ziyaretçi istatistikleri yüklenemedi:",error);
+ }
+}
+
+
 async function bindAdminShowSettings(){
  const ids=["flagVisibleToggle","logoFlagVisibleToggle","liveChannelsVisibleToggle","storeBadgesVisibleToggle","youtubeSectionVisibleToggle","weeklyEventsVisibleToggle","specialEventsVisibleToggle","instagramSectionVisibleToggle"];
  const toggles=Object.fromEntries(ids.map(id=>[id,$(id)]));
@@ -2151,7 +2225,7 @@ async function adminView(tab="home"){
  $("modalTitle").textContent="YÖNETİM PANELİ";
  let panel="";
  if(tab==="home"){
-  panel='<section class="admin-tab-panel admin-overview-workspace"><div class="admin-overview-heading"><div><h4>YÖNETİM PANELİNE HOŞ GELDİN</h4><p>Site ve yayıncı yönetimini buradan gerçekleştirebilirsin.</p></div><span>YÖNETİCİ</span></div><div class="admin-overview-grid" id="adminOverviewStats"></div><div class="admin-event-form-heading"><h4>SON YÖNETİM İŞLEMLERİ</h4></div><div id="adminActivityList" class="admin-activity-list">Yükleniyor...</div></section>';
+  panel='<section class="admin-tab-panel admin-overview-workspace"><div class="admin-overview-heading"><div><h4>YÖNETİM PANELİNE HOŞ GELDİN</h4><p>Site ve yayıncı yönetimini buradan gerçekleştirebilirsin.</p></div><span>YÖNETİCİ</span></div><div class="admin-overview-grid" id="adminOverviewStats"></div><section class="admin-visitor-analytics" id="adminVisitorAnalytics"><div class="notice">Ziyaretçi istatistikleri yükleniyor...</div></section><div class="admin-event-form-heading"><h4>SON YÖNETİM İŞLEMLERİ</h4></div><div id="adminActivityList" class="admin-activity-list">Yükleniyor...</div></section>';
  }else if(tab==="publish"){
   panel='<section id="adminTabPublish" class="admin-tab-panel" role="tabpanel" data-admin-panel="publish">'+
   '<div class="actions admin-publisher-actions" style="justify-content:flex-start;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px"><button class="btn goldbtn" id="adminAddPublisher">+ Yayıncı ekle</button></div>'+
@@ -2178,7 +2252,7 @@ async function adminView(tab="home"){
  $("modalBody").innerHTML=adminSidebarMarkup(tab)+panel;
  bindAdminSidebarNavigation(true);
  if(tab==="show")bindAdminShowSettings();
- if(tab==="home"){loadAdminOverview();loadAdminActivity()}
+ if(tab==="home"){loadAdminOverview();loadAdminActivity();loadAdminVisitorAnalytics()}
  if(tab==="publish"){
   const {data,error}=await db.from("nowa_publishers").select("*").order("sort_order").order("name");
   if(error){$("adminList").textContent="Yayıncılar alınamadı: "+error.message;return}
