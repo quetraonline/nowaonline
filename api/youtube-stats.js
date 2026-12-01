@@ -1,6 +1,12 @@
 const SUPABASE_REST_URL = "https://hfmosadynxpwkscvpard.supabase.co/rest/v1";
 const YOUTUBE_CACHE_TTL_MS = 8 * 60 * 60 * 1000;
 
+function getIstanbulRolling30DayStart(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const part = type => Number(parts.find(item => item.type === type)?.value || 0);
+  return Date.UTC(part("year"), part("month") - 1, part("day") - 30) - 3 * 60 * 60 * 1000;
+}
+
 async function readYoutubeCache(cacheKey) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) return null;
@@ -183,7 +189,7 @@ export default async function handler(req, res) {
       normalizedVideos.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
       playlistLiveStreams = normalizedVideos.filter(video => video.isLive && !video.actualEndTime);
       latestVideos = normalizedVideos.filter(video => !video.isLive && !video.isArchivedStream).slice(0, String(req.query.feed || "") === "1" ? 15 : 3);
-      const streamCutoff = isVodFeed ? 0 : Date.now() - 30 * 24 * 60 * 60 * 1000;
+      const streamCutoff = isVodFeed ? 0 : getIstanbulRolling30DayStart();
       latestStreams = isVodFeed
         ? normalizedVideos
             .filter(video => !video.isLive && !video.isUpcoming)
@@ -210,7 +216,7 @@ export default async function handler(req, res) {
           seenStreamIds.add(stream.id);
           return true;
         })
-        .filter(stream => new Date(stream.actualStartTime || stream.publishedAt).getTime() >= Date.now() - 30 * 24 * 60 * 60 * 1000)
+        .filter(stream => new Date(stream.actualStartTime || stream.publishedAt).getTime() >= getIstanbulRolling30DayStart())
         .slice(0, 150);
     }
 
