@@ -8,6 +8,7 @@ alter table public.nowa_site_daily_visits
 
 -- Daily visit rows are now read and written only through privileged RPC functions.
 revoke all on table public.nowa_site_daily_visits from anon, authenticated;
+revoke all on table public.nowa_site_visitors from anon, authenticated;
 
 -- Disable the previous public browser-callable counter RPC.
 revoke all on function public.register_nowa_site_visit_with_daily(uuid)
