@@ -127,10 +127,10 @@ begin
     '[]'::jsonb
   ) into country_data
   from (
-    select country, count(*)::bigint as visitors
+    select country, count(distinct visitor_id)::bigint as visitors
     from public.nowa_site_daily_visits
     where visit_date between local_today - 29 and local_today and country is not null
-    group by country order by count(*) desc limit 10
+    group by country order by count(distinct visitor_id) desc limit 10
   ) x;
 
   select coalesce(
@@ -138,10 +138,10 @@ begin
     '[]'::jsonb
   ) into city_data
   from (
-    select city, country, count(*)::bigint as visitors
+    select city, country, count(distinct visitor_id)::bigint as visitors
     from public.nowa_site_daily_visits
     where visit_date between local_today - 29 and local_today and city is not null
-    group by city, country order by count(*) desc limit 10
+    group by city, country order by count(distinct visitor_id) desc limit 10
   ) x;
 
   return jsonb_build_object(
