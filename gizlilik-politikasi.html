@@ -946,7 +946,10 @@ setInterval(refreshTopLivePublisherCount,30000);
  const total=document.getElementById("visitorCount");
  const today=document.getElementById("todayVisitorCount");
  if(!total||!today)return;
- const key="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
+ const productionHosts=new Set(["nowaonline.vercel.app","nowaonlineworld.tv","www.nowaonlineworld.tv"]);
+ if(!productionHosts.has(location.hostname.toLowerCase())){
+  total.textContent="—";today.textContent="—";return;
+ }
  try{
   let id=localStorage.getItem("nowa_online_visitor_id");
   if(!id){
@@ -954,11 +957,14 @@ setInterval(refreshTopLivePublisherCount,30000);
    else id="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});
    localStorage.setItem("nowa_online_visitor_id",id);
   }
-  const response=await fetch("https://hfmosadynxpwkscvpard.supabase.co/rest/v1/rpc/register_nowa_site_visit_with_daily",{
-   method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},
-   body:JSON.stringify({p_visitor_id:id}),cache:"no-store"
+  const response=await fetch("/api/site-visit",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({visitorId:id}),
+   cache:"no-store",
+   keepalive:true
   });
-  if(!response.ok)throw new Error("HTTP "+response.status+" "+await response.text());
+  if(!response.ok)throw new Error("HTTP "+response.status);
   const data=await response.json();
   total.textContent=Number(data.total??0).toLocaleString("tr-TR");
   today.textContent=Number(data.today??0).toLocaleString("tr-TR");
