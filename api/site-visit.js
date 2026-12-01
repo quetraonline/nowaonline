@@ -29,9 +29,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const origin = headerValue(req.headers.origin);
+  const originHeader = headerValue(req.headers.origin);
   const host = headerValue(req.headers.host).split(":")[0].toLowerCase();
-  if (!ALLOWED_HOSTS.has(host) || !ALLOWED_ORIGINS.has(origin) || new URL(origin).host !== host) {
+  const origin = originHeader || ("https://" + host);
+  if (!ALLOWED_HOSTS.has(host) || !ALLOWED_ORIGINS.has(origin) || (originHeader && new URL(originHeader).host !== host)) {
     return res.status(403).json({ error: "Visitor counting is enabled only on the production website." });
   }
 
