@@ -946,7 +946,7 @@ setInterval(refreshTopLivePublisherCount,30000);
  const total=document.getElementById("visitorCount");
  const today=document.getElementById("todayVisitorCount");
  if(!total||!today)return;
- const productionHosts=new Set(["nowaonline.vercel.app","nowaonlineworld.tv","www.nowaonlineworld.tv"]);
+ const productionHosts=new Set(["nowaonline.vercel.app","nowaonlineworld.tv","nowaonlineworld.vercel.app","nowaonline-quetraonline.vercel.app"]);
  if(!productionHosts.has(location.hostname.toLowerCase())){
   total.textContent="—";today.textContent="—";return;
  }
