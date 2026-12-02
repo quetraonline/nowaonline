@@ -1,5 +1,5 @@
 const SUPABASE_REST_URL = "https://hfmosadynxpwkscvpard.supabase.co/rest/v1";
-const YOUTUBE_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+const YOUTUBE_CACHE_TTL_MS = 30 * 60 * 1000;
 
 function getIstanbulRolling30DayStart(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
@@ -54,7 +54,7 @@ async function writeYoutubeCache(cacheKey, payload) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "s-maxage=7200, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=300");
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method not allowed" });
@@ -65,7 +65,7 @@ export default async function handler(req, res) {
     if (!apiKey) return res.status(500).json({ error: "YouTube API anahtarı sunucuda tanımlı değil." });
 
     const isVodFeedRequest = String(req.query.vodfeed || "") === "1";
-    if (isVodFeedRequest) res.setHeader("Cache-Control", "s-maxage=7200, stale-while-revalidate=600");
+    if (isVodFeedRequest) res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=300");
 
     const rawUrl = String(req.query.url || "").trim();
     if (!rawUrl) return res.status(400).json({ error: "YouTube kanal bağlantısı gerekli." });
@@ -124,7 +124,7 @@ export default async function handler(req, res) {
     if (uploadsPlaylistId) {
       // İlk 50 video içinde arşivlenmiş yayın yoksa daha eski yüklemelere ilerle.
       // Kota tasarrufu için her yenilemede en fazla 2 sayfa (100 video) taranır.
-      // Kalıcı 2 saatlik önbellek sayesinde aynı kanal tekrar tekrar sorgulanmaz.
+      // Kalıcı 30 dakikalık önbellek sayesinde aynı kanal tekrar tekrar sorgulanmaz.
       let pageToken = "";
       let scannedPages = 0;
       const isVodFeed = String(req.query.vodfeed || "") === "1";
