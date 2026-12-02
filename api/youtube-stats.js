@@ -209,8 +209,10 @@ export default async function handler(req, res) {
         .sort((a, b) => new Date(b.publishedAt || b.actualStartTime) - new Date(a.publishedAt || a.actualStartTime))
         .slice(0, 15);
     } else {
+      // YouTube canlı yayın kontrolü kapalı: yalnızca tamamlanmış/arşivlenmiş yayınları göster.
       const seenStreamIds = new Set();
-      latestStreams = [...currentLiveStreams, ...playlistLiveStreams, ...archivedStreams]
+      latestStreams = archivedStreams
+        .filter(stream => !stream.isLive && !stream.isUpcoming && stream.actualEndTime)
         .filter(stream => {
           if (!stream?.id || seenStreamIds.has(stream.id)) return false;
           seenStreamIds.add(stream.id);
