@@ -3419,7 +3419,8 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
  const today=document.getElementById("todayVisitorCount");
  if(!total||!today)return;
  const productionHosts=new Set(["nowaonline.vercel.app","nowaonlineworld.tv","nowaonlineworld.vercel.app","nowaonline-quetraonline.vercel.app"]);
- if(location.pathname==="/yonetim"||location.pathname==="/yonetim.html"){total.textContent="—";today.textContent="—";return;}\n 
+ if(location.pathname==="/yonetim"||location.pathname==="/yonetim.html"){total.textContent="—";today.textContent="—";return;}
+ 
  if(!productionHosts.has(location.hostname.toLowerCase())){
   total.textContent="—";today.textContent="—";return;
  }
