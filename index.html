@@ -244,11 +244,19 @@ header .menu-dropdown{z-index:40}
 .live-channels-section .live-channels-heading{justify-content:space-between!important}
 .live-channels-section .live-channels-heading-right{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;margin-left:auto!important}
 .live-channels-section .live-channels-heading-right .latest-carousel-arrow{
-  position:static!important;display:flex;flex:0 0 22px!important;width:22px!important;height:22px!important;min-width:22px!important;
-  margin:0!important;padding:0!important;transform:none!important;border:1px solid #d5ad59!important;border-radius:50%!important;
-  background:#302515!important;color:#f3d18a!important;box-shadow:none!important;animation:none!important
+  position:static!important;display:flex;align-items:center!important;justify-content:center!important;
+  flex:0 0 22px!important;width:22px!important;height:22px!important;min-width:22px!important;
+  margin:0!important;padding:0!important;transform:none!important;border:1.5px solid #f0c66f!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#f0c66f,#a96d22)!important;color:#17120a!important;
+  box-shadow:0 0 0 2px rgba(232,185,92,.18),0 0 10px rgba(232,185,92,.5),0 3px 9px rgba(0,0,0,.65)!important;
+  cursor:pointer!important;transition:background .18s,border-color .18s,box-shadow .18s,filter .18s!important;
+  animation:latestArrowGlow 2.2s ease-in-out infinite!important
 }
-.live-channels-section .live-channels-heading-right .latest-carousel-arrow svg{width:13px!important;height:13px!important;stroke-width:2.5!important}
+.live-channels-section .live-channels-heading-right .latest-carousel-arrow:hover:not(:disabled){
+  background:linear-gradient(145deg,#ffe39a,#d18b32)!important;border-color:#fff0bd!important;
+  box-shadow:0 0 0 3px rgba(232,185,92,.24),0 0 15px rgba(255,198,91,.8),0 4px 10px rgba(0,0,0,.7)!important;filter:brightness(1.08)
+}
+.live-channels-section .live-channels-heading-right .latest-carousel-arrow svg{width:13px!important;height:13px!important;fill:none!important;stroke:currentColor!important;stroke-width:3!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 .live-channels-section .live-channels-heading-right .latest-carousel-arrow:disabled{
   opacity:.28!important;filter:grayscale(1)!important;cursor:default!important;pointer-events:none!important;
   box-shadow:none!important;animation:none!important
