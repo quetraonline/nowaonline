@@ -249,6 +249,10 @@ header .menu-dropdown{z-index:40}
   background:#302515!important;color:#f3d18a!important;box-shadow:none!important;animation:none!important
 }
 .live-channels-section .live-channels-heading-right .latest-carousel-arrow svg{width:13px!important;height:13px!important;stroke-width:2.5!important}
+.live-channels-section .live-channels-heading-right .latest-carousel-arrow:disabled{
+  opacity:.28!important;filter:grayscale(1)!important;cursor:default!important;pointer-events:none!important;
+  box-shadow:none!important;animation:none!important
+}
 .live-channels-section .live-channels-heading-right #liveChannelsCount{margin-left:2px}
 @media(max-width:700px){.live-channels-section .live-channels-heading-right{gap:5px!important}.live-channels-section .live-channels-heading-right .latest-carousel-arrow{width:20px!important;height:20px!important;min-width:20px!important;flex-basis:20px!important}}
 @media(min-width:701px){.live-channels-section .latest-carousel-arrow:disabled{opacity:.28!important;filter:saturate(.35)!important;cursor:default!important;pointer-events:none!important;animation:none!important;box-shadow:0 0 0 2px rgba(232,185,92,.08),0 0 8px rgba(232,185,92,.18)!important}}
@@ -1606,14 +1610,16 @@ function updateLiveChannelsArrows(){
  const section=track.closest(".live-channels-section");if(!section)return;
  const prev=section.querySelector(".latest-carousel-arrow.prev"),next=section.querySelector(".latest-carousel-arrow.next");
  if(!prev||!next)return;
- if(window.innerWidth<701){prev.style.display="";next.style.display="";prev.disabled=false;next.disabled=false;return;}
  const max=Math.max(0,track.scrollWidth-track.clientWidth);
  const hasOverflow=max>2;
  section.classList.toggle("live-channels-overflow",hasOverflow);
- prev.style.display=next.style.display=hasOverflow?"flex":"none";
+ /* Oklar görünür kalır; yalnızca gidilemeyen yöndeki ok pasifleşir. */
+ prev.style.display="flex";
+ next.style.display="flex";
  prev.disabled=!hasOverflow||track.scrollLeft<=2;
  next.disabled=!hasOverflow||track.scrollLeft>=max-2;
- prev.setAttribute("aria-disabled",String(prev.disabled));next.setAttribute("aria-disabled",String(next.disabled));
+ prev.setAttribute("aria-disabled",String(prev.disabled));
+ next.setAttribute("aria-disabled",String(next.disabled));
 }
 (function(){
  const track=$("liveChannelsTrack");if(!track)return;
