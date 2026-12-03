@@ -1620,12 +1620,20 @@ function updateLiveChannelsArrows(){
  if(!prev||!next)return;
  const max=Math.max(0,track.scrollWidth-track.clientWidth);
  const hasOverflow=max>2;
+ const firstCard=track.firstElementChild;
+ const lastCard=track.lastElementChild;
+ const trackRect=track.getBoundingClientRect();
+ const firstRect=firstCard?.getBoundingClientRect();
+ const lastRect=lastCard?.getBoundingClientRect();
+ /* Başlangıç/bitiş kontrolünü scrollLeft yerine kartların gerçek görünür konumundan yap.
+    Böylece tarayıcıların farklı scrollLeft davranışlarında da ok durumu doğru kalır. */
+ const atStart=!hasOverflow||!firstRect||firstRect.left>=trackRect.left-2;
+ const atEnd=!hasOverflow||!lastRect||lastRect.right<=trackRect.right+2;
  section.classList.toggle("live-channels-overflow",hasOverflow);
- /* Oklar görünür kalır; yalnızca gidilemeyen yöndeki ok pasifleşir. */
  prev.style.display="flex";
  next.style.display="flex";
- prev.disabled=!hasOverflow||track.scrollLeft<=2;
- next.disabled=!hasOverflow||track.scrollLeft>=max-2;
+ prev.disabled=atStart;
+ next.disabled=atEnd;
  prev.setAttribute("aria-disabled",String(prev.disabled));
  next.setAttribute("aria-disabled",String(next.disabled));
 }
