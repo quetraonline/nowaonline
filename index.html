@@ -240,10 +240,21 @@ header .menu-dropdown{z-index:40}
 
 
 
-/* Masaüstünde canlı yayıncı okları için iki yanda boş şerit ayır; profiller okların altında kalmasın */
+/* Canlı yayıncı okları için gerçek dış yan kolonlar ayır; kart şeridi okların altına girmesin */
 @media(min-width:701px){
-  .live-channels-section.live-channels-overflow #liveChannelsTrack{padding-left:58px!important;padding-right:58px!important;box-sizing:border-box!important}
-  .live-channels-section:not(.live-channels-overflow) #liveChannelsTrack{padding-left:0!important;padding-right:0!important;box-sizing:border-box!important}
+  .live-channels-section .live-channels-carousel-wrap{display:block!important;position:relative!important}
+  .live-channels-section .live-channels-carousel-wrap #liveChannelsTrack{
+    display:flex!important;
+    width:calc(100% - 116px)!important;
+    max-width:calc(100% - 116px)!important;
+    margin-left:58px!important;
+    margin-right:58px!important;
+    padding-left:2px!important;
+    padding-right:2px!important;
+    box-sizing:border-box!important;
+  }
+  .live-channels-section .live-channels-carousel-wrap>.latest-carousel-arrow.prev{left:8px!important}
+  .live-channels-section .live-channels-carousel-wrap>.latest-carousel-arrow.next{right:8px!important}
 }
 @media(min-width:701px){.live-channels-section .latest-carousel-arrow:disabled{opacity:.28!important;filter:saturate(.35)!important;cursor:default!important;pointer-events:none!important;animation:none!important;box-shadow:0 0 0 2px rgba(232,185,92,.08),0 0 8px rgba(232,185,92,.18)!important}}
 
