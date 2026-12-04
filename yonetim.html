@@ -2732,6 +2732,8 @@ function adminSidebarMarkup(activeTab="home",activeEvent="",activeSetting=""){
  const eventButton=(key,label,icon)=>'<button type="button" class="admin-event-nav-button '+(activeEvent===key?'is-active':'')+'" data-admin-event-section="'+key+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg><span>'+label+'</span></button>';
  const siteButton=(key,label,icon)=>'<button type="button" class="admin-event-nav-button admin-site-nav-button '+(activeSetting===key?'is-active':'')+'" data-admin-site-section="'+key+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg><span>'+label+'</span></button>';
  return '<div class="admin-tabs" role="tablist" aria-label="Yönetim paneli menüsü">'+main+
+  '<div class="admin-sidebar-group-title admin-sidebar-site-title">ANA SAYFA</div>'+
+  siteButton("update-countdown","Güncelleme",'<path d="M12 3v9l6 3"/><circle cx="12" cy="12" r="9"/>')+
   '<div class="admin-sidebar-group-title admin-sidebar-site-title">SİTE AYARLARI</div>'+
   siteButton("announcement","Duyuru",'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>')+
   siteButton("social","Sosyal Medya",'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1"/>')+
@@ -2782,7 +2784,8 @@ function bindAdminSidebarNavigation(routeMainTabs=false){
   button.onclick=()=>{
    rememberAdminSidebarScroll();
    const section=button.dataset.adminSiteSection;
-   if(section==="announcement")announcementAdminView();
+   if(section==="update-countdown")updateCountdownAdminView();
+   else if(section==="announcement")announcementAdminView();
    else if(section==="social")socialAdminView();
    else if(section==="stats")adminStatsView();
    else if(section==="blog-categories")adminView("blog","categories");
@@ -2834,7 +2837,84 @@ async function loadAnnouncement(){
  section.hidden=false;
  refreshTopAnnouncement();
 }
-async function announcementAdminView(){
+async function formatUpdateCountdownInput(value){
+ if(!value)return "";
+ const date=new Date(value);
+ if(!Number.isFinite(date.getTime()))return "";
+ const parts=new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit",
+  hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+ }).formatToParts(date);
+ const get=key=>parts.find(part=>part.type===key)?.value||"00";
+ return get("year")+"-"+get("month")+"-"+get("day")+"T"+get("hour")+":"+get("minute");
+}
+async function updateCountdownAdminView(){
+ $("modal").dataset.view="update-countdown-admin";
+ window.nowaModalViewToken=(window.nowaModalViewToken||0)+1;
+ if(!isAdmin){
+  const {data,error}=await db.auth.getUser();
+  if(error||!await checkAdmin(data?.user)){loginView();return}
+ }
+ $("modalTitle").textContent="YÖNETİM PANELİ";
+ $("modalBody").innerHTML=adminSidebarMarkup("","","update-countdown")+
+ '<section class="admin-tab-panel admin-site-workspace">'+
+ '<div class="admin-event-form-heading"><div><h4>ANA SAYFA GERİ SAYIMI</h4><p>Planlanan oyun güncellemesinin tarihini ve saatini Türkiye saatiyle (TSİ) belirle.</p></div></div>'+
+ '<form id="updateCountdownForm" style="max-width:720px">'+
+ '<div class="formfield"><label for="updateCountdownAt">Güncelleme tarihi ve saati (TSİ)</label><input class="field" id="updateCountdownAt" name="update_countdown_at" type="datetime-local" step="60"><small class="muted">Girdiğin tarih ve saat, ana sayfadaki geri sayımın hedef zamanı olacak.</small></div>'+
+ '<div class="checks" style="margin:14px 0"><label><input id="updateCountdownEnabled" name="update_countdown_enabled" type="checkbox"> Ana sayfada güncelleme sayacını etkinleştir</label></div>'+
+ '<div id="updateCountdownStatus" class="notice" style="margin:0 0 14px">Kayıtlı ayarlar yükleniyor...</div>'+
+ '<div class="actions"><button class="btn goldbtn" type="submit" id="saveUpdateCountdown">Tarih ve saati kaydet</button></div>'+
+ '</form></section>';
+ bindAdminSidebarNavigation(true);
+ const form=$("updateCountdownForm"),dateInput=$("updateCountdownAt"),enabledInput=$("updateCountdownEnabled"),status=$("updateCountdownStatus"),saveButton=$("saveUpdateCountdown");
+ const {data,error}=await db.from("nowa_site_settings").select("update_countdown_at,update_countdown_enabled").eq("id",true).maybeSingle();
+ if(error){status.textContent="Kayıtlı sayaç ayarı alınamadı: "+error.message;status.style.borderColor="#8b3940";return}
+ dateInput.value=formatUpdateCountdownInput(data?.update_countdown_at);
+ enabledInput.checked=data?.update_countdown_enabled===true;
+ const showStatus=()=>{
+  if(!dateInput.value){status.textContent="Henüz bir güncelleme tarihi belirlenmedi.";return}
+  const target=new Date(dateInput.value+"+03:00");
+  const label=target.toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"long",timeStyle:"short"});
+  status.textContent=(enabledInput.checked?"Sayaç etkinleştirilecek: ":"Tarih kaydedilecek, sayaç kapalı: ")+label+" (TSİ)";
+ };
+ showStatus();
+ dateInput.addEventListener("input",showStatus);
+ enabledInput.addEventListener("change",showStatus);
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const raw=dateInput.value;
+  if(enabledInput.checked&&!raw){toast("Sayacı etkinleştirmek için tarih ve saat gir.");return}
+  let targetIso=null;
+  if(raw){
+   const target=new Date(raw+"+03:00");
+   if(!Number.isFinite(target.getTime())){toast("Geçerli bir tarih ve saat gir.");return}
+   targetIso=target.toISOString();
+  }
+  saveButton.disabled=true;saveButton.textContent="Kaydediliyor...";
+  try{
+   const {data:userData}=await db.auth.getUser();
+   const payload={
+    update_countdown_at:targetIso,
+    update_countdown_enabled:enabledInput.checked,
+    updated_at:new Date().toISOString(),
+    updated_by:userData.user?.id||null
+   };
+   const {error:saveError}=await db.from("nowa_site_settings").update(payload).eq("id",true);
+   if(saveError)throw saveError;
+   await logAdminActivity("update","Güncelleme sayacı","Ana sayfa geri sayımı","Güncelleme sayacı ayarları kaydedildi.",{
+    enabled:payload.update_countdown_enabled,target_at:payload.update_countdown_at
+   });
+   toast("Güncelleme sayacı ayarları kaydedildi.");
+   status.textContent=payload.update_countdown_enabled?"Sayaç etkin. Hedef: "+new Date(targetIso).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" (TSİ)":"Sayaç kapalı. Tarih ve saat kaydedildi.";
+  }catch(saveError){
+   toast("Güncelleme sayacı kaydedilemedi: "+(saveError.message||saveError));
+   console.error("Güncelleme sayacı ayarı:",saveError);
+  }finally{
+   saveButton.disabled=false;saveButton.textContent="Tarih ve saati kaydet";
+  }
+ };
+}
+function announcementAdminView(){
  $("modal").dataset.view="announcement-admin";window.nowaModalViewToken=(window.nowaModalViewToken||0)+1;
  if(!isAdmin){const {data}=await db.auth.getUser();if(!await checkAdmin(data.user)){loginView();return}}
  $("modalTitle").textContent="YÖNETİM PANELİ";
