@@ -3002,29 +3002,47 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
  const panel=document.getElementById("homepageUpdateCountdown");
  if(!panel||!document.documentElement.classList.contains("home-route")||!window.supabase||!window.supabase.createClient)return;
  const client=window.supabase.createClient("https://hfmosadynxpwkscvpard.supabase.co","sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S");
- let timer=null;
+ let timer=null,activeTarget=null,finished=false;
  const safeDate=value=>{const date=new Date(value);return Number.isFinite(date.getTime())?date:null};
- const render=target=>{
-  const remaining=Math.max(0,target.getTime()-Date.now());
-  if(remaining<=0){panel.innerHTML='<div class="update-countdown-finished">GÜNCELLEME ZAMANI GELDİ</div>';return}
-  const totalSeconds=Math.floor(remaining/1000);
-  const days=Math.floor(totalSeconds/86400),hours=Math.floor(totalSeconds%86400/3600),minutes=Math.floor(totalSeconds%3600/60),seconds=totalSeconds%60;
+ const build=target=>{
   panel.innerHTML='<div class="update-countdown-title">YENİ GÜNCELLEMEYE KALAN SÜRE</div><div class="update-countdown-grid">'+
-   '<div class="update-countdown-unit"><span class="update-countdown-value">'+days+'</span><span class="update-countdown-label">Gün</span></div>'+
-   '<div class="update-countdown-unit"><span class="update-countdown-value">'+String(hours).padStart(2,"0")+'</span><span class="update-countdown-label">Saat</span></div>'+
-   '<div class="update-countdown-unit"><span class="update-countdown-value">'+String(minutes).padStart(2,"0")+'</span><span class="update-countdown-label">Dakika</span></div>'+
-   '<div class="update-countdown-unit"><span class="update-countdown-value">'+String(seconds).padStart(2,"0")+'</span><span class="update-countdown-label">Saniye</span></div></div>'+
+   '<div class="update-countdown-unit"><span class="update-countdown-value" data-countdown="days">0</span><span class="update-countdown-label">Gün</span></div>'+
+   '<div class="update-countdown-unit"><span class="update-countdown-value" data-countdown="hours">00</span><span class="update-countdown-label">Saat</span></div>'+
+   '<div class="update-countdown-unit"><span class="update-countdown-value" data-countdown="minutes">00</span><span class="update-countdown-label">Dakika</span></div>'+
+   '<div class="update-countdown-unit"><span class="update-countdown-value" data-countdown="seconds">00</span><span class="update-countdown-label">Saniye</span></div></div>'+
    '<div class="update-countdown-date">Planlanan tarih: '+target.toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"long",timeStyle:"short"})+' (TSİ)</div>';
+  finished=false;
+ };
+ const render=()=>{
+  if(!activeTarget)return;
+  const remaining=Math.max(0,activeTarget.getTime()-Date.now());
+  if(remaining<=0){
+   if(!finished){panel.innerHTML='<div class="update-countdown-finished">GÜNCELLEME ZAMANI GELDİ</div>';finished=true}
+   return;
+  }
+  const totalSeconds=Math.floor(remaining/1000);
+  const values={days:Math.floor(totalSeconds/86400),hours:String(Math.floor(totalSeconds%86400/3600)).padStart(2,"0"),minutes:String(Math.floor(totalSeconds%3600/60)).padStart(2,"0"),seconds:String(totalSeconds%60).padStart(2,"0")};
+  for(const [key,value] of Object.entries(values)){
+   const node=panel.querySelector('[data-countdown="'+key+'"]');
+   if(node&&node.textContent!==String(value))node.textContent=String(value);
+  }
  };
  const load=async()=>{
   try{
    const {data,error}=await client.from("nowa_site_settings").select("update_countdown_at,update_countdown_enabled").eq("id",true).maybeSingle();
    if(error)throw error;
    const target=safeDate(data?.update_countdown_at);
-   if(data?.update_countdown_enabled!==true||!target){panel.hidden=true;return}
-   panel.hidden=false;render(target);
-   if(timer)clearInterval(timer);
-   timer=setInterval(()=>render(target),1000);
+   if(data?.update_countdown_enabled!==true||!target){
+    panel.hidden=true;activeTarget=null;
+    if(timer){clearInterval(timer);timer=null}
+    return;
+   }
+   const changed=!activeTarget||activeTarget.getTime()!==target.getTime();
+   activeTarget=target;
+   panel.hidden=false;
+   if(changed||finished)build(target);
+   render();
+   if(!timer)timer=setInterval(render,1000);
   }catch(error){console.warn("Ana sayfa güncelleme sayacı yüklenemedi:",error);panel.hidden=true}
  };
  load();
