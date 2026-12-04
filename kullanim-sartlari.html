@@ -678,13 +678,31 @@ html, body, img, svg, video { -webkit-touch-callout: none; }
   });
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
 const SUBPAGE_SUPABASE_URL="https://hfmosadynxpwkscvpard.supabase.co";
 const SUBPAGE_SUPABASE_KEY="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
-const subpageDb=window.supabase.createClient(SUBPAGE_SUPABASE_URL,SUBPAGE_SUPABASE_KEY);
 
-// Üst bilgi çubuğu: duyuru, etkinlik ve canlı yayıncı sayısı
+// Üst bilgi çubuğu verileri doğrudan Supabase REST API üzerinden alınır.
+// Harici supabase-js CDN dosyasına bağımlılık yoktur.
+async function subpageRest(table,params){
+ const url=new URL(SUBPAGE_SUPABASE_URL+"/rest/v1/"+table);
+ Object.entries(params||{}).forEach(([key,value])=>url.searchParams.set(key,value));
+ const response=await fetch(url.toString(),{
+  method:"GET",
+  headers:{
+   apikey:SUBPAGE_SUPABASE_KEY,
+   Authorization:"Bearer "+SUBPAGE_SUPABASE_KEY,
+   Accept:"application/json"
+  },
+  cache:"no-store"
+ });
+ if(!response.ok){
+  const detail=await response.text().catch(()=>"");
+  throw new Error("Supabase "+table+" HTTP "+response.status+" "+detail.slice(0,180));
+ }
+ return response.json();
+}
+
 let subpageGameEvents=[];
 let subpageAnnouncementRefreshRunning=false;
 let subpageLiveCountRefreshRunning=false;
@@ -695,18 +713,14 @@ async function refreshTopAnnouncement(){
  if(!box||!textNode||subpageAnnouncementRefreshRunning)return;
  subpageAnnouncementRefreshRunning=true;
  try{
-  const {data,error}=await subpageDb.from("nowa_announcements")
-   .select("body,is_visible").eq("id",1).maybeSingle();
-  if(error)throw error;
+  const rows=await subpageRest("nowa_announcements",{id:"eq.1",select:"body,is_visible",limit:"1"});
+  const data=rows&&rows[0];
   const message=String(data?.body||"")
    .replace(/<br\s*\/?\s*>/gi," ")
    .replace(/<[^>]*>/g," ")
    .replace(/&nbsp;|&#160;/gi," ")
-   .replace(/&amp;/gi,"&")
-   .replace(/&lt;/gi,"<")
-   .replace(/&gt;/gi,">")
-   .replace(/&quot;/gi,'"')
-   .replace(/&#39;|&apos;/gi,"'")
+   .replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">")
+   .replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'")
    .replace(/\s+/g," ").trim();
   if(data?.is_visible===true&&message){
    textNode.textContent=message;
@@ -716,8 +730,7 @@ async function refreshTopAnnouncement(){
    box.hidden=true;
   }
  }catch(error){
-  // Geçici ağ/RLS hatasında mevcut duyuruyu gizleme; sonraki denemede tekrar kontrol et.
-  console.warn("Üst duyuru yenilenemedi:",error);
+  console.error("Üst duyuru yenilenemedi:",error);
  }finally{
   subpageAnnouncementRefreshRunning=false;
  }
@@ -743,10 +756,9 @@ function subpageClockText(value){return String(value||"").slice(0,5)}
 function updateTopNextWeeklyEvent(){
  const ids=["topNextEventName","topNextEventTime","topNextEventCountdown",
   "topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown"];
- const [weeklyName,weeklyTime,weeklyCountdown,specialName,specialTime,specialCountdown]=
-  ids.map(id=>document.getElementById(id));
- if(ids.some((id,index)=>!id||!document.getElementById(id)))return;
-
+ const nodes=ids.map(id=>document.getElementById(id));
+ if(nodes.some(node=>!node))return;
+ const [weeklyName,weeklyTime,weeklyCountdown,specialName,specialTime,specialCountdown]=nodes;
  const now=subpageTurkeyClockParts();
  const nowSeconds=now.hour*3600+now.minute*60+now.second;
  const pickNext=section=>(subpageGameEvents||[])
@@ -755,51 +767,38 @@ function updateTopNextWeeklyEvent(){
    const rawStart=subpageEventSeconds(event.start_time);
    const weekday=Number(event.weekday);
    if(rawStart===null||!Number.isInteger(weekday)||weekday<0||weekday>6)return null;
-
-   // Özel etkinliklerde 00:00–05:59 saatleri, ana sayfadaki kurala uygun
-   // olarak önceki günün etkinliğinin gece devamı kabul edilir.
-   const nextDay=section==="special"&&rawStart<21600;
-   const effectiveWeekday=(weekday+(nextDay?1:0))%7;
+   const effectiveWeekday=(weekday+(section==="special"&&rawStart<21600?1:0))%7;
    let remaining=((effectiveWeekday-now.weekday+7)%7)*86400+rawStart-nowSeconds;
    if(remaining<=0)remaining+=604800;
    return {event,remaining};
-  })
-  .filter(Boolean)
-  .sort((a,b)=>a.remaining-b.remaining)[0];
-
- const draw=(item,name,time,countdown,label)=>{
+  }).filter(Boolean)
+  .sort((a,b)=>a.remaining-b.remaining||Number(a.event.sort_order||0)-Number(b.event.sort_order||0))[0];
+ const draw=(item,name,time,countdown)=>{
   if(!item){
-   name.textContent="Etkinlik bulunmuyor";
-   time.textContent="--:--";
-   countdown.textContent="--:--:--";
-   return;
+   name.textContent="Etkinlik bulunmuyor";time.textContent="--:--";countdown.textContent="--:--:--";return;
   }
-  const remaining=item.remaining;
-  name.textContent=item.event.event_title||item.event.event_name||label;
+  name.textContent=item.event.event_title||item.event.event_name||"Etkinlik";
   time.textContent=subpageClockText(item.event.start_time);
-  const hours=Math.floor(remaining/3600);
-  const minutes=Math.floor(remaining%3600/60);
-  const seconds=remaining%60;
-  countdown.textContent=[hours,minutes,seconds]
-   .map(value=>String(value).padStart(2,"0")).join(":");
+  const h=Math.floor(item.remaining/3600),m=Math.floor(item.remaining%3600/60),s=item.remaining%60;
+  countdown.textContent=[h,m,s].map(v=>String(v).padStart(2,"0")).join(":");
  };
- draw(pickNext("weekly"),weeklyName,weeklyTime,weeklyCountdown,"Haftalık Etkinlik");
- draw(pickNext("special"),specialName,specialTime,specialCountdown,"Özel Etkinlik");
+ draw(pickNext("weekly"),weeklyName,weeklyTime,weeklyCountdown);
+ draw(pickNext("special"),specialName,specialTime,specialCountdown);
 }
 
 async function loadTopNextWeeklyEvent(){
  const name=document.getElementById("topNextEventName");
  const specialName=document.getElementById("topSpecialEventName");
  try{
-  const {data,error}=await subpageDb.from("nowa_game_events")
-   .select("*").eq("is_active",true).order("sort_order").order("start_time");
-  if(error)throw error;
+  const data=await subpageRest("nowa_game_events",{
+   is_active:"eq.true",select:"*",order:"sort_order.asc,start_time.asc"
+  });
   subpageGameEvents=Array.isArray(data)?data:[];
   updateTopNextWeeklyEvent();
  }catch(error){
-  console.warn("Üst alan etkinlikleri yüklenemedi:",error);
-  if(name)name.textContent="Etkinlik bilgisi alınamadı";
-  if(specialName)specialName.textContent="Etkinlik bilgisi alınamadı";
+  console.error("Üst alan etkinlikleri yüklenemedi:",error);
+  if(name)name.textContent="Etkinlik verisi alınamadı";
+  if(specialName)specialName.textContent="Etkinlik verisi alınamadı";
  }
 }
 loadTopNextWeeklyEvent();
@@ -811,27 +810,22 @@ async function refreshTopLivePublisherCount(){
  if(!output||subpageLiveCountRefreshRunning)return;
  subpageLiveCountRefreshRunning=true;
  try{
-  // Ana sayfadaki hesapla aynı kaynak: yayında olan oturumlar ve yayındaki yayıncılar.
-  const [publishersResult,sessionsResult]=await Promise.all([
-   subpageDb.from("nowa_publishers").select("id").eq("is_published",true),
-   subpageDb.from("nowa_stream_sessions").select("publisher_id,platform").is("ended_at",null)
+  const [publishers,sessions]=await Promise.all([
+   subpageRest("nowa_publishers",{is_published:"eq.true",select:"id"}),
+   subpageRest("nowa_stream_sessions",{ended_at:"is.null",select:"publisher_id,platform"})
   ]);
-  if(publishersResult.error)throw publishersResult.error;
-  if(sessionsResult.error)throw sessionsResult.error;
-
-  const publishedIds=new Set((publishersResult.data||[]).map(row=>String(row.id)));
+  const publishedIds=new Set((publishers||[]).map(row=>String(row.id)));
   const supportedPlatforms=new Set(["tiktok","twitch","youtube","kick"]);
   const livePublisherIds=new Set();
-  for(const session of sessionsResult.data||[]){
-   const publisherId=String(session.publisher_id||"");
+  for(const session of sessions||[]){
+   const id=String(session.publisher_id||"");
    const platform=String(session.platform||"").trim().toLowerCase();
-   if(publisherId&&publishedIds.has(publisherId)&&supportedPlatforms.has(platform)){
-    livePublisherIds.add(publisherId);
-   }
+   if(id&&publishedIds.has(id)&&supportedPlatforms.has(platform))livePublisherIds.add(id);
   }
   output.textContent=livePublisherIds.size+" yayıncı";
  }catch(error){
   console.error("Üst bant canlı yayıncı sayısı alınamadı:",error);
+  output.textContent="Veri alınamadı";
  }finally{
   subpageLiveCountRefreshRunning=false;
  }
