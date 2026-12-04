@@ -764,38 +764,27 @@ function subpageEventSeconds(value){
 function subpageClockText(value){return String(value||"").slice(0,5)}
 
 function updateTopNextWeeklyEvent(){
- const ids=["topNextEventName","topNextEventTime","topNextEventCountdown",
-  "topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown"];
- const nodes=ids.map(id=>document.getElementById(id));
- if(nodes.some(node=>!node))return;
- const [weeklyName,weeklyTime,weeklyCountdown,specialName,specialTime,specialCountdown]=nodes;
- const now=subpageTurkeyClockParts();
- const nowSeconds=now.hour*3600+now.minute*60+now.second;
- const pickNext=section=>(subpageGameEvents||[])
-  .filter(event=>event.section===section&&event.is_active!==false&&event.start_time)
-  .map(event=>{
-   const rawStart=subpageEventSeconds(event.start_time);
-   const weekday=Number(event.weekday);
-   if(rawStart===null||!Number.isInteger(weekday)||weekday<0||weekday>6)return null;
-   const effectiveWeekday=(weekday+(section==="special"&&rawStart<21600?1:0))%7;
-   let remaining=((effectiveWeekday-now.weekday+7)%7)*86400+rawStart-nowSeconds;
-   if(remaining<=0)remaining+=604800;
-   return {event,remaining};
-  }).filter(Boolean)
-  .sort((a,b)=>a.remaining-b.remaining||Number(a.event.sort_order||0)-Number(b.event.sort_order||0))[0];
- const draw=(item,name,time,countdown)=>{
-  if(!item){
-   name.textContent="Etkinlik bulunmuyor";time.textContent="--:--";countdown.textContent="--:--:--";return;
-  }
-  name.textContent=item.event.event_title||item.event.event_name||"Etkinlik";
-  time.textContent=subpageClockText(item.event.start_time);
-  const h=Math.floor(item.remaining/3600),m=Math.floor(item.remaining%3600/60),s=item.remaining%60;
-  countdown.textContent=[h,m,s].map(v=>String(v).padStart(2,"0")).join(":");
+ const ids=["topNextEventName","topNextEventTime","topNextEventCountdown","topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown"];
+ const [name,time,timer,sName,sTime,sTimer]=ids.map(id=>document.getElementById(id));
+ if(ids.some((id,i)=>!document.getElementById(id)))return;
+ const now=subpageTurkeyClockParts(),nowSec=now.hour*3600+now.minute*60+now.second;
+ const pick=section=>(subpageGameEvents||[]).filter(e=>e.section===section&&e.is_active!==false&&e.start_time).map(e=>{
+  const start=subpageEventSeconds(e.start_time),day=Number(e.weekday);
+  let remaining=((day-now.weekday+7)%7)*86400+start-nowSec;
+  if(remaining<=0)remaining+=604800;
+  return {event:e,remaining};
+ }).sort((a,b)=>a.remaining-b.remaining)[0];
+ const draw=(item,n,t,c,label)=>{
+  if(!item){n.textContent="Etkinlik bulunmuyor";t.textContent="--:--";c.textContent="--:--:--";return}
+  const e=item.event,remaining=item.remaining;
+  n.textContent=e.event_title||e.event_name||label;
+  t.textContent=subpageClockText(e.start_time);
+  const h=Math.floor(remaining/3600),m=Math.floor(remaining%3600/60),sec=remaining%60;
+  c.textContent=[h,m,sec].map(v=>String(v).padStart(2,"0")).join(":");
  };
- draw(pickNext("weekly"),weeklyName,weeklyTime,weeklyCountdown);
- draw(pickNext("special"),specialName,specialTime,specialCountdown);
+ draw(pick("weekly"),name,time,timer,"Haftalık Etkinlik");
+ draw(pick("special"),sName,sTime,sTimer,"Özel Etkinlik");
 }
-
 async function loadTopNextWeeklyEvent(){
  const name=document.getElementById("topNextEventName");
  const specialName=document.getElementById("topSpecialEventName");
