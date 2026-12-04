@@ -700,7 +700,7 @@ async function refreshTopAnnouncement(){
   const {data,error}=await ANNOUNCEMENT_DB.from("nowa_announcements").select("body,is_visible").eq("id",1).eq("is_visible",true).maybeSingle();
   if(error)throw error;
   const temp=document.createElement("div");temp.innerHTML=String(data?.body||"");
-  const message=(temp.textContent||temp.innerText||"").replace(/\\s+/g," ").trim();
+  const message=(temp.textContent||temp.innerText||"").replace(/\s+/g," ").trim();
   if(!data||!message){box.hidden=true;return}
   textNode.textContent=message;box.hidden=false;
  }catch(error){box.hidden=true;console.warn("Üst duyuru alınamadı:",error)}
@@ -1027,65 +1027,7 @@ document.querySelectorAll(".site-ataturk-flag-gif").forEach(flag=>{
 });
 </script>
 
-<script id="nowa-policy-topbar-recovery">
-(()=>{
- const url="https://hfmosadynxpwkscvpard.supabase.co";
- const key="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
- const client=window.supabase?.createClient?window.supabase.createClient(url,key):null;
- const el=id=>document.getElementById(id);
- const set=(id,value)=>{const node=el(id);if(node)node.textContent=value;};
- const clock=()=>{
-  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
-  const get=k=>parts.find(x=>x.type===k)?.value||"00";
-  const days={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
-  return {day:days[get("weekday")],seconds:Number(get("hour"))*3600+Number(get("minute"))*60+Number(get("second"))};
- };
- const timeSeconds=v=>{const p=String(v||"00:00").split(":");return Number(p[0]||0)*3600+Number(p[1]||0)*60;};
- let events=[];
- const drawEvents=()=>{
-  const now=clock();
-  for(const [section,prefix,label] of [["weekly","topNext","Etkinlik"],["special","topSpecial","Özel Etkinlik"]]){
-   const next=events.filter(e=>e.section===section&&e.is_active!==false&&e.start_time!=null).map(e=>{
-    let left=((Number(e.weekday)-now.day+7)%7)*86400+timeSeconds(e.start_time)-now.seconds;
-    if(left<=0)left+=604800;
-    return {e,left};
-   }).sort((a,b)=>a.left-b.left)[0];
-   if(!next){set(prefix+"EventName","Etkinlik bulunmuyor");set(prefix+"EventTime","--:--");set(prefix+"EventCountdown","--:--:--");continue;}
-   set(prefix+"EventName",next.e.event_title||next.e.event_name||label);
-   set(prefix+"EventTime",String(next.e.start_time).slice(0,5));
-   const h=Math.floor(next.left/3600),m=Math.floor(next.left%3600/60),s=next.left%60;
-   set(prefix+"EventCountdown",[h,m,s].map(x=>String(x).padStart(2,"0")).join(":"));
-  }
- };
- async function refresh(){
-  if(!client){set("topLiveCount","—");return;}
-  const [pubRes,sessionRes,eventRes,announcementRes]=await Promise.all([
-   client.from("nowa_publishers").select("id,is_published"),
-   client.from("nowa_stream_sessions").select("publisher_id,platform").is("ended_at",null),
-   client.from("nowa_game_events").select("section,weekday,start_time,event_title,event_name,is_active").eq("is_active",true),
-   client.from("nowa_announcements").select("body,is_visible").eq("id",1).eq("is_visible",true).maybeSingle()
-  ]);
-  if(pubRes.error||sessionRes.error){console.warn("Üst bant yayıncı sayacı:",pubRes.error||sessionRes.error);set("topLiveCount","—");}
-  else{
-   const published=new Set((pubRes.data||[]).filter(p=>p.is_published===true).map(p=>String(p.id)));
-   const live=new Set((sessionRes.data||[]).filter(x=>published.has(String(x.publisher_id))&&["tiktok","twitch","youtube","kick"].includes(String(x.platform||"").toLowerCase())).map(x=>String(x.publisher_id)));
-   set("topLiveCount",live.size+" yayıncı");
-  }
-  if(eventRes.error){console.warn("Üst bant etkinlikleri:",eventRes.error);set("topNextEventName","Etkinlik bilgisi alınamadı");set("topSpecialEventName","Etkinlik bilgisi alınamadı");}
-  else{events=eventRes.data||[];drawEvents();}
-  const box=el("topAnnouncement"),text=el("topAnnouncementText");
-  if(box&&text){
-   if(announcementRes.error){console.warn("Üst bant duyurusu:",announcementRes.error);box.hidden=true;}
-   else{
-    const temp=document.createElement("div");temp.innerHTML=String(announcementRes.data?.body||"");
-    const message=(temp.textContent||temp.innerText||"").replace(/\\s+/g," ").trim();
-    if(announcementRes.data&&message){text.textContent=message;box.hidden=false;}else box.hidden=true;
-   }
-  }
- }
- if(client){refresh().catch(error=>{console.warn("Üst bant yenileme hatası:",error);set("topLiveCount","—");});setInterval(()=>{refresh().catch(error=>console.warn("Üst bant yenileme hatası:",error));},30000);setInterval(drawEvents,1000);}
-})();
-</script>
+
 
 </body>
 </html>
