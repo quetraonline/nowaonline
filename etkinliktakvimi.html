@@ -938,6 +938,7 @@ loadTopNextWeeklyEvent();
 
 
 <script id="nowa-mobile-drawer-controller">
+
 (()=>{
  const menu=document.getElementById("siteMenu");
  const toggle=document.getElementById("mobileMenuToggle");
@@ -951,6 +952,10 @@ loadTopNextWeeklyEvent();
  const positionHamburger=()=>{const nav=document.querySelector("header .nav");if(!nav)return;const rect=nav.getBoundingClientRect();toggle.style.setProperty("top",`${Math.round(rect.top+(rect.height-toggle.offsetHeight)/2)}px`,"important");};
  positionHamburger();
  window.addEventListener("resize",positionHamburger,{passive:true});
+ window.addEventListener("pageshow",positionHamburger,{passive:true});
+ window.addEventListener("orientationchange",()=>requestAnimationFrame(positionHamburger),{passive:true});
+ if(document.fonts?.ready)document.fonts.ready.then(positionHamburger);
+ // Hamburger positioning is handled by the shared fixed-position CSS rules. Avoid measuring a sticky header here: iOS Chrome/Safari can report a changing visual viewport during browser-bar transitions.
  let opened=false,savedY=0,savedBody={},savedHtmlOverflow="";
  const root=()=>document.scrollingElement||document.documentElement;
  const setOpen=open=>{
@@ -1025,13 +1030,9 @@ loadTopNextWeeklyEvent();
  },true);
  document.addEventListener("keydown",event=>{if(event.key==="Escape")setOpen(false);});
  menu.querySelectorAll(".menu-dropdown a").forEach(link=>link.addEventListener("click",()=>setOpen(false)));
- if(brand)brand.addEventListener("click",event=>{
-  if(window.matchMedia("(max-width:700px)").matches)return;
-  event.preventDefault();
-  menu.classList.toggle("open");
- });
  window.addEventListener("pagehide",()=>{if(opened)setOpen(false);});
 })();
+
 </script>
 <script id="nowa-back-to-top-controller">
 (()=>{const btn=document.getElementById("backToTop");if(!btn||btn.dataset.controllerReady==="1")return;btn.dataset.controllerReady="1";const getY=()=>Math.max(window.scrollY||0,document.documentElement?.scrollTop||0,document.body?.scrollTop||0,document.scrollingElement?.scrollTop||0);const update=()=>{const show=getY()>260&&!document.body.classList.contains("mobile-menu-open");btn.classList.toggle("visible",show);};const goTop=event=>{event?.preventDefault();const root=document.scrollingElement||document.documentElement;try{root.scrollTo({top:0,behavior:"smooth"});}catch(_){root.scrollTop=0;}document.body.scrollTop=0;document.documentElement.scrollTop=0;window.scrollTo({top:0,behavior:"smooth"});};btn.addEventListener("click",goTop);window.addEventListener("scroll",update,{passive:true});document.addEventListener("scroll",update,{passive:true,capture:true});document.body.addEventListener("scroll",update,{passive:true});document.documentElement.addEventListener("scroll",update,{passive:true});window.addEventListener("pageshow",update);window.addEventListener("resize",update);update();})();
