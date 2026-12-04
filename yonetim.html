@@ -3182,7 +3182,8 @@ special:[
 {name:"Giant Goat",image:"img/etkinlikler/sol/goat.png"},
 {name:"Ödül Avcısı Etkinliği",image:"img/etkinlikler/sol/odulavcisi.png"},
 {name:"Battle Map D.V",image:"img/etkinlikler/sol/battlemap.png"},
-{name:"Battle Map C.V",image:"img/etkinlikler/sol/battlemap.png"}
+{name:"Battle Map C.V",image:"img/etkinlikler/sol/battlemap.png"},
+{name:"Winter Treant",image:"img/etkinlikler/sol/winter.png"}
 ]};
 function gameEventPresetOptions(section,selected){const list=GAME_EVENT_PRESETS[section]||[];const legacy=selected&&!list.some(x=>x.name===selected)?'<option value="'+esc(selected)+'" selected>'+esc(selected)+' (mevcut kayıt)</option>':'';return legacy+list.map(x=>'<option value="'+esc(x.name)+'" '+(selected===x.name?'selected':'')+'>'+esc(x.name)+'</option>').join('')}
 function gameEventImageFor(event){const list=GAME_EVENT_PRESETS[event.section]||[];const preset=list.find(x=>x.name===event.event_name);return preset?preset.image:(event.image_url||'')}
