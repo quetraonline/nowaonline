@@ -962,5 +962,13 @@ setInterval(refreshTopLivePublisherCount,30000);
   }, true);
 })();
 </script>
+
+<script id="disable-logo-flag-click">
+document.querySelectorAll(".site-ataturk-flag-gif").forEach(flag=>{
+ flag.style.pointerEvents="auto";
+ flag.style.cursor="default";
+ flag.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();},true);
+});
+</script>
 </body>
 </html>
