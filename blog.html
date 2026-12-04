@@ -1357,6 +1357,7 @@ body,body button,body input,body select,body textarea{font-family:Inter,system-u
 }
 </style>
 <style id="mobile-brand-home-link">@media(max-width:700px){#siteMenu>a.brand-menu{pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation}}</style>
+<style id="desktop-blog-logo-no-home-link">@media(min-width:701px){#siteMenu>a.brand-menu{pointer-events:none!important;cursor:default!important}}</style>
 </head><body>
 <div class="topline"></div>
 <header><img class="site-flag-gif" src="/img/bayrak.gif" alt="" aria-hidden="true"><div class="wrap nav">
@@ -1637,6 +1638,7 @@ document.querySelectorAll('.blog-card').forEach(c=>c.addEventListener('click',()
 
 </script>
 
+<script id="desktop-blog-logo-no-navigation">(()=>{const brand=document.getElementById("menuTrigger");if(!brand||brand.dataset.desktopHomeDisabled==="1")return;brand.dataset.desktopHomeDisabled="1";const isDesktop=()=>window.matchMedia("(min-width:701px)").matches;brand.addEventListener("click",event=>{if(isDesktop()){event.preventDefault();event.stopImmediatePropagation();}},true);brand.addEventListener("keydown",event=>{if(isDesktop()&&(event.key==="Enter"||event.key===" ")){event.preventDefault();event.stopImmediatePropagation();}},true);})();</script>
 <script id="nowa-desktop-menu-dismiss-v2">
 (()=>{
  const menu=document.getElementById("siteMenu");
