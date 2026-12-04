@@ -722,7 +722,6 @@ function updateTopNextWeeklyEvent(){
  const pick=section=>(gameEventsCache||[]).filter(e=>e.section===section&&e.is_active!==false&&e.start_time).map(e=>{
   const start=gameEventRawStartSeconds(e),day=Number(e.weekday);
   let remaining=((day-now.weekday+7)%7)*86400+start-nowSec;
-  if(section==="special"&&start<21600)remaining-=86400;
   if(remaining<=0)remaining+=604800;
   return {event:e,remaining};
  }).sort((a,b)=>a.remaining-b.remaining)[0];
