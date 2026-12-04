@@ -2861,6 +2861,9 @@ async function updateCountdownAdminView(){
  '<div class="admin-event-form-heading"><div><h4>ANA SAYFA GERİ SAYIMI</h4><p>Güncelleme tarihini, başlama ve bitiş saatini Türkiye saatine (TSİ) göre belirle.</p></div></div>'+
  '<form id="updateCountdownForm" style="max-width:720px">'+
  '<div class="formfield"><label for="updateCountdownTitle">Ana sayfa sayaç başlığı</label><input class="field" id="updateCountdownTitle" name="update_countdown_title" type="text" maxlength="80" placeholder="Örn: YENİ GÜNCELLEMEYE KALAN SÜRE"><small class="muted">Ana sayfadaki geri sayımın üzerinde görünecek başlık.</small></div>'+
+ '<div class="formfield"><label for="updateCountdownFinishedText">Sayaç tamamlandığında gösterilecek yazı</label><input class="field" id="updateCountdownFinishedText" name="update_countdown_finished_text" type="text" maxlength="120" placeholder="GÜNCELLEME ZAMANI GELDİ"><small class="muted">Geri sayım sıfırlandığında ana sayfada gösterilir.</small></div>'+
+ '<div class="formfield"><label for="updateCountdownLinkTitle">Yönlendirme başlığı</label><input class="field" id="updateCountdownLinkTitle" name="update_countdown_link_title" type="text" maxlength="100" placeholder="Örn: Güncelleme Notlarını Gör"><small class="muted">Sayaç tamamlandığında mesajın altında tıklanabilir başlık olarak görünür.</small></div>'+
+ '<div class="formfield"><label for="updateCountdownLinkUrl">Yönlendirme bağlantısı</label><input class="field" id="updateCountdownLinkUrl" name="update_countdown_link_url" type="url" maxlength="500" placeholder="https://..."><small class="muted">Başlık ve bağlantı birlikte girilmelidir. Yalnızca güvenli HTTPS/HTTP bağlantıları kabul edilir.</small></div>'+
  '<div class="formfield"><label for="updateCountdownDate">Güncelleme tarihi (TSİ)</label><input class="field" id="updateCountdownDate" name="update_countdown_date" type="date" required></div>'+
  '<div class="formfield"><label for="updateCountdownStart">Başlama saati (TSİ)</label><input class="field" id="updateCountdownStart" name="update_countdown_start" type="time" step="60" required><small class="muted">Ana sayfadaki geri sayım bu tarih ve başlama saatine göre çalışır.</small></div>'+
  '<div class="formfield"><label for="updateCountdownEnd">Bitiş saati (TSİ)</label><input class="field" id="updateCountdownEnd" name="update_countdown_end" type="time" step="60"><small class="muted">Bitiş saati yalnızca kayıt amaçlıdır; geri sayımı değiştirmez. Başlama saatinden erkense ertesi gün kabul edilir.</small></div>'+
@@ -2869,10 +2872,13 @@ async function updateCountdownAdminView(){
  '<div class="actions"><button class="btn goldbtn" type="submit" id="saveUpdateCountdown">Tarih ve saatleri kaydet</button></div>'+
  '</form></section>';
  bindAdminSidebarNavigation(true);
- const form=$("updateCountdownForm"),titleInput=$("updateCountdownTitle"),dateInput=$("updateCountdownDate"),startInput=$("updateCountdownStart"),endInput=$("updateCountdownEnd"),enabledInput=$("updateCountdownEnabled"),status=$("updateCountdownStatus"),saveButton=$("saveUpdateCountdown");
- const {data,error}=await db.from("nowa_site_settings").select("update_countdown_title,update_countdown_at,update_countdown_end_at,update_countdown_enabled").eq("id",true).maybeSingle();
+ const form=$("updateCountdownForm"),titleInput=$("updateCountdownTitle"),finishedTextInput=$("updateCountdownFinishedText"),linkTitleInput=$("updateCountdownLinkTitle"),linkUrlInput=$("updateCountdownLinkUrl"),dateInput=$("updateCountdownDate"),startInput=$("updateCountdownStart"),endInput=$("updateCountdownEnd"),enabledInput=$("updateCountdownEnabled"),status=$("updateCountdownStatus"),saveButton=$("saveUpdateCountdown");
+ const {data,error}=await db.from("nowa_site_settings").select("update_countdown_title,update_countdown_finished_text,update_countdown_link_title,update_countdown_link_url,update_countdown_at,update_countdown_end_at,update_countdown_enabled").eq("id",true).maybeSingle();
  if(error){status.textContent="Kayıtlı sayaç ayarı alınamadı: "+error.message;status.style.borderColor="#8b3940";return}
  titleInput.value=data?.update_countdown_title||"YENİ GÜNCELLEMEYE KALAN SÜRE";
+ finishedTextInput.value=data?.update_countdown_finished_text||"GÜNCELLEME ZAMANI GELDİ";
+ linkTitleInput.value=data?.update_countdown_link_title||"";
+ linkUrlInput.value=data?.update_countdown_link_url||"";
  const startParts=formatUpdateCountdownParts(data?.update_countdown_at),endParts=formatUpdateCountdownParts(data?.update_countdown_end_at);
  dateInput.value=startParts.date;
  startInput.value=startParts.time;
@@ -2898,6 +2904,9 @@ async function updateCountdownAdminView(){
  form.onsubmit=async event=>{
   event.preventDefault();
   const rawDate=dateInput.value,rawStart=startInput.value,rawEnd=endInput.value;
+  const linkTitle=linkTitleInput.value.trim(),linkUrl=linkUrlInput.value.trim();
+  if(Boolean(linkTitle)!==Boolean(linkUrl)){toast("Yönlendirme başlığı ve bağlantısını birlikte gir.");return}
+  if(linkUrl){try{const parsed=new URL(linkUrl);if(!["https:","http:"].includes(parsed.protocol))throw new Error("invalid")}catch{toast("Geçerli bir HTTP veya HTTPS bağlantısı gir.");return}}
   if(enabledInput.checked&&(!rawDate||!rawStart)){toast("Sayacı etkinleştirmek için tarih ve başlama saati gir.");return}
   if((rawDate&&!rawStart)||(!rawDate&&rawStart)){toast("Tarih ve başlama saatini birlikte gir.");return}
   let targetIso=null,endIso=null;
@@ -2917,6 +2926,9 @@ async function updateCountdownAdminView(){
    const {data:userData}=await db.auth.getUser();
    const payload={
     update_countdown_title:titleInput.value.trim()||"YENİ GÜNCELLEMEYE KALAN SÜRE",
+    update_countdown_finished_text:finishedTextInput.value.trim()||"GÜNCELLEME ZAMANI GELDİ",
+    update_countdown_link_title:linkTitleInput.value.trim()||null,
+    update_countdown_link_url:linkUrlInput.value.trim()||null,
     update_countdown_at:targetIso,
     update_countdown_end_at:endIso,
     update_countdown_enabled:enabledInput.checked,
@@ -2925,8 +2937,8 @@ async function updateCountdownAdminView(){
    };
    const {error:saveError}=await db.from("nowa_site_settings").update(payload).eq("id",true);
    if(saveError)throw saveError;
-   await logAdminActivity("update","Güncelleme sayacı","Ana sayfa geri sayımı","Güncelleme başlığı, tarih, başlama ve bitiş saatleri kaydedildi.",{
-    enabled:payload.update_countdown_enabled,title:payload.update_countdown_title,target_at:payload.update_countdown_at,end_at:payload.update_countdown_end_at
+   await logAdminActivity("update","Güncelleme sayacı","Ana sayfa geri sayımı","Güncelleme sayacı metni, yönlendirmesi, tarih ve saatleri kaydedildi.",{
+    enabled:payload.update_countdown_enabled,title:payload.update_countdown_title,finished_text:payload.update_countdown_finished_text,link_title:payload.update_countdown_link_title,link_url:payload.update_countdown_link_url,target_at:payload.update_countdown_at,end_at:payload.update_countdown_end_at
    });
    toast("Güncelleme tarih ve saatleri kaydedildi.");
    showStatus();
