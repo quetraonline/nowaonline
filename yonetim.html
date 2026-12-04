@@ -2729,7 +2729,7 @@ function adminSidebarMarkup(activeTab="home",activeEvent="",activeSetting=""){
 }
 function bindAdminSidebarNavigation(routeMainTabs=false){
  const nav=document.querySelector("#modal .admin-tabs");
- if(nav&&Number.isFinite(window.nowaAdminSidebarScrollLeft))nav.scrollLeft=window.nowaAdminSidebarScrollLeft;
+ if(nav&&Number.isFinite(window.nowaAdminSidebarScrollLeft)){const savedLeft=window.nowaAdminSidebarScrollLeft;nav.scrollLeft=savedLeft;requestAnimationFrame(()=>{const current=document.querySelector("#modal .admin-tabs");if(current)current.scrollLeft=savedLeft;});}
  const rememberAdminSidebarScroll=()=>{
   const current=document.querySelector("#modal .admin-tabs");
   if(current)window.nowaAdminSidebarScrollLeft=current.scrollLeft;
@@ -2746,32 +2746,6 @@ function bindAdminSidebarNavigation(routeMainTabs=false){
    else if(section==="stats")adminStatsView();
     else if(section==="blog-categories")adminView("blog","categories");
     else if(section==="blog-posts")adminView("blog","posts");
-  };
- });
- if(routeMainTabs){
-  document.querySelectorAll(".admin-tabs [data-admin-tab]").forEach(button=>{
-   button.onclick=()=>{rememberAdminSidebarScroll();adminView(button.dataset.adminTab)};
-  });
- }
-}
-
-function bindAdminSidebarNavigation(routeMainTabs=false){
- const nav=document.querySelector("#modal .admin-tabs");
- if(nav&&Number.isFinite(window.nowaAdminSidebarScrollLeft))nav.scrollLeft=window.nowaAdminSidebarScrollLeft;
- const rememberAdminSidebarScroll=()=>{
-  const current=document.querySelector("#modal .admin-tabs");
-  if(current)window.nowaAdminSidebarScrollLeft=current.scrollLeft;
- };
- document.querySelectorAll("[data-admin-event-section]").forEach(button=>{
-  button.onclick=()=>{rememberAdminSidebarScroll();if(button.dataset.adminEventSection==="monthly")monthlySpecialEventsAdminView();else gameEventsAdminView(button.dataset.adminEventSection)};
- });
- document.querySelectorAll("[data-admin-site-section]").forEach(button=>{
-  button.onclick=()=>{
-   rememberAdminSidebarScroll();
-   const section=button.dataset.adminSiteSection;
-   if(section==="announcement")announcementAdminView();
-   else if(section==="social")socialAdminView();
-   else if(section==="stats")adminStatsView();
   };
  });
  if(routeMainTabs){
