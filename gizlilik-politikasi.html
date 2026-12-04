@@ -199,14 +199,15 @@ h1{margin:18px 0 10px;font-size:clamp(32px,5vw,48px);letter-spacing:-.045em;line
  }
 }
 
-.special-day-download{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:10px;padding:0;border:0;border-radius:0;background:transparent;color:#e8b95c;font-size:12px;font-weight:800}.special-day-download-arrow{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.special-day-download-arrow{transition:transform .18s ease}.special-day-download:hover .special-day-download-arrow,.special-day-download:focus-within .special-day-download-arrow{transform:translateX(3px)}.special-day-download-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:6px 11px;border:1px solid #d5a54d;border-radius:8px;background:linear-gradient(135deg,#f0c96d,#bd8733);color:#1a1711!important;text-decoration:none!important;font-size:11px;font-weight:900}.special-day-download-button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.special-day-media-admin{margin:12px 0;padding:13px;border:1px solid #66502f;border-radius:12px;background:rgba(35,30,23,.52)}.special-day-media-head{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.special-day-media-head strong{color:var(--gold,#e8b95c);font-size:13px}.special-day-media-head small{color:var(--muted,#9aa5b4);font-size:11px}.special-day-media-preview{display:block;width:auto;max-width:100%;height:auto;max-height:190px;object-fit:contain;object-position:left center;margin:8px 0;border:1px solid #555;border-radius:8px}.special-day-media-empty{padding:13px;border:1px dashed #555;border-radius:8px;color:#9aa5b4;font-size:11px;margin:8px 0}.special-day-media-upload{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #8e6a35;border-radius:8px;color:#e8b95c;font-size:12px;font-weight:800;cursor:pointer}.special-day-media-upload input{max-width:190px;color:#aeb5c0;font-size:11px}.special-day-upload-date{display:block;margin-top:7px;color:#aeb5c0;font-size:11px}.special-day-media-toggle{display:flex;align-items:center;gap:8px;margin-top:10px;color:#d5d9df;font-size:12px}.special-day-media-toggle input{accent-color:#e8b95c;width:16px;height:16px}
+.breadcrumbs{display:flex;align-items:center;gap:10px;margin:0 0 12px;color:#9aa5b4;font-size:14px;font-weight:500;line-height:20px;height:20px;min-height:20px}.breadcrumbs a{display:inline-flex;align-items:center;gap:8px;height:20px;color:#9aa5b4;text-decoration:none;line-height:20px;white-space:nowrap;transition:color .18s}.breadcrumbs a:hover{color:#e8b95c}.breadcrumbs a>span{display:inline-block;line-height:20px}.breadcrumbs svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.breadcrumb-separator{display:inline-flex;align-items:center;justify-content:center;flex:0 0 13px;width:13px;height:20px;color:#687383;line-height:20px}.breadcrumb-separator svg{width:13px;height:13px;flex:0 0 13px;stroke-width:2}.breadcrumb-current{display:inline-block;align-self:center;height:20px;margin:0;padding:0;color:#aab2bf;font-size:inherit;font-weight:inherit;line-height:20px;white-space:nowrap;vertical-align:middle;transform:translateY(1px)}@media(max-width:600px){.breadcrumbs{font-size:13px;gap:8px;margin-bottom:10px}}
+.breadcrumbs .breadcrumb-current{transform:translateY(0px)}
 
-/* Mobil yan menü: KO4FUN benzeri sağdan açılan panel */
+/* Mobil navigasyon: sağdan açılan tam boy menü */
 .mobile-menu-toggle{display:none}
 .mobile-drawer-head{display:none}
 @media(max-width:700px){
  .mobile-bottom-nav{display:none!important}
- .mobile-menu-toggle{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;margin-left:auto;border:1px solid #39414e;border-radius:12px;background:#171b23;color:#e8b95c}
+ .mobile-menu-toggle{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;margin-left:auto;border:1px solid #39414e;border-radius:12px;background:#171b23;color:#e8b95c;cursor:pointer}
  .mobile-menu-toggle svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  #siteMenu{position:static}
  #siteMenu>.brand-menu{pointer-events:auto;cursor:pointer}
@@ -229,12 +230,14 @@ h1{margin:18px 0 10px;font-size:clamp(32px,5vw,48px);letter-spacing:-.045em;line
  .mobile-drawer-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#f3f4f6;font-size:13px;font-weight:950;letter-spacing:.1em}
  .mobile-drawer-brand img{width:38px;height:38px;object-fit:contain;border:1px solid #c9a24a;border-radius:10px;padding:3px}
  .mobile-drawer-brand small{display:block;margin-top:3px;color:#9aa5b4;font-size:9px;letter-spacing:.2em}
- .mobile-drawer-close{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #3b3b43;border-radius:12px;background:#1b1b22;color:#f2f2f4;font-size:28px;line-height:1}
+ .mobile-drawer-close{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #3b3b43;border-radius:12px;background:#1b1b22;color:#f2f2f4;font-size:28px;line-height:1;cursor:pointer}
  #siteMenu>.menu-dropdown>a{display:flex;align-items:center;gap:16px;min-height:76px;padding:14px 8px;border-bottom:1px solid #ffffff18;border-radius:0;color:#e8e9ed;font-size:17px;font-weight:800}
  #siteMenu>.menu-dropdown>a svg{width:22px;height:22px;flex:0 0 22px;color:#a6a6b3;stroke:currentColor}
  #siteMenu>.menu-dropdown>a:hover,#siteMenu>.menu-dropdown>a[aria-current="page"]{background:transparent;color:#e8c36c}
  #siteMenu>.menu-dropdown>a:hover svg,#siteMenu>.menu-dropdown>a[aria-current="page"] svg{color:#e8c36c}
+ body.mobile-menu-open{overflow:hidden}
 }
+@media(min-width:701px){.mobile-menu-toggle{display:none!important}}
 
 
 /* Mobil drawer menü öğelerini daha kompakt hale getir */
@@ -288,13 +291,6 @@ h1{margin:18px 0 10px;font-size:clamp(32px,5vw,48px);letter-spacing:-.045em;line
  #siteMenu>.menu-dropdown>a{min-height:56px!important;padding-top:7px!important;padding-bottom:7px!important}
 }
 
-
-
-/* Mobil menü açıkken arka sayfanın kaymasını ve yukarı çık butonunu engelle */
-@media(max-width:700px){html.mobile-menu-open{overflow:hidden!important;overscroll-behavior:none!important}body.mobile-menu-open{overflow:hidden!important;overscroll-behavior:none!important}html.mobile-menu-open #backToTop,body.mobile-menu-open #backToTop{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}}
-
-/* Menü açıkken yukarı çık düğmesini kesin olarak gizle (tüm mobil sayfalar) */
-@media(max-width:700px){body:has(#siteMenu.open) #backToTop{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}}
 
 /* Menü açıldığında sayfa üst alanını ve yukarı çık düğmesini koru */
 @media(max-width:700px){
