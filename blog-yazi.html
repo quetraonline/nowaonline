@@ -1424,7 +1424,6 @@ root.addEventListener("click",async event=>{
   for(const [section,offset] of [["weekly",0],["special",3]]){
    const found=events.filter(e=>e.section===section&&e.is_active!==false&&e.start_time).map(e=>{
     let left=((Number(e.weekday)-now.day+7)%7)*86400+seconds(e.start_time)-now.sec;
-    if(section==="special"&&seconds(e.start_time)<21600)left-=86400;
     if(left<=0)left+=604800;
     return {event:e,left};
    }).sort((a,b)=>a.left-b.left)[0];
