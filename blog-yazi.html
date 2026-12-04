@@ -1242,6 +1242,14 @@ body,body button,body input,body select,body textarea{font-family:Inter,system-u
  #siteMenu>.menu-dropdown>.mobile-drawer-head,#siteMenu>.menu-dropdown>.mobile-download-menu{display:none!important}
  #siteMenu>.menu-dropdown>a,#siteMenu>.menu-dropdown>.desktop-download-link{display:inline-flex;align-items:center;gap:7px;padding:8px 0;border-radius:0;background:transparent;color:#e9edf3;font-size:13px;font-weight:750;white-space:nowrap}
  #siteMenu>.menu-dropdown>a:hover,#siteMenu>.menu-dropdown>.desktop-download-link:hover{background:transparent;color:var(--gold)}
+ /* Blog bağlantısı Ana Sayfa'nın hemen sağında ve aktif sayfada altın renkte görünür. */
+ #siteMenu>.menu-dropdown>a[href="/"]{order:1}
+ #siteMenu>.menu-dropdown>a[href="/blog"]{order:2;color:var(--gold)!important}
+ #siteMenu>.menu-dropdown>a[href="/blog"] svg{color:var(--gold)!important}
+ #siteMenu>.menu-dropdown>a:not([href="/"]):not([href="/blog"]){order:3}
+ #siteMenu>.menu-dropdown>a[aria-current="page"]{color:var(--gold)!important}
+ #siteMenu>.menu-dropdown>a[aria-current="page"] svg{color:var(--gold)!important}
+
  #siteMenu>.menu-dropdown>a svg,#siteMenu>.menu-dropdown>.desktop-download-link svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--gold)}
  .mobile-menu-toggle{display:none!important}
 }
