@@ -1507,7 +1507,6 @@ document.querySelectorAll('.blog-card').forEach(c=>c.addEventListener('click',()
   const choose=section=>(events||[]).filter(e=>e.section===section&&e.is_active!==false&&e.start_time).map(e=>{
    const start=String(e.start_time).split(":").slice(0,2).reduce((a,x,i)=>a+(+x)*(i?60:3600),0);
    let remain=((Number(e.weekday)-now.weekday+7)%7)*86400+start-nowSec;
-   if(section==="special"&&start<21600)remain-=86400;
    if(remain<=0)remain+=604800;
    return {e,remain};
   }).sort((a,b)=>a.remain-b.remain)[0];
