@@ -3022,5 +3022,13 @@ if(document.documentElement.classList.contains("admin-route")&&(!window.supabase
  if(body) body.innerHTML='<div style="margin:20px;padding:18px;border:1px solid #765d36;border-radius:10px;background:#211b13;color:#f0d49b"><b>Yönetim paneli bağlantısı yüklenemedi.</b><p style="margin:8px 0 0;color:#c8bda8">Supabase istemcisi yüklenemedi. İnternet bağlantısını kontrol edip tekrar deneyin.</p><button type="button" onclick="location.reload()" style="margin-top:12px;padding:9px 14px;border:0;border-radius:8px;background:#e8b95c;color:#17120a;font-weight:800">Tekrar dene</button></div>';
 }
 </script>
+
+<script id="disable-logo-flag-click">
+document.querySelectorAll(".site-ataturk-flag-gif").forEach(flag=>{
+ flag.style.pointerEvents="auto";
+ flag.style.cursor="default";
+ flag.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();},true);
+});
+</script>
 </body>
 </html>
