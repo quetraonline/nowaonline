@@ -683,115 +683,161 @@ html, body, img, svg, video { -webkit-touch-callout: none; }
 const SUBPAGE_SUPABASE_URL="https://hfmosadynxpwkscvpard.supabase.co";
 const SUBPAGE_SUPABASE_KEY="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
 const subpageDb=window.supabase.createClient(SUBPAGE_SUPABASE_URL,SUBPAGE_SUPABASE_KEY);
-const ANNOUNCEMENT_DB=subpageDb;
+
+// Üst bilgi çubuğu: duyuru, etkinlik ve canlı yayıncı sayısı
+let subpageGameEvents=[];
+let subpageAnnouncementRefreshRunning=false;
+let subpageLiveCountRefreshRunning=false;
+
 async function refreshTopAnnouncement(){
- const box=document.getElementById("topAnnouncement"),textNode=document.getElementById("topAnnouncementText");
- if(!box||!textNode)return;
+ const box=document.getElementById("topAnnouncement");
+ const textNode=document.getElementById("topAnnouncementText");
+ if(!box||!textNode||subpageAnnouncementRefreshRunning)return;
+ subpageAnnouncementRefreshRunning=true;
  try{
-  const {data,error}=await ANNOUNCEMENT_DB.from("nowa_announcements").select("body,is_visible").eq("id",1).eq("is_visible",true).maybeSingle();
+  const {data,error}=await subpageDb.from("nowa_announcements")
+   .select("body,is_visible").eq("id",1).maybeSingle();
   if(error)throw error;
-  const temp=document.createElement("div");temp.innerHTML=String(data?.body||"");
-  const message=(temp.textContent||temp.innerText||"").replace(/\s+/g," ").trim();
-  if(!data||!message){box.hidden=true;return}
-  textNode.textContent=message;box.hidden=false;
- }catch(error){box.hidden=true;console.warn("Üst duyuru alınamadı:",error)}
+  const message=String(data?.body||"")
+   .replace(/<br\s*\/?\s*>/gi," ")
+   .replace(/<[^>]*>/g," ")
+   .replace(/&nbsp;|&#160;/gi," ")
+   .replace(/&amp;/gi,"&")
+   .replace(/&lt;/gi,"<")
+   .replace(/&gt;/gi,">")
+   .replace(/&quot;/gi,'"')
+   .replace(/&#39;|&apos;/gi,"'")
+   .replace(/\s+/g," ").trim();
+  if(data?.is_visible===true&&message){
+   textNode.textContent=message;
+   box.hidden=false;
+  }else{
+   textNode.textContent="";
+   box.hidden=true;
+  }
+ }catch(error){
+  // Geçici ağ/RLS hatasında mevcut duyuruyu gizleme; sonraki denemede tekrar kontrol et.
+  console.warn("Üst duyuru yenilenemedi:",error);
+ }finally{
+  subpageAnnouncementRefreshRunning=false;
+ }
 }
 refreshTopAnnouncement();
-setInterval(refreshTopAnnouncement,60000);
+setInterval(refreshTopAnnouncement,20000);
 
-// Ana sayfayla birebir aynı saat ve etkinlik seçimi
-const SUBPAGE_GAME_EVENT_DAYS=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
-function turkeyClockParts(date=new Date()){
- const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Etc/GMT-3",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);
- const get=k=>parts.find(p=>p.type===k)?.value||"00";
- const dayMap={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
- return {weekday:dayMap[get("weekday")],hour:Number(get("hour")),minute:Number(get("minute")),second:Number(get("second")),dayName:SUBPAGE_GAME_EVENT_DAYS[dayMap[get("weekday")]]};
+function subpageTurkeyClockParts(date=new Date()){
+ const parts=new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Europe/Istanbul",weekday:"short",hour:"2-digit",minute:"2-digit",
+  second:"2-digit",hourCycle:"h23"
+ }).formatToParts(date);
+ const get=key=>parts.find(part=>part.type===key)?.value||"00";
+ const days={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+ return {weekday:days[get("weekday")],hour:Number(get("hour")),minute:Number(get("minute")),second:Number(get("second"))};
 }
-function gameEventClockText(value){return String(value||"").slice(0,5)}
-function gameEventRawStartSeconds(event){return Number(String(event.start_time).slice(0,2))*3600+Number(String(event.start_time).slice(3,5))*60;}
-function gameEventStartSeconds(event){return gameEventRawStartSeconds(event);}
-function gameEventEndSeconds(event,startSeconds){if(!event.end_time)return startSeconds;let end=Number(String(event.end_time).slice(0,2))*3600+Number(String(event.end_time).slice(3,5))*60;const rawStart=gameEventRawStartSeconds(event);if(end<rawStart)end+=86400;return end;}
-function gameEventAdjustedNow(nowSeconds,startSeconds,endSeconds,event,nowWeekday){return nowSeconds;}
-function specialEventStartSeconds(event){const raw=gameEventRawStartSeconds(event);return raw<21600?raw+86400:raw;}
-function specialEventEndSeconds(event,startSeconds){if(!event.end_time)return startSeconds;let end=Number(String(event.end_time).slice(0,2))*3600+Number(String(event.end_time).slice(3,5))*60;const rawStart=gameEventRawStartSeconds(event);if(end<rawStart||rawStart<21600)end+=86400;return end;}
-function specialEventAdjustedNow(nowSeconds,startSeconds,event,nowWeekday){return event&&Number(event.weekday)!==nowWeekday&&startSeconds>=86400?nowSeconds+86400:nowSeconds;}
+function subpageEventSeconds(value){
+ const match=String(value||"").match(/^(\d{1,2}):(\d{2})/);
+ return match?Number(match[1])*3600+Number(match[2])*60:null;
+}
+function subpageClockText(value){return String(value||"").slice(0,5)}
 
-let gameEventsCache=[];
 function updateTopNextWeeklyEvent(){
- const ids=["topNextEventName","topNextEventTime","topNextEventCountdown","topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown"];
- const [name,time,timer,sName,sTime,sTimer]=ids.map(id=>document.getElementById(id));
- if(ids.some((id,i)=>!ids[i]||!document.getElementById(id)))return;
- const now=turkeyClockParts(),nowSec=now.hour*3600+now.minute*60+now.second;
- const pick=section=>(gameEventsCache||[]).filter(e=>e.section===section&&e.is_active!==false&&e.start_time).map(e=>{
-  const start=gameEventRawStartSeconds(e),day=Number(e.weekday);
-  let remaining=((day-now.weekday+7)%7)*86400+start-nowSec;
-  if(remaining<=0)remaining+=604800;
-  return {event:e,remaining};
- }).sort((a,b)=>a.remaining-b.remaining)[0];
- const draw=(item,n,t,c,label)=>{
-  if(!item){n.textContent="Etkinlik bulunmuyor";t.textContent="--:--";c.textContent="--:--:--";return}
-  const e=item.event,remaining=item.remaining;
-  n.textContent=e.event_title||e.event_name||label;
-  t.textContent=gameEventClockText(e.start_time);
-  const h=Math.floor(remaining/3600),m=Math.floor(remaining%3600/60),sec=remaining%60;
-  c.textContent=[h,m,sec].map(v=>String(v).padStart(2,"0")).join(":");
+ const ids=["topNextEventName","topNextEventTime","topNextEventCountdown",
+  "topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown"];
+ const [weeklyName,weeklyTime,weeklyCountdown,specialName,specialTime,specialCountdown]=
+  ids.map(id=>document.getElementById(id));
+ if(ids.some((id,index)=>!id||!document.getElementById(id)))return;
+
+ const now=subpageTurkeyClockParts();
+ const nowSeconds=now.hour*3600+now.minute*60+now.second;
+ const pickNext=section=>(subpageGameEvents||[])
+  .filter(event=>event.section===section&&event.is_active!==false&&event.start_time)
+  .map(event=>{
+   const rawStart=subpageEventSeconds(event.start_time);
+   const weekday=Number(event.weekday);
+   if(rawStart===null||!Number.isInteger(weekday)||weekday<0||weekday>6)return null;
+
+   // Özel etkinliklerde 00:00–05:59 saatleri, ana sayfadaki kurala uygun
+   // olarak önceki günün etkinliğinin gece devamı kabul edilir.
+   const nextDay=section==="special"&&rawStart<21600;
+   const effectiveWeekday=(weekday+(nextDay?1:0))%7;
+   let remaining=((effectiveWeekday-now.weekday+7)%7)*86400+rawStart-nowSeconds;
+   if(remaining<=0)remaining+=604800;
+   return {event,remaining};
+  })
+  .filter(Boolean)
+  .sort((a,b)=>a.remaining-b.remaining)[0];
+
+ const draw=(item,name,time,countdown,label)=>{
+  if(!item){
+   name.textContent="Etkinlik bulunmuyor";
+   time.textContent="--:--";
+   countdown.textContent="--:--:--";
+   return;
+  }
+  const remaining=item.remaining;
+  name.textContent=item.event.event_title||item.event.event_name||label;
+  time.textContent=subpageClockText(item.event.start_time);
+  const hours=Math.floor(remaining/3600);
+  const minutes=Math.floor(remaining%3600/60);
+  const seconds=remaining%60;
+  countdown.textContent=[hours,minutes,seconds]
+   .map(value=>String(value).padStart(2,"0")).join(":");
  };
- draw(pick("weekly"),name,time,timer,"Haftalık Etkinlik");
- draw(pick("special"),sName,sTime,sTimer,"Özel Etkinlik");
+ draw(pickNext("weekly"),weeklyName,weeklyTime,weeklyCountdown,"Haftalık Etkinlik");
+ draw(pickNext("special"),specialName,specialTime,specialCountdown,"Özel Etkinlik");
 }
+
 async function loadTopNextWeeklyEvent(){
- const ids=["topNextEventName","topNextEventTime","topNextEventCountdown","topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown"];
- const [name,time,timer,sName,sTime,sTimer]=ids.map(id=>document.getElementById(id));
- if(ids.some(id=>!document.getElementById(id)))return;
+ const name=document.getElementById("topNextEventName");
+ const specialName=document.getElementById("topSpecialEventName");
  try{
-  const {data,error}=await subpageDb.from("nowa_game_events").select("*").eq("is_active",true).order("sort_order").order("start_time");
+  const {data,error}=await subpageDb.from("nowa_game_events")
+   .select("*").eq("is_active",true).order("sort_order").order("start_time");
   if(error)throw error;
-  gameEventsCache=Array.isArray(data)?data:[];
+  subpageGameEvents=Array.isArray(data)?data:[];
   updateTopNextWeeklyEvent();
  }catch(error){
   console.warn("Üst alan etkinlikleri yüklenemedi:",error);
   if(name)name.textContent="Etkinlik bilgisi alınamadı";
-  if(time)time.textContent="--:--";
-  if(timer)timer.textContent="--:--:--";
-  if(sName)sName.textContent="Etkinlik bilgisi alınamadı";
-  if(sTime)sTime.textContent="--:--";
-  if(sTimer)sTimer.textContent="--:--:--";
+  if(specialName)specialName.textContent="Etkinlik bilgisi alınamadı";
  }
 }
 loadTopNextWeeklyEvent();
+setInterval(loadTopNextWeeklyEvent,30000);
 setInterval(updateTopNextWeeklyEvent,1000);
-</script>
-<script>
+
 async function refreshTopLivePublisherCount(){
  const output=document.getElementById("topLiveCount");
- if(!output)return;
+ if(!output||subpageLiveCountRefreshRunning)return;
+ subpageLiveCountRefreshRunning=true;
  try{
-  // Ana sayfadaki canlı yayıncı hesabıyla aynı kaynak ve filtreleri kullan.
+  // Ana sayfadaki hesapla aynı kaynak: yayında olan oturumlar ve yayındaki yayıncılar.
   const [publishersResult,sessionsResult]=await Promise.all([
-   subpageDb.from("nowa_publishers").select("id,is_published"),
+   subpageDb.from("nowa_publishers").select("id").eq("is_published",true),
    subpageDb.from("nowa_stream_sessions").select("publisher_id,platform").is("ended_at",null)
   ]);
   if(publishersResult.error)throw publishersResult.error;
   if(sessionsResult.error)throw sessionsResult.error;
-  const publishedIds=new Set((publishersResult.data||[])
-   .filter(row=>row.is_published===true)
-   .map(row=>String(row.id)));
+
+  const publishedIds=new Set((publishersResult.data||[]).map(row=>String(row.id)));
   const supportedPlatforms=new Set(["tiktok","twitch","youtube","kick"]);
   const livePublisherIds=new Set();
-  for(const row of sessionsResult.data||[]){
-   const id=String(row.publisher_id||"");
-   const platform=String(row.platform||"").trim().toLowerCase();
-   if(!id||!publishedIds.has(id)||!supportedPlatforms.has(platform))continue;
-   livePublisherIds.add(id);
+  for(const session of sessionsResult.data||[]){
+   const publisherId=String(session.publisher_id||"");
+   const platform=String(session.platform||"").trim().toLowerCase();
+   if(publisherId&&publishedIds.has(publisherId)&&supportedPlatforms.has(platform)){
+    livePublisherIds.add(publisherId);
+   }
   }
   output.textContent=livePublisherIds.size+" yayıncı";
  }catch(error){
-  console.error("Üst bant canlı yayıncı sayacı hatası:",error);
-  // Hata anında doğrulanmış mevcut sayıyı silme; sonraki 30 saniyelik denemede tekrar güncelle.
+  console.error("Üst bant canlı yayıncı sayısı alınamadı:",error);
+ }finally{
+  subpageLiveCountRefreshRunning=false;
  }
 }
 refreshTopLivePublisherCount();
-setInterval(refreshTopLivePublisherCount,30000);
+setInterval(refreshTopLivePublisherCount,15000);
 </script>
 
 
