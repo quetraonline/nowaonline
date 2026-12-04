@@ -1539,6 +1539,7 @@ document.querySelectorAll('.blog-card').forEach(c=>c.addEventListener('click',()
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshVisitorCount();refreshTopBar();refreshTopAnnouncement()}});
 })();
 </script><script id="nowa-mobile-drawer-controller">
+
 (()=>{
  const menu=document.getElementById("siteMenu");
  const toggle=document.getElementById("mobileMenuToggle");
@@ -1632,6 +1633,7 @@ document.querySelectorAll('.blog-card').forEach(c=>c.addEventListener('click',()
  menu.querySelectorAll(".menu-dropdown a").forEach(link=>link.addEventListener("click",()=>setOpen(false)));
  window.addEventListener("pagehide",()=>{if(opened)setOpen(false);});
 })();
+
 </script>
 
 <script id="nowa-desktop-menu-dismiss-v2">
