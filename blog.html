@@ -1693,4 +1693,12 @@ document.querySelectorAll('.blog-card').forEach(c=>c.addEventListener('click',()
  }catch(error){console.warn("Bayrak görünürlük ayarı yüklenemedi:",error);applyCached()}
 })();
 </script>
+
+<script id="disable-logo-flag-click">
+document.querySelectorAll(".site-ataturk-flag-gif").forEach(flag=>{
+ flag.style.pointerEvents="auto";
+ flag.style.cursor="default";
+ flag.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();},true);
+});
+</script>
 </body></html>
