@@ -1233,35 +1233,23 @@ body,body button,body input,body select,body textarea{font-family:Inter,system-u
 .blog-shell h1,.blog-shell h2,.blog-shell h3,.blog-shell h4,.article-wrap h1,.article-wrap h2,.article-wrap h3,.article-wrap h4{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
 .blog-shell p,.blog-shell li,.article-wrap p,.article-wrap li{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
 </style>
-<style id="blog-desktop-top-navigation">
+<style id="blog-matched-desktop-navigation">
 @media(min-width:701px){
- header .nav{display:flex;align-items:center;justify-content:space-between;gap:24px}
- #siteMenu{display:flex;align-items:center;justify-content:space-between;gap:28px;flex:1;min-width:0}
- #siteMenu>.brand-menu{flex:0 0 auto;cursor:default;pointer-events:none}
- #siteMenu>.menu-dropdown{position:static;inset:auto;display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.35vw,22px);width:auto;max-width:none;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;opacity:1;visibility:visible;transform:none;transition:none;z-index:auto;overflow:visible}
- #siteMenu>.menu-dropdown>.mobile-drawer-head,#siteMenu>.menu-dropdown>.mobile-download-menu{display:none!important}
- #siteMenu>.menu-dropdown>a,#siteMenu>.menu-dropdown>.desktop-download-link{
-  display:inline-flex!important;align-items:center!important;gap:7px!important;
-  padding:8px 0!important;margin:0!important;border:0!important;border-radius:0!important;
-  background:transparent!important;color:#e9edf3!important;
-  font-family:inherit!important;font-size:13px!important;font-weight:750!important;
-  line-height:normal!important;letter-spacing:normal!important;text-transform:none!important;
-  white-space:nowrap!important;box-shadow:none!important
- }
- #siteMenu>.menu-dropdown>a:hover,#siteMenu>.menu-dropdown>.desktop-download-link:hover{background:transparent!important;color:var(--gold)!important}
+ header .nav{width:min(1160px,calc(100% - 32px))!important;max-width:1160px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important}
+ #siteMenu{position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:20px!important;width:100%!important;min-width:0!important}
+ #siteMenu>.brand-menu{flex:0 0 auto!important;position:relative!important;z-index:41!important;cursor:pointer!important}
+ #siteMenu>.menu-dropdown{position:static!important;display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}
+ #siteMenu>.menu-dropdown>.mobile-drawer-head{display:none!important}
+ #siteMenu>.menu-dropdown>a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:38px!important;padding:8px 9px!important;border:1px solid transparent!important;border-radius:8px!important;color:#dce2eb!important;background:transparent!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important}
+ #siteMenu>.menu-dropdown>a svg{width:15px!important;height:15px!important;flex:0 0 15px!important;color:var(--gold,#e8b95c)!important}
+ #siteMenu>.menu-dropdown>a:hover,#siteMenu>.menu-dropdown>a[aria-current="page"]{color:var(--gold,#e8b95c)!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+ #siteMenu>.menu-dropdown>.mobile-download-menu{display:none!important}
  #siteMenu>.menu-dropdown>a[href="/"]{order:1}
- #siteMenu>.menu-dropdown>a[href="/blog"]{order:2;color:var(--gold)!important}
- #siteMenu>.menu-dropdown>a[href="/blog"] svg{color:var(--gold)!important}
+ #siteMenu>.menu-dropdown>a[href="/blog"]{order:2;color:var(--gold,#e8b95c)!important}
+ #siteMenu>.menu-dropdown>a[href="/blog"] svg{color:var(--gold,#e8b95c)!important}
  #siteMenu>.menu-dropdown>a:not([href="/"]):not([href="/blog"]){order:3}
- #siteMenu>.menu-dropdown>a[aria-current="page"]{color:var(--gold)!important}
- #siteMenu>.menu-dropdown>a[aria-current="page"] svg{color:var(--gold)!important}
- #siteMenu>.menu-dropdown>a svg,#siteMenu>.menu-dropdown>.desktop-download-link svg{
-  width:15px!important;height:15px!important;flex:0 0 15px!important;
-  fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--gold)
- }
- .mobile-menu-toggle{display:none!important}
+ #mobileMenuToggle,.mobile-menu-toggle{display:none!important}
 }
-@media(max-width:700px){.desktop-download-link{display:none!important}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.1/dist/tabler-icons.min.css">
 <style id="nowa-game-content-rating">
