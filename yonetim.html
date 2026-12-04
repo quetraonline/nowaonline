@@ -233,7 +233,7 @@ header .menu-dropdown{z-index:40}
 
 
 /* Yönetim paneli sekmeleri */
-.admin-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 16px;padding:5px;border:1px solid var(--line);border-radius:12px;background:#0b1017}
+.admin-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 16px;padding:5px;border:1px solid var(--line);border-radius:12px;background:#0b1017}
 .admin-tab-button{min-width:0;padding:10px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:850;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
 .admin-tab-button:hover{border-color:#72552d;color:#f4f5f7}
 .admin-tab-button.is-active{border-color:#9c7438;background:linear-gradient(135deg,#3a2c19,#1b222c);color:#f0ca79;box-shadow:inset 0 0 0 1px #e8b95c20}
@@ -2315,6 +2315,61 @@ async function bindAdminShowSettings(){
  toggles.weeklyEventsVisibleToggle.onchange=()=>saveEvent("weekly",toggles.weeklyEventsVisibleToggle);
  toggles.specialEventsVisibleToggle.onchange=()=>saveEvent("special",toggles.specialEventsVisibleToggle);
 }
+function adminBlogSlugify(value){return String(value||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+async function bindAdminBlogPanel(){
+ const root=$("adminBlogPosts"),status=$("adminBlogStatus"),form=$("adminBlogForm"),editor=$("adminBlogEditor");
+ if(!root||!form)return;
+ let posts=[];
+ const load=async()=>{
+  status.textContent="Blog yazıları yükleniyor...";
+  const {data,error}=await db.from("nowa_blog_posts").select("*").order("created_at",{ascending:false});
+  if(error){status.textContent="Blog yazıları alınamadı: "+error.message;return}
+  posts=data||[];
+  const query=($("adminBlogSearch")?.value||"").trim().toLocaleLowerCase("tr-TR");
+  const filtered=posts.filter(p=>!query||[p.title,p.category,p.slug].some(v=>String(v||"").toLocaleLowerCase("tr-TR").includes(query)));
+  status.textContent=posts.length+" yazı · "+posts.filter(p=>p.status==="published").length+" yayında · "+posts.filter(p=>p.status==="draft").length+" taslak";
+  root.innerHTML=filtered.length?filtered.map(p=>'<div class="adminrow"><div><strong>'+esc(p.title)+'</strong><small>'+esc(p.category)+' · '+(p.status==="published"?"Yayında":p.status==="archived"?"Arşiv":"Taslak")+' · /blog/'+esc(p.slug)+'</small></div><div class="adminactions"><button class="btn" type="button" data-blog-edit="'+p.id+'">Düzenle</button>'+(p.status==="published"?'<a class="btn" href="/blog/'+encodeURIComponent(p.slug)+'" target="_blank" rel="noopener">Görüntüle</a>':"")+'<button class="btn" type="button" data-blog-delete="'+p.id+'">Sil</button></div></div>').join(""):'Henüz blog yazısı yok.';
+ };
+ const openEditor=p=>{
+  form.reset();form.elements.id.value=p?.id||"";
+  for(const key of ["title","slug","category","author","excerpt","cover_image","content","status","seo_title","seo_description"])form.elements[key].value=p?.[key]??(key==="author"?"QuetraOnline":key==="category"?"Duyurular":key==="status"?"draft":"");
+  form.elements.is_featured.checked=!!p?.is_featured;
+  $("adminBlogEditorTitle").textContent=p?"Yazıyı düzenle":"Yeni blog yazısı";
+  editor.hidden=false;editor.scrollIntoView({behavior:"smooth",block:"start"});
+ };
+ $("adminBlogNew").onclick=()=>openEditor(null);
+ $("adminBlogRefresh").onclick=load;
+ $("adminBlogSearch").oninput=load;
+ $("adminBlogCancel").onclick=()=>{editor.hidden=true;form.reset()};
+ form.elements.title.addEventListener("input",()=>{if(!form.elements.id.value)form.elements.slug.value=adminBlogSlugify(form.elements.title.value)});
+ root.onclick=async event=>{
+  const edit=event.target.closest("[data-blog-edit]"),del=event.target.closest("[data-blog-delete]");
+  if(edit){openEditor(posts.find(p=>p.id===edit.dataset.blogEdit));return}
+  if(del){
+   const post=posts.find(p=>p.id===del.dataset.blogDelete);
+   if(!post||!confirm('"'+post.title+'" yazısı silinsin mi?'))return;
+   const {error}=await db.from("nowa_blog_posts").delete().eq("id",post.id);
+   if(error){toast("Yazı silinemedi: "+error.message);return}
+   toast("Blog yazısı silindi.");await load();
+  }
+ };
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const fd=new FormData(form),id=String(fd.get("id")||""),publishStatus=String(fd.get("status"));
+  const payload={title:String(fd.get("title")||"").trim(),slug:adminBlogSlugify(fd.get("slug")),category:String(fd.get("category")||"Duyurular"),author:String(fd.get("author")||"QuetraOnline").trim()||"QuetraOnline",excerpt:String(fd.get("excerpt")||"").trim(),cover_image:String(fd.get("cover_image")||"").trim()||null,content:String(fd.get("content")||""),status:publishStatus,is_featured:form.elements.is_featured.checked,seo_title:String(fd.get("seo_title")||"").trim()||null,seo_description:String(fd.get("seo_description")||"").trim()||null,updated_at:new Date().toISOString()};
+  if(publishStatus==="published")payload.published_at=new Date().toISOString();
+  if(!payload.title||!payload.slug){toast("Başlık ve URL gerekli.");return}
+  const button=$("adminBlogSave");button.disabled=true;button.textContent="Kaydediliyor...";
+  try{
+   const result=id?await db.from("nowa_blog_posts").update(payload).eq("id",id):await db.from("nowa_blog_posts").insert(payload);
+   if(result.error)throw result.error;
+   toast(publishStatus==="published"?"Blog yazısı yayınlandı.":"Blog yazısı kaydedildi.");
+   editor.hidden=true;form.reset();await load();
+  }catch(error){toast("Blog yazısı kaydedilemedi: "+error.message)}
+  finally{button.disabled=false;button.textContent="Kaydet"}
+ };
+ await load();
+}
 async function adminView(tab="home"){
  $("modal").dataset.view="admin";
  $("modal").dataset.adminTab=tab;
@@ -2323,7 +2378,7 @@ async function adminView(tab="home"){
   const {data,error}=await db.auth.getUser();
   if(error||!await checkAdmin(data?.user)){loginView();return}
  }
- const allowed=["home","publish","update","show"];
+ const allowed=["home","publish","update","show","blog"];
  if(!allowed.includes(tab))tab="home";
  $("modalTitle").textContent="YÖNETİM PANELİ";
  let panel="";
@@ -2338,6 +2393,8 @@ async function adminView(tab="home"){
   '<div style="margin:8px 0"><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;line-height:1.2;white-space:nowrap"><input type="checkbox" id="adminShowHidden" style="appearance:auto;width:14px;height:14px;min-height:14px;accent-color:#e8b95c;margin:0;cursor:pointer"> Gizli Yayıncıları Göster</label></div>'+
   '<div class="summary" id="adminPublisherCount" style="margin:0 0 10px">Toplam <b>0 yayıncı</b> listeleniyor</div>'+
   '<div class="adminlist" id="adminList">Yükleniyor...</div></section>';
+ }else if(tab==="blog"){
+  panel='<section class="admin-tab-panel admin-site-workspace"><div class="admin-event-form-heading"><div><h4>BLOG YÖNETİMİ</h4><p>Blog yazılarını buradan oluşturabilir, düzenleyebilir ve yayınlayabilirsin.</p></div></div><div class="actions" style="justify-content:flex-start;gap:8px;margin:0 0 14px"><button class="btn goldbtn" type="button" id="adminBlogNew">+ Yeni yazı oluştur</button><button class="btn" type="button" id="adminBlogRefresh">↻ Yenile</button></div><div class="formfield" style="margin-bottom:12px"><label for="adminBlogSearch">Yazı ara</label><input class="field" id="adminBlogSearch" type="search" placeholder="Başlık veya kategori ara..." style="width:100%"></div><div id="adminBlogStatus" class="notice">Blog yazıları yükleniyor...</div><div id="adminBlogPosts" class="adminlist"></div><section id="adminBlogEditor" class="admin-event-form-panel" hidden style="margin-top:16px"><div class="admin-event-form-heading"><div><h4 id="adminBlogEditorTitle">Yeni blog yazısı</h4><p>Yazı bilgilerini doldurup kaydet.</p></div></div><form id="adminBlogForm"><input type="hidden" name="id"><div class="formgrid"><div class="formfield"><label>Yazı başlığı</label><input class="field" name="title" required maxlength="180"></div><div class="formfield"><label>URL kısa adı</label><input class="field" name="slug" required maxlength="180"></div><div class="formfield"><label>Kategori</label><select class="field" name="category"><option>Duyurular</option><option>Güncelleme Notları</option><option>Etkinlikler</option><option>Rehberler</option></select></div><div class="formfield"><label>Yazar</label><input class="field" name="author" value="QuetraOnline"></div><div class="formfield" style="grid-column:1/-1"><label>Kısa açıklama</label><textarea class="field" name="excerpt" rows="3" maxlength="400"></textarea></div><div class="formfield" style="grid-column:1/-1"><label>Kapak görseli URL</label><input class="field" name="cover_image" type="url" placeholder="https://..."></div><div class="formfield" style="grid-column:1/-1"><label>İçerik</label><textarea class="field" name="content" rows="12" placeholder="Yazının içeriğini buraya gir. Paragraflar için satır boşluğu kullanabilirsin."></textarea></div><div class="formfield"><label>Yayın durumu</label><select class="field" name="status"><option value="draft">Taslak</option><option value="published">Yayınla</option><option value="archived">Arşivle</option></select></div><div class="formfield"><label>SEO başlığı</label><input class="field" name="seo_title" maxlength="180"></div><div class="formfield" style="grid-column:1/-1"><label>SEO açıklaması</label><input class="field" name="seo_description" maxlength="300"></div><div class="formfield"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="is_featured" style="width:auto"> Öne çıkan yazı</label></div></div><div class="actions" style="margin-top:14px"><button class="btn goldbtn" id="adminBlogSave" type="submit">Kaydet</button><button class="btn" type="button" id="adminBlogCancel">Vazgeç</button></div></form></section></section>';
  }else if(tab==="update"){
   panel='<section class="admin-tab-panel admin-site-workspace"><div class="admin-event-form-heading"><h4>GÜNCELLEME İŞLEMLERİ</h4><p>Platform verilerini ve yayın kayıtlarını yönet.</p></div><div class="admin-update-options"><button class="btn admin-update-social-btn" type="button" onclick="runAdminUpdateAction(&quot;twitch-vod&quot;,this)"><svg class="admin-update-social-icon twitch" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2 1.5 6v14h5v3h3.5l3-3H18l5-5V2H4Zm16 12-3 3h-5l-3 3v-3H5V4h15v10ZM16 6h2v6h-2V6Zm-5 0h2v6h-2V6Z"/></svg><span>Twitch VOD Düzelt</span></button><button class="btn admin-update-social-btn" type="button" onclick="runAdminUpdateAction(&quot;twitch-live&quot;,this)"><svg class="admin-update-social-icon twitch" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2 1.5 6v14h5v3h3.5l3-3H18l5-5V2H4Zm16 12-3 3h-5l-3 3v-3H5V4h15v10ZM16 6h2v6h-2V6Zm-5 0h2v6h-2V6Z"/></svg><span>Twitch Güncelle</span></button><button class="btn admin-update-social-btn" type="button" onclick="runAdminUpdateAction(&quot;instagram&quot;,this)"><svg class="admin-update-social-icon instagram" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>Instagram Güncelle</span></button><button class="btn admin-update-social-btn" type="button" onclick="runAdminUpdateAction(&quot;tiktok&quot;,this)"><svg class="admin-update-social-icon tiktok" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2c.3 2.5 1.7 4 4.4 4.2v3.2c-1.6.1-3.1-.4-4.4-1.3v7.2c0 4-3.2 6.7-7.1 6.7A6.5 6.5 0 0 1 3 15.5c0-4 3.7-7 8-6.2v3.5c-2.2-.7-4.4.4-4.4 2.7 0 1.5 1.2 2.7 2.9 2.7 1.8 0 3.5-1.1 3.5-3.8V2h3.6Z"/></svg><span>TikTok Güncelle</span></button><button class="btn admin-update-social-btn" type="button" onclick="runAdminUpdateAction(&quot;kick-vod&quot;,this)"><svg class="admin-update-social-icon kick" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v6l5-6h7l-7 9 7 9h-7l-5-6v6H3V3Z"/></svg><span>Kick VOD Düzelt</span></button></div><div id="adminUpdateReport" class="admin-sync-report" style="display:none;margin-top:14px"></div></section>';
  }else{
@@ -2355,6 +2412,7 @@ async function adminView(tab="home"){
  $("modalBody").innerHTML=adminSidebarMarkup(tab)+panel;
  bindAdminSidebarNavigation(true);
  if(tab==="show")bindAdminShowSettings();
+ if(tab==="blog")bindAdminBlogPanel();
  if(tab==="home"){loadAdminOverview();loadAdminActivity();loadAdminVisitorAnalytics()}
  if(tab==="publish"){
   const {data,error}=await db.from("nowa_publishers").select("*").order("sort_order").order("name");
@@ -2617,7 +2675,7 @@ function renderMonthlySpecialEventsList(){
 
 function adminSidebarMarkup(activeTab="home",activeEvent="",activeSetting=""){
  const mainTabs=[
-  ["home","Ana Sayfa"],["publish","Yayın"],["update","Güncelle"],["show","Göster"]
+  ["home","Ana Sayfa"],["publish","Yayın"],["update","Güncelle"],["show","Göster"],["blog","Blog"]
  ];
  const main=mainTabs.map(([key,label])=>'<button type="button" class="admin-tab-button '+(activeTab===key?'is-active':'')+'" role="tab" aria-selected="'+String(activeTab===key)+'" aria-controls="adminTab'+key.charAt(0).toUpperCase()+key.slice(1)+'" data-admin-tab="'+key+'">'+label+'</button>').join("");
  const eventButton=(key,label,icon)=>'<button type="button" class="admin-event-nav-button '+(activeEvent===key?'is-active':'')+'" data-admin-event-section="'+key+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg><span>'+label+'</span></button>';
