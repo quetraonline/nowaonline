@@ -2729,10 +2729,13 @@ function adminSidebarMarkup(activeTab="home",activeEvent="",activeSetting=""){
 }
 function bindAdminSidebarNavigation(routeMainTabs=false){
  const nav=document.querySelector("#modal .admin-tabs");
- if(nav&&Number.isFinite(window.nowaAdminSidebarScrollLeft)){const savedLeft=window.nowaAdminSidebarScrollLeft;nav.scrollLeft=savedLeft;requestAnimationFrame(()=>{const current=document.querySelector("#modal .admin-tabs");if(current)current.scrollLeft=savedLeft;});}
+ if(nav){
+  if(!nav.dataset.scrollCaptureBound){nav.addEventListener("pointerdown",()=>{window.nowaAdminSidebarScrollLeft=nav.scrollLeft},{capture:true});nav.addEventListener("touchstart",()=>{window.nowaAdminSidebarScrollLeft=nav.scrollLeft},{capture:true,passive:true});nav.dataset.scrollCaptureBound="1";}
+  if(Number.isFinite(window.nowaAdminSidebarScrollLeft)){const savedLeft=window.nowaAdminSidebarScrollLeft;requestAnimationFrame(()=>{const current=document.querySelector("#modal .admin-tabs");if(current)current.scrollLeft=savedLeft;requestAnimationFrame(()=>{const latest=document.querySelector("#modal .admin-tabs");if(latest)latest.scrollLeft=savedLeft;});});}
+ }
  const rememberAdminSidebarScroll=()=>{
   const current=document.querySelector("#modal .admin-tabs");
-  if(current)window.nowaAdminSidebarScrollLeft=current.scrollLeft;
+  if(current&&!Number.isFinite(window.nowaAdminSidebarScrollLeft))window.nowaAdminSidebarScrollLeft=current.scrollLeft;
  };
  document.querySelectorAll("[data-admin-event-section]").forEach(button=>{
   button.onclick=()=>{rememberAdminSidebarScroll();if(button.dataset.adminEventSection==="monthly")monthlySpecialEventsAdminView();else gameEventsAdminView(button.dataset.adminEventSection)};
