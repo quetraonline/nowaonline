@@ -2914,7 +2914,7 @@ async function updateCountdownAdminView(){
   }
  };
 }
-function announcementAdminView(){
+async function announcementAdminView(){
  $("modal").dataset.view="announcement-admin";window.nowaModalViewToken=(window.nowaModalViewToken||0)+1;
  if(!isAdmin){const {data}=await db.auth.getUser();if(!await checkAdmin(data.user)){loginView();return}}
  $("modalTitle").textContent="YÖNETİM PANELİ";
