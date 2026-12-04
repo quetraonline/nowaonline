@@ -2449,7 +2449,7 @@ async function adminView(tab="home",blogSection="posts"){
  $("modalBody").innerHTML=adminSidebarMarkup(tab)+panel;
  bindAdminSidebarNavigation(true);
  if(tab==="show")bindAdminShowSettings();
- if(tab==="blog"){bindAdminBlogPanel();const categoryView=blogSection==="categories";const categoryPanel=$("adminBlogCategoriesSection"),postsPanel=$("adminBlogPostsSection");if(categoryPanel)categoryPanel.hidden=!categoryView;if(postsPanel)postsPanel.hidden=categoryView;document.querySelectorAll("[data-admin-site-section^=\"blog-\"]").forEach(button=>button.classList.toggle("is-active",button.dataset.adminSiteSection===(categoryView?"blog-categories":"blog-posts")));}
+ if(tab==="blog"){bindAdminBlogPanel();const categoryView=blogSection==="categories";const categoryPanel=$("adminBlogCategoriesSection"),postsPanel=$("adminBlogPostsSection");if(categoryPanel)categoryPanel.hidden=!categoryView;if(postsPanel)postsPanel.hidden=categoryView;document.querySelectorAll("[data-admin-site-section^=\"blog-\"]").forEach(button=>button.classList.toggle("is-active",button.dataset.adminSiteSection===(categoryView?"blog-categories":"blog-posts")));const categoryNav=document.querySelector('[data-admin-site-section="blog-categories"]'),postsNav=document.querySelector('[data-admin-site-section="blog-posts"]');if(categoryNav)categoryNav.onclick=()=>adminView("blog","categories");if(postsNav)postsNav.onclick=()=>adminView("blog","posts");}
  if(tab==="home"){loadAdminOverview();loadAdminActivity();loadAdminVisitorAnalytics()}
  if(tab==="publish"){
   const {data,error}=await db.from("nowa_publishers").select("*").order("sort_order").order("name");
