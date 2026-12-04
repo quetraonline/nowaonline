@@ -1568,4 +1568,36 @@ renderDbPost().catch(e=>console.warn('Blog yazısı veritabanından alınamadı:
  window.addEventListener("resize",()=>{if(!desktop())close();},{passive:true});
 })();
 </script>
-<script id="mobile-download-menu-script">(()=>{const init=()=>{const b=document.getElementById("mobileDownloadToggle"),o=document.getElementById("mobileDownloadOptions"),m=document.getElementById("mobileDownloadMenu");if(!b||!o||b.dataset.ready==="1")return;b.dataset.ready="1";b.addEventListener("click",()=>{const open=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!open));o.hidden=open;m?.classList.toggle("open",!open);});};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script></body></html>
+<script id="mobile-download-menu-script">(()=>{const init=()=>{const b=document.getElementById("mobileDownloadToggle"),o=document.getElementById("mobileDownloadOptions"),m=document.getElementById("mobileDownloadMenu");if(!b||!o||b.dataset.ready==="1")return;b.dataset.ready="1";b.addEventListener("click",()=>{const open=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!open));o.hidden=open;m?.classList.toggle("open",!open);});};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script>
+<script id="shared-flag-visibility-loader">
+(async()=>{
+ const root=document.documentElement;
+ const apply=(selector,visible,readyClass,hiddenClass)=>{
+  root.classList.add(readyClass);
+  root.classList.toggle(hiddenClass,!visible);
+  document.querySelectorAll(selector).forEach(el=>{
+   el.style.display=visible?"block":"none";
+   el.style.visibility=visible?"visible":"hidden";
+  });
+ };
+ const cached=(key)=>{try{return localStorage.getItem(key)}catch{return null}};
+ const applyCached=()=>{
+  const flag=cached("nowa_flag_visible");
+  const logo=cached("nowa_logo_flag_visible");
+  if(flag!==null)apply(".site-flag-gif",flag==="true","flag-setting-ready","flag-setting-hidden");
+  if(logo!==null)apply(".site-ataturk-flag-gif",logo==="true","ataturk-flag-setting-ready","ataturk-flag-setting-hidden");
+ };
+ applyCached();
+ try{
+  if(!window.supabase?.createClient)throw new Error("Supabase yüklenemedi");
+  const client=window.supabase.createClient("https://hfmosadynxpwkscvpard.supabase.co","sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S");
+  const {data,error}=await client.from("nowa_site_settings").select("flag_visible,logo_flag_visible").eq("id",true).maybeSingle();
+  if(error)throw error;
+  const flagVisible=data?.flag_visible!==false,logoVisible=data?.logo_flag_visible!==false;
+  try{localStorage.setItem("nowa_flag_visible",String(flagVisible));localStorage.setItem("nowa_logo_flag_visible",String(logoVisible))}catch{}
+  apply(".site-flag-gif",flagVisible,"flag-setting-ready","flag-setting-hidden");
+  apply(".site-ataturk-flag-gif",logoVisible,"ataturk-flag-setting-ready","ataturk-flag-setting-hidden");
+ }catch(error){console.warn("Bayrak görünürlük ayarı yüklenemedi:",error);applyCached()}
+})();
+</script>
+</body></html>
