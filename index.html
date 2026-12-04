@@ -2346,11 +2346,11 @@ function updateTopNextWeeklyEvent(){
    // ve Cumartesi->Pazar geçişlerinde uygulanır.
    const overnight=section==="special"&&start<21600&&(day===6||day===0);
    const scheduledDay=(day-(overnight?1:0)+7)%7;
-   let remaining=((scheduledDay-now.weekday+7)%7)*86400+start-nowSec;
-   if(remaining<0)remaining+=604800;
+   const rawRemaining=((scheduledDay-now.weekday+7)%7)*86400+start-nowSec;
    const durationEnd=e.end_time?gameEventEndSeconds(e,start):null;
-   const elapsed=-remaining;
-   const active=durationEnd!==null&&remaining<=0&&elapsed<(durationEnd-start);
+   const elapsed=rawRemaining<=0?-rawRemaining:0;
+   const active=durationEnd!==null&&rawRemaining<=0&&elapsed<(durationEnd-start);
+   const remaining=active?0:(rawRemaining>0?rawRemaining:rawRemaining+604800);
    return {event:e,remaining,active,elapsed};
   });
   // Süresi tanımlı ve halen devam eden etkinlik varsa sıradaki etkinlik yerine onu göster.
