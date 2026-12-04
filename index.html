@@ -2339,30 +2339,17 @@ function updateTopNextWeeklyEvent(){
  const [name,time,timer,sName,sTime,sTimer]=ids.map(id=>document.getElementById(id));
  if(ids.some((id,i)=>!ids[i]||!document.getElementById(id)))return;
  const now=turkeyClockParts(),nowSec=now.hour*3600+now.minute*60+now.second;
- const pick=section=>{
-  const candidates=(gameEventsCache||[]).filter(e=>e.section===section&&e.is_active!==false&&e.start_time).map(e=>{
-   const start=gameEventRawStartSeconds(e),day=Number(e.weekday);
-   // Özel etkinliklerde gece yarısını aşma kuralı yalnızca Cuma->Cumartesi
-   // ve Cumartesi->Pazar geçişlerinde uygulanır.
-   const overnight=section==="special"&&start<21600&&(day===6||day===0);
-   const scheduledDay=(day-(overnight?1:0)+7)%7;
-   const rawRemaining=((scheduledDay-now.weekday+7)%7)*86400+start-nowSec;
-   const durationEnd=e.end_time?gameEventEndSeconds(e,start):null;
-   const elapsed=rawRemaining<=0?-rawRemaining:0;
-   const active=durationEnd!==null&&rawRemaining<=0&&elapsed<(durationEnd-start);
-   const remaining=active?0:(rawRemaining>0?rawRemaining:rawRemaining+604800);
-   return {event:e,remaining,active,elapsed};
-  });
-  // Süresi tanımlı ve halen devam eden etkinlik varsa sıradaki etkinlik yerine onu göster.
-  const active=candidates.filter(x=>x.active).sort((a,b)=>b.elapsed-a.elapsed)[0];
-  return active||candidates.filter(x=>x.remaining>0).sort((a,b)=>a.remaining-b.remaining)[0]||null;
- };
+ const pick=section=>(gameEventsCache||[]).filter(e=>e.section===section&&e.is_active!==false&&e.start_time).map(e=>{
+  const start=gameEventRawStartSeconds(e),day=Number(e.weekday);
+  let remaining=((day-now.weekday+7)%7)*86400+start-nowSec;
+  if(remaining<=0)remaining+=604800;
+  return {event:e,remaining};
+ }).sort((a,b)=>a.remaining-b.remaining)[0];
  const draw=(item,n,t,c,label)=>{
   if(!item){n.textContent="Etkinlik bulunmuyor";t.textContent="--:--";c.textContent="--:--:--";return}
-  const e=item.event,remaining=item.active?0:item.remaining;
+  const e=item.event,remaining=item.remaining;
   n.textContent=e.event_title||e.event_name||label;
   t.textContent=gameEventClockText(e.start_time);
-  if(item.active){c.textContent="DEVAM EDİYOR";return}
   const h=Math.floor(remaining/3600),m=Math.floor(remaining%3600/60),sec=remaining%60;
   c.textContent=[h,m,sec].map(v=>String(v).padStart(2,"0")).join(":");
  };
