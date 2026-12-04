@@ -2837,16 +2837,16 @@ async function loadAnnouncement(){
  section.hidden=false;
  refreshTopAnnouncement();
 }
-async function formatUpdateCountdownInput(value){
- if(!value)return "";
+function formatUpdateCountdownParts(value){
+ if(!value)return {date:"",time:""};
  const date=new Date(value);
- if(!Number.isFinite(date.getTime()))return "";
+ if(!Number.isFinite(date.getTime()))return {date:"",time:""};
  const parts=new Intl.DateTimeFormat("en-CA",{
   timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit",
   hour:"2-digit",minute:"2-digit",hourCycle:"h23"
  }).formatToParts(date);
  const get=key=>parts.find(part=>part.type===key)?.value||"00";
- return get("year")+"-"+get("month")+"-"+get("day")+"T"+get("hour")+":"+get("minute");
+ return {date:get("year")+"-"+get("month")+"-"+get("day"),time:get("hour")+":"+get("minute")};
 }
 async function updateCountdownAdminView(){
  $("modal").dataset.view="update-countdown-admin";
@@ -2858,59 +2858,81 @@ async function updateCountdownAdminView(){
  $("modalTitle").textContent="YÖNETİM PANELİ";
  $("modalBody").innerHTML=adminSidebarMarkup("","","update-countdown")+
  '<section class="admin-tab-panel admin-site-workspace">'+
- '<div class="admin-event-form-heading"><div><h4>ANA SAYFA GERİ SAYIMI</h4><p>Planlanan oyun güncellemesinin tarihini ve saatini Türkiye saatiyle (TSİ) belirle.</p></div></div>'+
+ '<div class="admin-event-form-heading"><div><h4>ANA SAYFA GERİ SAYIMI</h4><p>Güncelleme tarihini, başlama ve bitiş saatini Türkiye saatine (TSİ) göre belirle.</p></div></div>'+
  '<form id="updateCountdownForm" style="max-width:720px">'+
- '<div class="formfield"><label for="updateCountdownAt">Güncelleme tarihi ve saati (TSİ)</label><input class="field" id="updateCountdownAt" name="update_countdown_at" type="datetime-local" step="60"><small class="muted">Girdiğin tarih ve saat, ana sayfadaki geri sayımın hedef zamanı olacak.</small></div>'+
+ '<div class="formfield"><label for="updateCountdownDate">Güncelleme tarihi (TSİ)</label><input class="field" id="updateCountdownDate" name="update_countdown_date" type="date" required></div>'+
+ '<div class="formfield"><label for="updateCountdownStart">Başlama saati (TSİ)</label><input class="field" id="updateCountdownStart" name="update_countdown_start" type="time" step="60" required><small class="muted">Ana sayfadaki geri sayım bu tarih ve başlama saatine göre çalışır.</small></div>'+
+ '<div class="formfield"><label for="updateCountdownEnd">Bitiş saati (TSİ)</label><input class="field" id="updateCountdownEnd" name="update_countdown_end" type="time" step="60"><small class="muted">Bitiş saati yalnızca kayıt amaçlıdır; geri sayımı değiştirmez. Başlama saatinden erkense ertesi gün kabul edilir.</small></div>'+
  '<div class="checks" style="margin:14px 0"><label><input id="updateCountdownEnabled" name="update_countdown_enabled" type="checkbox"> Ana sayfada güncelleme sayacını etkinleştir</label></div>'+
  '<div id="updateCountdownStatus" class="notice" style="margin:0 0 14px">Kayıtlı ayarlar yükleniyor...</div>'+
- '<div class="actions"><button class="btn goldbtn" type="submit" id="saveUpdateCountdown">Tarih ve saati kaydet</button></div>'+
+ '<div class="actions"><button class="btn goldbtn" type="submit" id="saveUpdateCountdown">Tarih ve saatleri kaydet</button></div>'+
  '</form></section>';
  bindAdminSidebarNavigation(true);
- const form=$("updateCountdownForm"),dateInput=$("updateCountdownAt"),enabledInput=$("updateCountdownEnabled"),status=$("updateCountdownStatus"),saveButton=$("saveUpdateCountdown");
- const {data,error}=await db.from("nowa_site_settings").select("update_countdown_at,update_countdown_enabled").eq("id",true).maybeSingle();
+ const form=$("updateCountdownForm"),dateInput=$("updateCountdownDate"),startInput=$("updateCountdownStart"),endInput=$("updateCountdownEnd"),enabledInput=$("updateCountdownEnabled"),status=$("updateCountdownStatus"),saveButton=$("saveUpdateCountdown");
+ const {data,error}=await db.from("nowa_site_settings").select("update_countdown_at,update_countdown_end_at,update_countdown_enabled").eq("id",true).maybeSingle();
  if(error){status.textContent="Kayıtlı sayaç ayarı alınamadı: "+error.message;status.style.borderColor="#8b3940";return}
- dateInput.value=formatUpdateCountdownInput(data?.update_countdown_at);
+ const startParts=formatUpdateCountdownParts(data?.update_countdown_at),endParts=formatUpdateCountdownParts(data?.update_countdown_end_at);
+ dateInput.value=startParts.date;
+ startInput.value=startParts.time;
+ endInput.value=endParts.time;
  enabledInput.checked=data?.update_countdown_enabled===true;
+ const makeTarget=(date,time)=>date&&time?new Date(date+"T"+time+":00+03:00"):null;
  const showStatus=()=>{
-  if(!dateInput.value){status.textContent="Henüz bir güncelleme tarihi belirlenmedi.";return}
-  const target=new Date(dateInput.value+"+03:00");
-  const label=target.toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"long",timeStyle:"short"});
-  status.textContent=(enabledInput.checked?"Sayaç etkinleştirilecek: ":"Tarih kaydedilecek, sayaç kapalı: ")+label+" (TSİ)";
+  if(!dateInput.value||!startInput.value){status.textContent="Başlama tarihi ve saati henüz belirlenmedi.";return}
+  const start=makeTarget(dateInput.value,startInput.value);
+  if(!start||!Number.isFinite(start.getTime())){status.textContent="Geçerli bir başlama tarihi ve saati gir.";return}
+  const startLabel=start.toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"long",timeStyle:"short"});
+  let suffix="";
+  if(endInput.value){
+   let end=makeTarget(dateInput.value,endInput.value);
+   if(end&&end.getTime()<=start.getTime())end=new Date(end.getTime()+86400000);
+   suffix=" | Bitiş: "+end.toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",dateStyle:"long",timeStyle:"short"});
+  }
+  status.textContent=(enabledInput.checked?"Sayaç etkinleştirilecek: ":"Tarih kaydedilecek, sayaç kapalı: ")+startLabel+" (TSİ)"+suffix;
  };
  showStatus();
- dateInput.addEventListener("input",showStatus);
+ [dateInput,startInput,endInput,enabledInput].forEach(input=>input.addEventListener("input",showStatus));
  enabledInput.addEventListener("change",showStatus);
  form.onsubmit=async event=>{
   event.preventDefault();
-  const raw=dateInput.value;
-  if(enabledInput.checked&&!raw){toast("Sayacı etkinleştirmek için tarih ve saat gir.");return}
-  let targetIso=null;
-  if(raw){
-   const target=new Date(raw+"+03:00");
-   if(!Number.isFinite(target.getTime())){toast("Geçerli bir tarih ve saat gir.");return}
+  const rawDate=dateInput.value,rawStart=startInput.value,rawEnd=endInput.value;
+  if(enabledInput.checked&&(!rawDate||!rawStart)){toast("Sayacı etkinleştirmek için tarih ve başlama saati gir.");return}
+  if((rawDate&&!rawStart)||(!rawDate&&rawStart)){toast("Tarih ve başlama saatini birlikte gir.");return}
+  let targetIso=null,endIso=null;
+  if(rawDate&&rawStart){
+   const target=makeTarget(rawDate,rawStart);
+   if(!target||!Number.isFinite(target.getTime())){toast("Geçerli bir tarih ve başlama saati gir.");return}
    targetIso=target.toISOString();
+   if(rawEnd){
+    let end=makeTarget(rawDate,rawEnd);
+    if(!end||!Number.isFinite(end.getTime())){toast("Geçerli bir bitiş saati gir.");return}
+    if(end.getTime()<=target.getTime())end=new Date(end.getTime()+86400000);
+    endIso=end.toISOString();
+   }
   }
   saveButton.disabled=true;saveButton.textContent="Kaydediliyor...";
   try{
    const {data:userData}=await db.auth.getUser();
    const payload={
     update_countdown_at:targetIso,
+    update_countdown_end_at:endIso,
     update_countdown_enabled:enabledInput.checked,
     updated_at:new Date().toISOString(),
     updated_by:userData.user?.id||null
    };
    const {error:saveError}=await db.from("nowa_site_settings").update(payload).eq("id",true);
    if(saveError)throw saveError;
-   await logAdminActivity("update","Güncelleme sayacı","Ana sayfa geri sayımı","Güncelleme sayacı ayarları kaydedildi.",{
-    enabled:payload.update_countdown_enabled,target_at:payload.update_countdown_at
+   await logAdminActivity("update","Güncelleme sayacı","Ana sayfa geri sayımı","Güncelleme tarih, başlama ve bitiş saatleri kaydedildi.",{
+    enabled:payload.update_countdown_enabled,target_at:payload.update_countdown_at,end_at:payload.update_countdown_end_at
    });
-   toast("Güncelleme sayacı ayarları kaydedildi.");
-   status.textContent=payload.update_countdown_enabled?"Sayaç etkin. Hedef: "+new Date(targetIso).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" (TSİ)":"Sayaç kapalı. Tarih ve saat kaydedildi.";
+   toast("Güncelleme tarih ve saatleri kaydedildi.");
+   showStatus();
+   status.textContent=payload.update_countdown_enabled?"Sayaç etkin. Başlangıç: "+new Date(targetIso).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})+" (TSİ)":"Sayaç kapalı. Tarih ve saatler kaydedildi.";
   }catch(saveError){
-   toast("Güncelleme sayacı kaydedilemedi: "+(saveError.message||saveError));
+   toast("Güncelleme ayarları kaydedilemedi: "+(saveError.message||saveError));
    console.error("Güncelleme sayacı ayarı:",saveError);
   }finally{
-   saveButton.disabled=false;saveButton.textContent="Tarih ve saati kaydet";
+   saveButton.disabled=false;saveButton.textContent="Tarih ve saatleri kaydet";
   }
  };
 }
