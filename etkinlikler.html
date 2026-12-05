@@ -741,7 +741,11 @@ function updateTopNextWeeklyEvent(){
   .map(e=>{
    const start=gameEventRawStartSeconds(e),day=Number(e.weekday);
    if(!Number.isInteger(day)||day<0||day>6||!Number.isFinite(start))return null;
-   let remaining=((day-now.weekday+7)%7)*86400+start-nowSec;
+   // 00:00–05:59 kayıtları, ait oldukları günün gündüzünden sonra
+   // gelen gece etkinliğidir (örn. Pazar 01:00 = Pazar gecesi/Pazartesi).
+   const effectiveDay=(day+(start<21600?1:0))%7;
+   const effectiveStart=start+(start<21600?86400:0);
+   let remaining=((effectiveDay-now.weekday+7)%7)*86400+effectiveStart-nowSec;
    if(remaining<=0)remaining+=604800;
    return {event:e,remaining};
   }).filter(Boolean).sort((a,b)=>a.remaining-b.remaining)[0];
