@@ -2349,6 +2349,17 @@ function updateTopNextWeeklyEvent(){
   if(remaining<=0)remaining+=604800;
   return {event:e,remaining};
  }).sort((a,b)=>a.remaining-b.remaining)[0];
+ // Only the special-event item in this top information strip uses this
+ // all-days chronological next-occurrence rule. Calendar rendering is untouched.
+ const pickTopBarSpecialEvent=()=>(gameEventsCache||[])
+  .filter(e=>e.section==="special"&&e.is_active!==false&&e.start_time)
+  .map(e=>{
+   const start=gameEventRawStartSeconds(e),day=Number(e.weekday);
+   if(!Number.isInteger(day)||day<0||day>6||!Number.isFinite(start))return null;
+   let remaining=((day-now.weekday+7)%7)*86400+start-nowSec;
+   if(remaining<=0)remaining+=604800;
+   return {event:e,remaining};
+  }).filter(Boolean).sort((a,b)=>a.remaining-b.remaining)[0];
  const draw=(item,n,t,c,label)=>{
   if(!item){n.textContent="Etkinlik bulunmuyor";t.textContent="--:--";c.textContent="--:--:--";return}
   const e=item.event,remaining=item.remaining;
@@ -2358,7 +2369,7 @@ function updateTopNextWeeklyEvent(){
   c.textContent=[h,m,sec].map(v=>String(v).padStart(2,"0")).join(":");
  };
  draw(pick("weekly"),name,time,timer,"Haftalık Etkinlik");
- draw(pick("special"),sName,sTime,sTimer,"Özel Etkinlik");
+ draw(pickTopBarSpecialEvent(),sName,sTime,sTimer,"Özel Etkinlik");
 }
 let specialDayMediaSettings={};
 async function loadSpecialDayMediaSettings(){
