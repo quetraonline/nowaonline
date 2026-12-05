@@ -31,6 +31,14 @@
       if(remaining<=0)remaining+=604800;
       return {event:e,remaining};
     }).filter(Boolean).sort((a,b)=>a.remaining-b.remaining)[0];
+    // This rule is isolated to the special-event label in the top information strip.
+    const pickTopBarSpecialEvent=()=>events.filter(e=>e.section==="special"&&e.is_active!==false&&e.start_time).map(e=>{
+      const start=seconds(e.start_time),day=Number(e.weekday);
+      if(start===null||!Number.isInteger(day)||day<0||day>6)return null;
+      let remaining=((day-now.weekday+7)%7)*86400+start-now.seconds;
+      if(remaining<=0)remaining+=604800;
+      return {event:e,remaining};
+    }).filter(Boolean).sort((a,b)=>a.remaining-b.remaining)[0];
     const draw=(item,nameId,timeId,countId,label)=>{
       if(!item){set(nameId,"Etkinlik bulunmuyor");set(timeId,"--:--");set(countId,"--:--:--");return;}
       const e=item.event, left=item.remaining;
@@ -39,7 +47,7 @@
       set(countId,[Math.floor(left/3600),Math.floor(left%3600/60),left%60].map(v=>String(v).padStart(2,"0")).join(":"));
     };
     draw(pick("weekly"),"topNextEventName","topNextEventTime","topNextEventCountdown","Haftalık Etkinlik");
-    draw(pick("special"),"topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown","Özel Etkinlik");
+    draw(pickTopBarSpecialEvent(),"topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown","Özel Etkinlik");
   };
   const loadEvents=async()=>{
     try{events=await rest("nowa_game_events",{is_active:"eq.true",select:"*",order:"sort_order.asc,start_time.asc"});updateEvents();}
