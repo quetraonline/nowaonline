@@ -27,7 +27,11 @@
     const pick=section=>events.filter(e=>e.section===section&&e.is_active!==false&&e.start_time).map(e=>{
       const start=seconds(e.start_time),day=Number(e.weekday);
       if(start===null||!Number.isInteger(day)||day<0||day>6)return null;
-      let remaining=((day-now.weekday+7)%7)*86400+start-now.seconds;
+      // 00:00–05:59 kayıtları, ait oldukları günün gündüzünden sonra
+      // gelen gece etkinliğidir (örn. Pazar 01:00 = Pazar gecesi/Pazartesi).
+      const effectiveDay=(day+(start<21600?1:0))%7;
+      const effectiveStart=start+(start<21600?86400:0);
+      let remaining=((effectiveDay-now.weekday+7)%7)*86400+effectiveStart-now.seconds;
       if(remaining<=0)remaining+=604800;
       return {event:e,remaining};
     }).filter(Boolean).sort((a,b)=>a.remaining-b.remaining)[0];
