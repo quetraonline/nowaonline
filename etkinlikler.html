@@ -997,8 +997,12 @@ function specialDayDownloadMarkup(day){
   }
   // Özel etkinlik filtresi daima içinde bulunulan haftanın tarihini kullanır.
   // Geçmiş bir gün seçildiğinde modulo ile sonraki haftaya atlatma yapılmaz.
+  const specialDayDifference=selectedDays.special-now.day;
+  // Cumartesi günü Pazar seçilirse sonraki gün olan Pazar'ı göster;
+  // haftanın diğer geçmiş günleri mevcut haftada kalır.
+  const specialSelectedOffset=specialDayDifference<=-4?specialDayDifference+7:specialDayDifference;
   const effectiveOffset=section==="special"
-   ?(carryoverOffset===-1&&!manualDaySelection.special&&selectedDays.special===(now.day+6)%7?-1:selectedDays.special-now.day)
+   ?(carryoverOffset===-1&&!manualDaySelection.special&&selectedDays.special===(now.day+6)%7?-1:specialSelectedOffset)
    :(selectedDays[section]===((now.day-1+7)%7)&&carryoverOffset===-1?-1:(selectedDays[section]-now.day+7)%7);
   setupDaySelect(section,selectedDays[section]);
   const effectiveDay=selectedDays[section];
