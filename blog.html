@@ -1507,9 +1507,11 @@ document.querySelectorAll('.blog-card').forEach(c=>c.addEventListener('click',()
  let events=[];
  function refreshTopEvents(){
   const now=parts(),nowSec=now.hour*3600+now.minute*60+now.second;
-  const choose=section=>(events||[]).filter(e=>e.section===section&&e.is_active!==false&&e.start_time).map(e=>{
+  const choose=(section,applyOvernightRule=false)=>(events||[]).filter(e=>e.section===section&&e.is_active!==false&&e.start_time).map(e=>{
    const start=String(e.start_time).split(":").slice(0,2).reduce((a,x,i)=>a+(+x)*(i?60:3600),0);
-   let remain=((Number(e.weekday)-now.weekday+7)%7)*86400+start-nowSec;
+   const storedDay=Number(e.weekday);
+   const effectiveDay=(storedDay+(applyOvernightRule&&start<21600?1:0))%7;
+   let remain=((effectiveDay-now.weekday+7)%7)*86400+start-nowSec;
    if(remain<=0)remain+=604800;
    return {e,remain};
   }).sort((a,b)=>a.remain-b.remain)[0];
@@ -1522,7 +1524,9 @@ document.querySelectorAll('.blog-card').forEach(c=>c.addEventListener('click',()
    d.textContent=[h,m,s].map(clock).join(":");
   };
   draw(choose("weekly"),"topNextEventName","topNextEventTime","topNextEventCountdown","Haftalık Etkinlik");
-  draw(choose("special"),"topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown","Özel Etkinlik");
+  // Blog üst bilgi çubuğunda 00:00–05:59 özel etkinlikleri önceki gecenin devamı sayılır.
+  // Haftalık etkinlik seçimi ve diğer sayfalardaki davranışlar etkilenmez.
+  draw(choose("special",true),"topSpecialEventName","topSpecialEventTime","topSpecialEventCountdown","Özel Etkinlik");
  }
  async function refreshTopBar(){
   try{
