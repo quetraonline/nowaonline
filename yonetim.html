@@ -2485,7 +2485,7 @@ async function monthlySpecialEventsAdminView(){
   if(error||!await checkAdmin(data?.user)){loginView();return}
  }
  $("modalTitle").textContent="YÖNETİM PANELİ";
- $("modalBody").innerHTML=adminSidebarMarkup("","","monthly")+
+ $("modalBody").innerHTML=adminSidebarMarkup("","monthly")+
  '<section class="admin-tab-panel admin-event-workspace">'+
  '<div class="admin-event-workspace-head"><div><h4>AYLIK ÖZEL ETKİNLİKLER</h4><p>Aylık olarak düzenlenecek özel etkinlikleri buradan ekleyebilir ve düzenleyebilirsin.</p></div><div class="admin-event-workspace-actions"><button class="btn" type="button" id="monthlyEventDescriptionButton">Aylık açıklama</button><button class="btn goldbtn" type="button" id="newMonthlySpecialEvent">+ Etkinlik ekle</button></div></div>'+
  '<div class="monthly-event-filters" style="max-width:360px;margin:18px 0;display:grid;grid-template-columns:1fr;gap:12px">'+
@@ -2514,7 +2514,7 @@ function monthlySpecialEventForm(item=null){
  const weekdayValue=item?.event_weekday||"Pazar";
  const serverValue=item?.server||"Ares";
  const timeValue=String(item?.event_time||"").slice(0,5);
- $("modalBody").innerHTML=adminSidebarMarkup("","","monthly")+
+ $("modalBody").innerHTML=adminSidebarMarkup("","monthly")+
  '<section class="admin-tab-panel admin-event-form-panel">'+
  '<div class="admin-event-form-heading"><div><h4>'+ (item?"Aylık etkinliği düzenle":"Yeni aylık etkinlik ekle")+'</h4><p>Etkinlik bilgilerini gir ve kaydet.</p></div><button class="btn" type="button" id="backMonthlyEvents">GERİ</button></div>'+
  '<form id="monthlySpecialEventForm">'+
@@ -2570,7 +2570,7 @@ async function monthlyEventDescriptionForm(){
  $("modal").dataset.view="monthly-event-description-form";
  window.nowaModalViewToken=(window.nowaModalViewToken||0)+1;
  $("modalTitle").textContent="YÖNETİM PANELİ";
- $("modalBody").innerHTML=adminSidebarMarkup("","","monthly")+
+ $("modalBody").innerHTML=adminSidebarMarkup("","monthly")+
  '<section class="admin-tab-panel admin-event-form-panel">'+
  '<div class="admin-event-form-heading"><div><h4>Aylık etkinlik açıklaması</h4><p>Bu açıklama seçilen ayın etkinlik sayfasında yalnızca bir kez gösterilecek.</p></div><button class="btn" type="button" id="backMonthlyDescription">GERİ</button></div>'+
  '<form id="monthlyEventDescriptionForm">'+
