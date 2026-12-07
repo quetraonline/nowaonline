@@ -2072,6 +2072,13 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
  const type=prefix==="twitch"?"Twitch":"Kick",historyRows=window["nowa"+type+"HistoryRows"]||[],getDuration=window["nowa"+type+"DurationOf"]||(()=>0);
  if(!yearFilter||!monthFilter)return;
  const monthLabels=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+ const validRows=historyRows.filter(x=>x.started_at&&Number.isFinite(Date.parse(x.started_at)));
+ const yearValues=[...new Set(validRows.map(x=>String(new Date(x.started_at).getFullYear())))].sort((a,b)=>Number(b)-Number(a));
+ const monthValues=yr=>[...new Set(validRows.filter(x=>String(new Date(x.started_at).getFullYear())===String(yr)).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(b)-Number(a));
+ yearFilter.innerHTML=yearValues.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
+ if(yearValues.length&&!yearFilter.value)yearFilter.value=yearValues[0];
+ const fillMonths=()=>{const values=monthValues(yearFilter.value);const previous=monthFilter.value;monthFilter.innerHTML=values.map(m=>'<option value="'+m+'">'+monthLabels[Number(m)-1]+'</option>').join("");monthFilter.value=values.includes(previous)?previous:(values[0]||"");};
+ fillMonths();
  const yearPicker=root.querySelector("#"+prefix+"YearPicker"),monthPicker=root.querySelector("#"+prefix+"MonthPicker");
  const yearTrigger=root.querySelector("#"+prefix+"YearTrigger"),monthTrigger=root.querySelector("#"+prefix+"MonthTrigger");
  const yearOptions=root.querySelector("#"+prefix+"YearOptions"),monthOptions=root.querySelector("#"+prefix+"MonthOptions");
@@ -2084,25 +2091,19 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   if(m)m.textContent=monthFilter.options[monthFilter.selectedIndex]?.textContent||"";
  };
  const closePickers=()=>{yearPicker.open=false;monthPicker.open=false;};
- const bindOptions=(menu,select)=>{
-  menu.addEventListener("click",event=>{
-   const option=event.target.closest(".platform-filter-option");if(!option)return;
-   event.preventDefault();select.value=option.dataset.value;
-   select.dispatchEvent(new Event("change",{bubbles:true}));closePickers();
-  });
- };
+ const bindOptions=(menu,select)=>menu.addEventListener("click",event=>{
+  const option=event.target.closest(".platform-filter-option");if(!option)return;
+  event.preventDefault();select.value=option.dataset.value;
+  select.dispatchEvent(new Event("change",{bubbles:true}));closePickers();
+ });
  bindOptions(yearOptions,yearFilter);bindOptions(monthOptions,monthFilter);
- const toggleHandler=event=>{
-  const opened=event.target;
-  if(opened.open){if(opened===yearPicker)monthPicker.open=false;else if(opened===monthPicker)yearPicker.open=false;}
- };
+ const toggleHandler=event=>{if(event.target.open){if(event.target===yearPicker)monthPicker.open=false;else if(event.target===monthPicker)yearPicker.open=false;}};
  yearPicker.addEventListener("toggle",toggleHandler);monthPicker.addEventListener("toggle",toggleHandler);
  const outsideHandler=event=>{if(!yearPicker.contains(event.target)&&!monthPicker.contains(event.target))closePickers();};
  const oldOutside=window["nowa"+type+"PeriodOutsideHandler"];
  if(oldOutside)document.removeEventListener("pointerdown",oldOutside,true);
  window["nowa"+type+"PeriodOutsideHandler"]=outsideHandler;
  document.addEventListener("pointerdown",outsideHandler,true);
- const monthsFor=yr=>[...new Set(historyRows.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===String(yr)).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(b)-Number(a));
  const apply=()=>{
   const yr=yearFilter.value,mo=monthFilter.value;
   const selected=historyRows.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===yr&&String(new Date(x.started_at).getMonth()+1).padStart(2,"0")===mo);
@@ -2122,12 +2123,7 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   if(!matched.length&&!empty&&list){empty=document.createElement("p");empty.className="notice";empty.dataset.periodEmpty="true";empty.textContent="Seçilen ay için kayıtlı yayın bulunmuyor.";list.appendChild(empty);}
   if(empty)empty.hidden=matched.length>0;
  };
- yearFilter.addEventListener("change",()=>{
-  const available=monthsFor(yearFilter.value);
-  monthFilter.innerHTML=available.map(v=>'<option value="'+v+'">'+monthLabels[Number(v)-1]+'</option>').join("");
-  monthFilter.value=available[0]||"";
-  sync();apply();
- });
+ yearFilter.addEventListener("change",()=>{fillMonths();sync();apply();});
  monthFilter.addEventListener("change",()=>{sync();apply();});
  sync();apply();
 };
