@@ -2218,7 +2218,7 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
  monthFilter.addEventListener("change",()=>{sync();apply();});
  sync();apply();
 };
- bindPlatformPeriodFilter("twitch");bindPlatformPeriodFilter("kick");
+ bindPlatformPeriodFilter("kick");
  if(silentRefresh&&selectedStatsTab){const selected=$("modalBody").querySelector('[data-stats-tab="'+selectedStatsTab+'"]');if(selected)selected.click()}
 
 }
