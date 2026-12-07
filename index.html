@@ -2010,7 +2010,7 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
    if(countLabel)countLabel.textContent=year||month?"Seçili dönemde kayıtlı yayın":"Tüm dönemlerde kayıtlı yayın";
    if(durationLabel)durationLabel.textContent=year||month?"Seçili dönemde yayın süresi":"Tüm dönemlerde yayın süresi";
    const heading=$("modalBody").querySelector("[data-tiktok-period-heading]");
-   if(heading)heading.textContent=year||month?"SEÇİLİ DÖNEMDE CANLI YAYINLAR":"TÜM DÖNEMLERDE CANLI YAYINLAR";
+   if(heading){const monthNames=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];heading.textContent=month?monthNames[Number(month)-1].toLocaleUpperCase("tr-TR")+" AYI CANLI YAYINLARI":year?year+" YILI CANLI YAYINLARI":"TÜM DÖNEMLERDE CANLI YAYINLAR";}
    const emptyFilter=$("modalBody").querySelector("[data-tiktok-empty-filter]");
    if(emptyFilter)emptyFilter.hidden=visible.length>0;
   };
