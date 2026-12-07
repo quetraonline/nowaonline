@@ -2113,7 +2113,7 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
    const countLabel=$("modalBody").querySelector("#tiktokHistoryCountLabel");
    const durationLabel=$("modalBody").querySelector("#tiktokHistoryDurationLabel");
    const selectedMonthName=monthLabels[Number(month)-1]||"";
-   const periodLabel=month?selectedMonthName.toLocaleLowerCase("tr-TR")+" ayı":year?year+" yılı":"Tüm dönemlerde";
+   const periodLabel=month?selectedMonthName+" ayı":year?year+" yılı":"Tüm dönemlerde";
    if(countLabel)countLabel.textContent=periodLabel+" toplam kayıtlı yayın";
    if(durationLabel)durationLabel.textContent=periodLabel+" toplam yayın süresi";
    const heading=$("modalBody").querySelector("[data-tiktok-period-heading]");
