@@ -1846,7 +1846,7 @@ async function openPublisherDetails(p,silentRefresh=false,skipLiveRefresh=false)
  const years=[...new Set(items.map(x=>x.started_at?String(new Date(x.started_at).getFullYear()):"").filter(Boolean))].sort((a,b)=>Number(b)-Number(a));
  const latest=items.find(x=>x.started_at)?.started_at,year=latest?String(new Date(latest).getFullYear()):"",month=latest?String(new Date(latest).getMonth()+1).padStart(2,"0"):"";
  const months=[...new Set(items.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===year).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(b)-Number(a));
- const picker=(kind,label,value,options)=>'<div style="display:flex;flex:1 1 '+(kind==="Year"?'130':'150')+'px;min-width:0;flex-direction:column;gap:5px;color:#e7b85c;font-size:11px;font-weight:800"><span>'+label+'</span><div class="tiktok-period-picker" id="'+prefix+kind+'Picker"><button type="button" class="platform-filter-trigger" tabindex="-1" aria-hidden="true"><span id="'+prefix+kind+'Current">'+value+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><select id="'+prefix+'History'+kind+'" aria-label="'+label+'" style="position:absolute;inset:0;width:100%;height:38px;opacity:.015;cursor:pointer;z-index:2;border:0;margin:0;padding:0"><option value="">Seçiniz</option>'+options+'</select></div></div>';
+ const picker=(kind,label,value,options)=>'<div style="display:flex;flex:1 1 '+(kind==="Year"?'130':'150')+'px;min-width:0;flex-direction:column;gap:5px;color:#e7b85c;font-size:11px;font-weight:800"><span>'+label+'</span><div class="tiktok-period-picker" id="'+prefix+kind+'Picker"><button type="button" class="platform-filter-trigger" id="'+prefix+kind+'Trigger" aria-haspopup="listbox" aria-expanded="false"><span id="'+prefix+kind+'Current">'+value+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><span class="platform-filter-options" id="'+prefix+kind+'Options" role="listbox" aria-label="'+label+' seçimi" hidden></span><select id="'+prefix+'History'+kind+'" style="display:none" aria-hidden="true" tabindex="-1">'+options+'</select></div></div>';
  const yopts=years.map(v=>'<option value="'+v+'" '+(v===year?'selected':'')+'>'+v+'</option>').join("");
  const mopts=months.map(v=>'<option value="'+v+'" '+(v===month?'selected':'')+'>'+names[Number(v)-1]+'</option>').join("");
  return '<div class="tiktok-period-filter-wrap" style="display:flex;gap:9px;margin:0 0 12px;padding:0;flex-wrap:wrap;border:0">'+picker("Year","YIL",year,yopts)+picker("Month","AY",names[Number(month)-1]||"",mopts)+'</div>';
@@ -2058,7 +2058,48 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
  const type=prefix==="twitch"?"Twitch":"Kick",historyRows=window["nowa"+type+"HistoryRows"]||[],getDuration=window["nowa"+type+"DurationOf"]||(()=>0);
  if(!yearFilter||!monthFilter)return;
  const monthLabels=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
- const sync=()=>{const y=root.querySelector("#"+prefix+"YearCurrent"),m=root.querySelector("#"+prefix+"MonthCurrent");if(y)y.textContent=yearFilter.options[yearFilter.selectedIndex]?.textContent||"";if(m)m.textContent=monthFilter.options[monthFilter.selectedIndex]?.textContent||"";};
+ const yearPicker=root.querySelector("#"+prefix+"YearPicker"),monthPicker=root.querySelector("#"+prefix+"MonthPicker");
+ const yearTrigger=root.querySelector("#"+prefix+"YearTrigger"),monthTrigger=root.querySelector("#"+prefix+"MonthTrigger");
+ const yearOptions=root.querySelector("#"+prefix+"YearOptions"),monthOptions=root.querySelector("#"+prefix+"MonthOptions");
+ if(!yearPicker||!monthPicker||!yearTrigger||!monthTrigger||!yearOptions||!monthOptions)return;
+ const sync=()=>{
+  yearOptions.innerHTML=[...yearFilter.options].map(o=>'<button type="button" class="platform-filter-option" role="option" data-value="'+esc(o.value)+'" aria-selected="'+String(o.value===yearFilter.value)+'">'+esc(o.textContent)+'</button>').join("");
+  monthOptions.innerHTML=[...monthFilter.options].map(o=>'<button type="button" class="platform-filter-option" role="option" data-value="'+esc(o.value)+'" aria-selected="'+String(o.value===monthFilter.value)+'">'+esc(o.textContent)+'</button>').join("");
+  const y=root.querySelector("#"+prefix+"YearCurrent"),m=root.querySelector("#"+prefix+"MonthCurrent");
+  if(y)y.textContent=yearFilter.options[yearFilter.selectedIndex]?.textContent||"";
+  if(m)m.textContent=monthFilter.options[monthFilter.selectedIndex]?.textContent||"";
+ };
+ const closePickers=()=>{
+  [yearPicker,monthPicker].forEach(p=>p.classList.remove("is-open"));
+  [yearOptions,monthOptions].forEach(o=>o.hidden=true);
+  [yearTrigger,monthTrigger].forEach(t=>t.setAttribute("aria-expanded","false"));
+ };
+ const openPicker=(picker,trigger,menu)=>{
+  if(!menu.hidden){closePickers();return;}
+  closePickers();sync();
+  const rect=trigger.getBoundingClientRect(),width=Math.min(picker.id.endsWith("MonthPicker")?200:160,window.innerWidth-24);
+  menu.style.position="fixed";menu.style.left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12))+"px";
+  menu.style.top=Math.min(rect.bottom+7,window.innerHeight-180)+"px";menu.style.width=width+"px";
+  menu.hidden=false;picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");
+ };
+ [yearOptions,monthOptions].forEach(menu=>{const stale=document.getElementById(menu.id);if(stale&&stale!==menu)stale.remove();if(menu.parentElement!==document.body)document.body.appendChild(menu);});
+ yearTrigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openPicker(yearPicker,yearTrigger,yearOptions);});
+ monthTrigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openPicker(monthPicker,monthTrigger,monthOptions);});
+ const choose=(menu,select)=>menu.addEventListener("click",event=>{
+  const option=event.target.closest(".platform-filter-option");if(!option)return;
+  event.preventDefault();event.stopPropagation();select.value=option.dataset.value;
+  select.dispatchEvent(new Event("change",{bubbles:true}));closePickers();
+ });
+ choose(yearOptions,yearFilter);choose(monthOptions,monthFilter);
+ const outsideHandler=event=>{if(!yearPicker.contains(event.target)&&!monthPicker.contains(event.target)&&!yearOptions.contains(event.target)&&!monthOptions.contains(event.target))closePickers();};
+ const oldOutside=window["nowa"+type+"PeriodOutsideHandler"];if(oldOutside)document.removeEventListener("click",oldOutside);
+ window["nowa"+type+"PeriodOutsideHandler"]=outsideHandler;document.addEventListener("click",outsideHandler);
+ const scrollHandler=event=>{if(!yearOptions.hidden&&!yearOptions.contains(event.target)||!monthOptions.hidden&&!monthOptions.contains(event.target))closePickers();};
+ const oldScroll=window["nowa"+type+"PeriodScrollHandler"];if(oldScroll)document.removeEventListener("scroll",oldScroll,true);
+ window["nowa"+type+"PeriodScrollHandler"]=scrollHandler;document.addEventListener("scroll",scrollHandler,true);
+ const keyHandler=event=>{if(event.key==="Escape"&&(!yearOptions.hidden||!monthOptions.hidden)){closePickers();yearTrigger.focus();}};
+ const oldKey=window["nowa"+type+"PeriodKeyHandler"];if(oldKey)document.removeEventListener("keydown",oldKey);
+ window["nowa"+type+"PeriodKeyHandler"]=keyHandler;document.addEventListener("keydown",keyHandler);
  const monthsFor=yr=>[...new Set(historyRows.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===yr).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(a)-Number(b));
  const apply=()=>{
   const yr=yearFilter.value,mo=monthFilter.value;
