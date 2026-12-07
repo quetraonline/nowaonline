@@ -2069,17 +2069,21 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
  };
  window.nowaTogglePeriodMenu=(event,which,kind)=>{
   event.preventDefault();event.stopPropagation();
-  const picker=root.querySelector("#"+which+kind+"Picker"),menu=root.querySelector("#"+which+kind+"Options"),trigger=event.currentTarget;
+  const modalBody=$("modalBody"),picker=modalBody.querySelector("#"+which+kind+"Picker"),menu=modalBody.querySelector("#"+which+kind+"Options"),trigger=event.currentTarget;
   if(!picker||!menu)return;
-  const wasOpen=!menu.hidden;closeMenus();
-  if(!wasOpen){menu.hidden=false;picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");}
+  modalBody.querySelectorAll(".platform-filter-options").forEach(m=>m.hidden=true);
+  modalBody.querySelectorAll(".tiktok-period-picker").forEach(p=>p.classList.remove("is-open"));
+  modalBody.querySelectorAll(".platform-filter-trigger").forEach(t=>t.setAttribute("aria-expanded","false"));
+  menu.hidden=false;picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");
  };
  window.nowaChoosePeriodOption=(event,which,kind,value)=>{
   event.preventDefault();event.stopPropagation();
-  const target=kind==="Year"?year:month;
-  target.value=value;
-  target.dispatchEvent(new Event("change",{bubbles:true}));
-  closeMenus();
+  const modalBody=$("modalBody"),target=modalBody.querySelector("#"+which+(kind==="Year"?"HistoryYear":"HistoryMonth"));
+  if(!target)return;
+  target.value=value;target.dispatchEvent(new Event("change",{bubbles:true}));
+  modalBody.querySelectorAll(".platform-filter-options").forEach(m=>m.hidden=true);
+  modalBody.querySelectorAll(".tiktok-period-picker").forEach(p=>p.classList.remove("is-open"));
+  modalBody.querySelectorAll(".platform-filter-trigger").forEach(t=>t.setAttribute("aria-expanded","false"));
  };
  const monthsFor=yr=>[...new Set(rows.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===yr).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(b)-Number(a));
  const apply=()=>{
@@ -2110,7 +2114,7 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
  month.onchange=()=>{sync();apply();};
  yearMenu.innerHTML=[...year.options].map(o=>'<button type="button" class="platform-filter-option" role="option" data-value="'+o.value+'" onclick="window.nowaChoosePeriodOption(event,\''+prefix+'\',\'Year\',\''+o.value+'\')">'+esc(o.textContent)+'</button>').join("");
  monthMenu.innerHTML=[...month.options].map(o=>'<button type="button" class="platform-filter-option" role="option" data-value="'+o.value+'" onclick="window.nowaChoosePeriodOption(event,\''+prefix+'\',\'Month\',\''+o.value+'\')">'+esc(o.textContent)+'</button>').join("");
- root.onclick=e=>{if(!yearPicker.contains(e.target)&&!monthPicker.contains(e.target))closeMenus();};
+
  sync();apply();
 };
  bindPlatformPeriodFilter("twitch");bindPlatformPeriodFilter("kick");
