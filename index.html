@@ -1848,7 +1848,7 @@ async function openPublisherDetails(p,silentRefresh=false,skipLiveRefresh=false)
  const months=[...new Set(items.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===year).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(b)-Number(a));
  const yopts=years.map(v=>'<option value="'+v+'" '+(v===year?'selected':'')+'>'+v+'</option>').join("");
  const mopts=months.map(v=>'<option value="'+v+'" '+(v===month?'selected':'')+'>'+names[Number(v)-1]+'</option>').join("");
- const picker=(kind,label,value,options)=>'<div style="display:flex;flex:1 1 '+(kind==="Year"?'130':'150')+'px;min-width:0;flex-direction:column;gap:5px;color:#e7b85c;font-size:11px;font-weight:800"><span>'+label+'</span><div class="tiktok-period-picker" id="'+prefix+kind+'Picker"><button type="button" class="platform-filter-trigger" id="'+prefix+kind+'Trigger" aria-haspopup="listbox" aria-expanded="false"><span id="'+prefix+kind+'Current">'+value+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><span class="platform-filter-options" id="'+prefix+kind+'Options" role="listbox" aria-label="'+label+' seçimi" hidden></span></div><select id="'+prefix+'History'+kind+'" style="display:none" aria-hidden="true" tabindex="-1">'+options+'</select></div>';
+ const picker=(kind,label,value,options)=>'<div style="display:flex;flex:1 1 '+(kind==="Year"?'130':'150')+'px;min-width:0;flex-direction:column;gap:5px;color:#e7b85c;font-size:11px;font-weight:800"><span>'+label+'</span><div class="tiktok-period-picker" id="'+prefix+kind+'Picker"><button type="button" class="platform-filter-trigger" tabindex="-1" aria-hidden="true"><span id="'+prefix+kind+'Current">'+value+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><select id="'+prefix+'History'+kind+'" aria-label="'+label+'" style="position:absolute;inset:0;width:100%;height:38px;opacity:.015;cursor:pointer;z-index:2;border:0;margin:0;padding:0"><option value="">Seçiniz</option>'+options+'</select></div></div>';
  return '<div class="tiktok-period-filter-wrap" style="display:flex;gap:9px;margin:0 0 12px;padding:0;flex-wrap:wrap;border:0">'+picker("Year","YIL",year,yopts)+picker("Month","AY",names[Number(month)-1]||"",mopts)+'</div>';
 };
 const renderHistoryPages=(items,key)=>{if(!items.length)return "";const pages=Math.ceil(items.length/3);return '<div data-history-list="'+key+'" style="display:grid;gap:10px;margin-top:12px">'+items.map((html,index)=>'<div data-history-page="'+Math.floor(index/3)+'" style="'+(index>=3?'display:none;':'')+'">'+html+'</div>').join("")+(pages>1?'<div data-compact-pagination="history" data-total="'+pages+'" onclick="if(event.target.closest(\'button[data-page]\'))window.nowaSetCompactHistoryPage(event.target.closest(\'button[data-page]\'))" class="history-pagination" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px">'+compactHistoryButtons(pages,0)+'</div>':'')+'</div>'};
@@ -2055,26 +2055,13 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
  }
  const bindPlatformPeriodFilter=(prefix)=>{
  const root=$("modalBody"),yearFilter=root.querySelector("#"+prefix+"HistoryYear"),monthFilter=root.querySelector("#"+prefix+"HistoryMonth");
- const yearPicker=root.querySelector("#"+prefix+"YearPicker"),monthPicker=root.querySelector("#"+prefix+"MonthPicker");
- const yearTrigger=root.querySelector("#"+prefix+"YearTrigger"),monthTrigger=root.querySelector("#"+prefix+"MonthTrigger");
- const yearOptionsEl=root.querySelector("#"+prefix+"YearOptions"),monthOptionsEl=root.querySelector("#"+prefix+"MonthOptions");
  const type=prefix==="twitch"?"Twitch":"Kick",historyRows=window["nowa"+type+"HistoryRows"]||[],getDuration=window["nowa"+type+"DurationOf"]||(()=>0);
- if(!yearFilter||!monthFilter||!yearPicker||!monthPicker||!yearTrigger||!monthTrigger||!yearOptionsEl||!monthOptionsEl)return;
+ if(!yearFilter||!monthFilter)return;
  const monthLabels=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
  const sync=()=>{
-  yearOptionsEl.innerHTML=[...yearFilter.options].map(o=>'<button type="button" class="platform-filter-option" role="option" data-value="'+esc(o.value)+'" aria-selected="'+String(o.value===yearFilter.value)+'">'+esc(o.textContent)+'</button>').join("");
-  monthOptionsEl.innerHTML=[...monthFilter.options].map(o=>'<button type="button" class="platform-filter-option" role="option" data-value="'+esc(o.value)+'" aria-selected="'+String(o.value===monthFilter.value)+'">'+esc(o.textContent)+'</button>').join("");
-  root.querySelector("#"+prefix+"YearCurrent").textContent=yearFilter.options[yearFilter.selectedIndex]?.textContent||"";
-  root.querySelector("#"+prefix+"MonthCurrent").textContent=monthFilter.options[monthFilter.selectedIndex]?.textContent||"";
- };
- const close=()=>{
-  [yearPicker,monthPicker].forEach(p=>p.classList.remove("is-open"));
-  [yearOptionsEl,monthOptionsEl].forEach(m=>m.hidden=true);
-  [yearTrigger,monthTrigger].forEach(b=>b.setAttribute("aria-expanded","false"));
- };
- const open=(picker,trigger,menu)=>{
-  const alreadyOpen=!menu.hidden;close();
-  if(!alreadyOpen){sync();menu.hidden=false;picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");}
+  const yp=root.querySelector("#"+prefix+"YearCurrent"),mp=root.querySelector("#"+prefix+"MonthCurrent");
+  if(yp)yp.textContent=yearFilter.options[yearFilter.selectedIndex]?.textContent||"";
+  if(mp)mp.textContent=monthFilter.options[monthFilter.selectedIndex]?.textContent||"";
  };
  const monthsFor=yr=>[...new Set(historyRows.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===yr).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(a)-Number(b));
  const apply=()=>{
@@ -2096,16 +2083,6 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   if(!matched.length&&!empty&&list){empty=document.createElement("p");empty.className="notice";empty.dataset.periodEmpty="true";empty.textContent="Seçilen ay için kayıtlı yayın bulunmuyor.";list.appendChild(empty);}
   if(empty)empty.hidden=matched.length>0;
  };
- const bind=(picker,trigger,menu,select,kind)=>{
-  trigger.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();open(picker,trigger,menu);},{passive:false});
-  menu.addEventListener("pointerdown",event=>{
-   const option=event.target.closest(".platform-filter-option");if(!option)return;
-   event.preventDefault();event.stopPropagation();select.value=option.dataset.value;
-   select.dispatchEvent(new Event("change",{bubbles:true}));close();
-  },{passive:false});
- };
- bind(yearPicker,yearTrigger,yearOptionsEl,yearFilter,"Year");
- bind(monthPicker,monthTrigger,monthOptionsEl,monthFilter,"Month");
  yearFilter.addEventListener("change",()=>{
   const available=monthsFor(yearFilter.value);
   monthFilter.innerHTML=available.map(v=>'<option value="'+v+'">'+monthLabels[Number(v)-1]+'</option>').join("");
@@ -2113,7 +2090,6 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   sync();apply();
  });
  monthFilter.addEventListener("change",()=>{sync();apply();});
- root.addEventListener("pointerdown",event=>{if(!yearPicker.contains(event.target)&&!monthPicker.contains(event.target))close();});
  sync();apply();
 };
  bindPlatformPeriodFilter("twitch");bindPlatformPeriodFilter("kick");
