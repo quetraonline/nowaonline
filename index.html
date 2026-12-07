@@ -2114,7 +2114,10 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   const matched=cards.filter(card=>{const item=card.querySelector("[data-period-card]");return item&&item.dataset.periodYear===yr&&item.dataset.periodMonth===mo;});
   let index=0;cards.forEach(card=>{const item=card.querySelector("[data-period-card]"),yes=item&&item.dataset.periodYear===yr&&item.dataset.periodMonth===mo;if(yes){const page=Math.floor(index/3);card.dataset.historyPage=String(page);card.style.display=page===0?"block":"none";index++;}else{card.dataset.historyPage="-1";card.style.display="none";}});
   const pager=list?.querySelector("[data-compact-pagination]"),pages=Math.ceil(matched.length/3);
-  if(pager){pager.hidden=pages<=1;pager.dataset.total=String(pages);pager.dataset.current="0";pager.innerHTML=pages>1?compactHistoryButtons(pages,0):"";}
+  if(pager){
+   pager.hidden=pages<=1;pager.dataset.total=String(pages);pager.dataset.current="0";pager.innerHTML=pages>1?compactHistoryButtons(pages,0):"";
+   pager.onclick=event=>{const button=event.target.closest("button[data-page]");if(!button||button.disabled)return;event.preventDefault();const page=Math.max(0,Math.min(pages-1,Number(button.dataset.page)||0));let visibleIndex=0;cards.forEach(card=>{const item=card.querySelector("[data-period-card]"),isSelected=item&&item.dataset.periodYear===yr&&item.dataset.periodMonth===mo;const show=isSelected&&Math.floor(visibleIndex++/3)===page;card.style.display=show?"block":"none";});pager.dataset.current=String(page);pager.innerHTML=compactHistoryButtons(pages,page);};
+  }
   const countNode=$(prefix+"PeriodCount"),durationNode=$(prefix+"PeriodDuration"),label=(monthLabels[Number(mo)-1]||"").toLocaleLowerCase("tr-TR");
   const countLabel=root.querySelector("#"+prefix+"PeriodCountLabel"),durationLabel=root.querySelector("#"+prefix+"PeriodDurationLabel");
   if(countLabel)countLabel.textContent=label+" ayı toplam kayıtlı yayın";
