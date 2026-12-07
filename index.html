@@ -75,9 +75,9 @@ header{position:sticky;top:0;z-index:10;background:#0b0d12ed;backdrop-filter:blu
 .platform-native-period-picker[open]{z-index:10001}
 .platform-native-period-picker>.platform-filter-trigger{list-style:none}
 .platform-native-period-picker>.platform-filter-trigger::-webkit-details-marker{display:none}
-.platform-native-period-picker>.platform-filter-options{display:none}
-.platform-native-period-picker[open]>.platform-filter-options{display:block}
-.platform-native-period-picker[open]>.platform-filter-trigger svg{transform:rotate(180deg)}.platform-filter-options:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.platform-native-period-picker:not([open])>.platform-filter-options{display:none!important}
+.platform-native-period-picker[open]>.platform-filter-options{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.platform-native-period-picker[open]>.platform-filter-trigger svg{transform:rotate(180deg)}
 
 .platform-filter-option{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:10px 13px;border:0;border-radius:7px;background:transparent;color:#e8edf4;font:650 14px Inter,system-ui,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
 .platform-filter-option:hover,.platform-filter-option:focus-visible{background:#252f3c;outline:none}
@@ -1837,10 +1837,15 @@ async function openPublisherDetails(p,silentRefresh=false,skipLiveRefresh=false)
  const modalViewToken=window.nowaModalViewToken=(window.nowaModalViewToken||0)+1;
  window.nowaCurrentPublisher=p;
  if(!silentRefresh){clearInterval(window.nowaTwitchRefreshTimer);clearInterval(window.nowaKickFollowerRefreshTimer);$("modalTitle").textContent=p.name+" · Yayın istatistikleri";$("modalBody").innerHTML='<p class="notice">Yayın istatistikleri yükleniyor...</p>';$("modal").classList.add("open");}
- const twitchUrl=(p.platform_links||{}).Twitch||((p.platform||"").toLowerCase()==="twitch"?p.channel_url:null);
- const tiktokUrl=(p.platform_links||{}).TikTok||null;
- const youtubeUrl=(p.platform_links||{}).YouTube||null;
- const kickUrl=(p.platform_links||{}).Kick||null;
+ const platformLink=(name)=>{
+  const links=p.platform_links&&typeof p.platform_links==="object"?p.platform_links:{};
+  const key=Object.keys(links).find(k=>String(k).trim().toLowerCase()===name.toLowerCase());
+  return (key?links[key]:null)||((String(p.platform||"").trim().toLowerCase()===name.toLowerCase())?p.channel_url:null)||null;
+ };
+ const twitchUrl=platformLink("twitch");
+ const tiktokUrl=platformLink("tiktok");
+ const youtubeUrl=platformLink("youtube");
+ const kickUrl=platformLink("kick");
  const count=v=>v===null||v===undefined||v===""?"—":Number(v).toLocaleString("tr-TR");
  const hasTikTok=!!tiktokUrl||p.tiktok_followers!=null||p.tiktok_likes!=null||p.tiktok_video_count!=null;
  const sessionSelect="id,started_at,ended_at,duration_seconds,stream_title,thumbnail_url,video_url,viewer_count,like_count";
@@ -1853,7 +1858,7 @@ async function openPublisherDetails(p,silentRefresh=false,skipLiveRefresh=false)
  const years=[...new Set(items.map(x=>x.started_at?String(new Date(x.started_at).getFullYear()):"").filter(Boolean))].sort((a,b)=>Number(b)-Number(a));
  const latest=items.find(x=>x.started_at)?.started_at,year=latest?String(new Date(latest).getFullYear()):"",month=latest?String(new Date(latest).getMonth()+1).padStart(2,"0"):"";
  const months=[...new Set(items.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===year).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(b)-Number(a));
- const picker=(kind,label,value,options)=>'<div style="display:flex;flex:1 1 '+(kind==="Year"?'130':'150')+'px;min-width:0;flex-direction:column;gap:5px;color:#e7b85c;font-size:11px;font-weight:800"><span>'+label+'</span><details class="tiktok-period-picker platform-native-period-picker" id="'+prefix+kind+'Picker"><summary class="platform-filter-trigger" id="'+prefix+kind+'Trigger"><span id="'+prefix+kind+'Current">'+value+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="platform-filter-options" id="'+prefix+kind+'Options" role="listbox" aria-label="'+label+' seçimi"></div><select id="'+prefix+'History'+kind+'" style="display:none" aria-hidden="true" tabindex="-1">'+options+'</select></details></div></div>';
+ const picker=(kind,label,value,options)=>'<div style="display:flex;flex:1 1 '+(kind==="Year"?'130':'150')+'px;min-width:0;flex-direction:column;gap:5px;color:#e7b85c;font-size:11px;font-weight:800"><span>'+label+'</span><details class="tiktok-period-picker platform-native-period-picker" id="'+prefix+kind+'Picker"><summary class="platform-filter-trigger" id="'+prefix+kind+'Trigger"><span id="'+prefix+kind+'Current">'+value+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="platform-filter-options" id="'+prefix+kind+'Options" role="listbox" aria-label="'+label+' seçimi"></div><select id="'+prefix+'History'+kind+'" style="display:none" aria-hidden="true" tabindex="-1">'+options+'</select></details></div>';
  const yopts=years.map(v=>'<option value="'+v+'" '+(v===year?'selected':'')+'>'+v+'</option>').join("");
  const mopts=months.map(v=>'<option value="'+v+'" '+(v===month?'selected':'')+'>'+names[Number(v)-1]+'</option>').join("");
  return '<div class="tiktok-period-filter-wrap" style="display:flex;gap:9px;margin:0 0 12px;padding:0;flex-wrap:wrap;border:0">'+picker("Year","YIL",year,yopts)+picker("Month","AY",names[Number(month)-1]||"",mopts)+'</div>';
