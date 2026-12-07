@@ -1979,34 +1979,42 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
  const yearFilter=$("modalBody").querySelector("#tiktokHistoryYear");
  const monthFilter=$("modalBody").querySelector("#tiktokHistoryMonth");
  if(yearFilter&&monthFilter){
+  const historyRows=window.nowaTikTokHistoryRows||[];
+  const getDuration=window.nowaTikTokDurationOf||(()=>0);
+  const monthLabels=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  const monthsInYear=year=>[...new Set(historyRows.filter(item=>item.started_at&&(!year||String(new Date(item.started_at).getFullYear())===year)).map(item=>String(new Date(item.started_at).getMonth()+1).padStart(2,"0")))].sort();
+  const fillMonthFilter=year=>{
+   const available=monthsInYear(year);
+   monthFilter.innerHTML='<option value="">Tüm aylar</option>'+available.map(value=>'<option value="'+value+'">'+monthLabels[Number(value)-1]+'</option>').join("");
+  };
   const applyPeriod=()=>{
    const year=yearFilter.value,month=monthFilter.value;
    const cards=[...$("modalBody").querySelectorAll("[data-tiktok-year]")];
    const pager=$("modalBody").querySelector('[data-compact-pagination="tiktok"]');
-   const visible=cards.filter(card=>(!year||card.dataset.tiktokYear===year)&&(!month||card.dataset.tiktokMonth===month));
+   const selected=historyRows.filter(item=>item.started_at&&(!year||String(new Date(item.started_at).getFullYear())===year)&&(!month||String(new Date(item.started_at).getMonth()+1).padStart(2,"0")===month));
+   const visibleCards=cards.filter(card=>(!year||card.dataset.tiktokYear===year)&&(!month||card.dataset.tiktokMonth===month));
    let visibleIndex=0;
    cards.forEach(card=>{
     const matches=(!year||card.dataset.tiktokYear===year)&&(!month||card.dataset.tiktokMonth===month);
     if(matches){const page=Math.floor(visibleIndex/3);card.dataset.tiktokPage=String(page);card.style.display=page===0?"flex":"none";visibleIndex++;}
     else{card.dataset.tiktokPage="-1";card.style.display="none";}
    });
-   const pageCount=Math.ceil(visible.length/3);
+   const pageCount=Math.ceil(visibleCards.length/3);
    if(pager){pager.hidden=pageCount<=1;pager.dataset.total=String(pageCount);pager.dataset.current="0";pager.innerHTML=pageCount>1?compactHistoryButtons(pageCount,0):"";}
-   const selected=rows.filter(item=>item.started_at&&(!year||String(new Date(item.started_at).getFullYear())===year)&&(!month||String(new Date(item.started_at).getMonth()+1).padStart(2,"0")===month));
    const countValue=$("modalBody").querySelector("#tiktokHistoryCountValue");
    const durationValue=$("modalBody").querySelector("#tiktokHistoryDurationValue");
    if(countValue)countValue.textContent=count(selected.length);
-   if(durationValue)durationValue.textContent=formatDuration(selected.reduce((sum,item)=>sum+durationOf(item),0));
+   if(durationValue)durationValue.textContent=formatDuration(selected.reduce((sum,item)=>sum+getDuration(item),0));
    const countLabel=$("modalBody").querySelector("#tiktokHistoryCountLabel");
    const durationLabel=$("modalBody").querySelector("#tiktokHistoryDurationLabel");
    if(countLabel)countLabel.textContent=year||month?"Seçili dönemde kayıtlı yayın":"Tüm dönemlerde kayıtlı yayın";
    if(durationLabel)durationLabel.textContent=year||month?"Seçili dönemde yayın süresi":"Tüm dönemlerde yayın süresi";
    const heading=$("modalBody").querySelector("[data-tiktok-period-heading]");
-   if(heading){heading.textContent=month?monthNames[Number(month)-1].toLocaleUpperCase("tr-TR")+" AYI CANLI YAYINLARI":year?year+" YILI CANLI YAYINLARI":"TÜM DÖNEMLERDE CANLI YAYINLAR";}
+   if(heading)heading.textContent=month?monthLabels[Number(month)-1].toLocaleUpperCase("tr-TR")+" AYI CANLI YAYINLARI":year?year+" YILI CANLI YAYINLARI":"TÜM DÖNEMLERDE CANLI YAYINLAR";
    const emptyFilter=$("modalBody").querySelector("[data-tiktok-empty-filter]");
-   if(emptyFilter)emptyFilter.hidden=visible.length>0;
+   if(emptyFilter)emptyFilter.hidden=visibleCards.length>0;
   };
-  yearFilter.addEventListener("change",()=>{monthFilter.innerHTML=buildMonthOptions(yearFilter.value);monthFilter.value="";applyPeriod();});
+  yearFilter.addEventListener("change",()=>{fillMonthFilter(yearFilter.value);monthFilter.value="";applyPeriod();});
   monthFilter.addEventListener("change",applyPeriod);
   applyPeriod();
  }
