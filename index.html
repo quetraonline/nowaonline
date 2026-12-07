@@ -1864,22 +1864,25 @@ async function openPublisherDetails(p,silentRefresh=false,skipLiveRefresh=false)
   return '<div style="display:flex;gap:9px;flex-wrap:wrap;margin:0 0 12px"><label style="flex:1 1 120px;color:#e7b85c;font-size:11px;font-weight:800">YIL<select id="twitchHistoryYear" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--line,rgba(255,255,255,.2));border-radius:9px;background:#141b25;color:inherit">'+years.map(y=>'<option value="'+y+'" '+(y===year?'selected':'')+'>'+y+'</option>').join("")+'</select></label><label style="flex:1 1 140px;color:#e7b85c;font-size:11px;font-weight:800">AY<select id="twitchHistoryMonth" style="display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--line,rgba(255,255,255,.2));border-radius:9px;background:#141b25;color:inherit">'+months.map(m=>'<option value="'+m+'" '+(m===month?'selected':'')+'>'+names[Number(m)-1]+'</option>').join("")+'</select></label></div>';
  };
  window.nowaApplyTwitchPeriod=()=>{
-  const root=$("modalBody"),yearSelect=root.querySelector("#twitchHistoryYear"),monthSelect=root.querySelector("#twitchHistoryMonth");
-  const year=yearSelect?.value||"",month=monthSelect?.value||"",list=root.querySelector("#twitchHistoryList");if(!list)return;
-  let totalCount=0,totalSeconds=0;
-  list.querySelectorAll("a[data-twitch-year]").forEach(a=>{
-   const show=a.dataset.twitchYear===year&&a.dataset.twitchMonth===month;
-   a.style.display=show?"flex":"none";
-   if(show){totalCount++;totalSeconds+=Number(a.dataset.twitchDuration)||0;}
+  const root=$("modalBody"),year=root.querySelector("#twitchHistoryYear")?.value||"",month=root.querySelector("#twitchHistoryMonth")?.value||"",list=root.querySelector("#twitchHistoryList");if(!list)return;
+  const cards=[...list.querySelectorAll("[data-history-page]")];
+  let totalCount=0,totalSeconds=0,filteredIndex=0;
+  cards.forEach(card=>{
+   const a=card.querySelector("a[data-twitch-year]");
+   const show=!!a&&a.dataset.twitchYear===year&&a.dataset.twitchMonth===month;
+   card.dataset.twitchMatch=show?"true":"false";
+   if(show){card.dataset.historyPage=String(Math.floor(filteredIndex/3));filteredIndex++;totalCount++;totalSeconds+=Number(a.dataset.twitchDuration)||0;}
+   else{card.style.display="none";card.hidden=true;}
   });
-  list.querySelectorAll("[data-history-page]").forEach(card=>{
-   const hasVisible=[...card.querySelectorAll("a[data-twitch-year]")].some(a=>a.dataset.twitchYear===year&&a.dataset.twitchMonth===month);
-   card.style.display=hasVisible?"block":"none";
+  const pageCount=Math.ceil(filteredIndex/3),pager=list.querySelector("[data-compact-pagination]");
+  cards.forEach(card=>{
+   const show=card.dataset.twitchMatch==="true"&&Number(card.dataset.historyPage)===0;
+   card.hidden=!show;card.style.display=show?"block":"none";
   });
+  if(pager){pager.dataset.total=String(pageCount);pager.dataset.current="0";pager.style.display=pageCount>1?"flex":"none";pager.innerHTML=pageCount>1?compactHistoryButtons(pageCount,0):"";}
   const countNode=root.querySelector("[data-twitch-total-count]"),durationNode=root.querySelector("[data-twitch-total-duration]");
   if(countNode)countNode.textContent=totalCount.toLocaleString("tr-TR");
   if(durationNode)durationNode.textContent=formatDuration(totalSeconds);
-  const pager=list.querySelector("[data-compact-pagination]");if(pager)pager.style.display="none";
 
  };
 
