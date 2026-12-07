@@ -2112,10 +2112,12 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
    if(durationValue)durationValue.textContent=formatDuration(selected.reduce((sum,item)=>sum+getDuration(item),0));
    const countLabel=$("modalBody").querySelector("#tiktokHistoryCountLabel");
    const durationLabel=$("modalBody").querySelector("#tiktokHistoryDurationLabel");
-   if(countLabel)countLabel.textContent=(monthNames[Number(month)-1]||"").toLocaleLowerCase("tr-TR")+" ayı toplam kayıtlı yayın";
-   if(durationLabel)durationLabel.textContent=(monthNames[Number(month)-1]||"").toLocaleLowerCase("tr-TR")+" ayı toplam yayın süresi";
+   const selectedMonthName=monthLabels[Number(month)-1]||"";
+   const periodLabel=month?selectedMonthName.toLocaleLowerCase("tr-TR")+" ayı":year?year+" yılı":"Tüm dönemlerde";
+   if(countLabel)countLabel.textContent=periodLabel+" toplam kayıtlı yayın";
+   if(durationLabel)durationLabel.textContent=periodLabel+" toplam yayın süresi";
    const heading=$("modalBody").querySelector("[data-tiktok-period-heading]");
-   if(heading)heading.textContent=month?monthLabels[Number(month)-1].toLocaleUpperCase("tr-TR")+" AYI CANLI YAYINLARI":year?year+" YILI CANLI YAYINLARI":"TÜM DÖNEMLERDE CANLI YAYINLAR";
+   if(heading)heading.textContent=month?selectedMonthName.toLocaleUpperCase("tr-TR")+" AYI CANLI YAYINLARI":year?year+" YILI CANLI YAYINLARI":"TÜM DÖNEMLERDE CANLI YAYINLAR";
    const emptyFilter=$("modalBody").querySelector("[data-tiktok-empty-filter]");
    if(emptyFilter)emptyFilter.hidden=visibleCards.length>0;
   };
