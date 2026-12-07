@@ -1867,18 +1867,20 @@ async function openPublisherDetails(p,silentRefresh=false,skipLiveRefresh=false)
   const root=$("modalBody"),yearSelect=root.querySelector("#twitchHistoryYear"),monthSelect=root.querySelector("#twitchHistoryMonth");
   const year=yearSelect?.value||"",month=monthSelect?.value||"",list=root.querySelector("#twitchHistoryList");if(!list)return;
   let totalCount=0,totalSeconds=0;
-  list.querySelectorAll("[data-history-page]").forEach(card=>{
-   const a=card.querySelector("a[data-twitch-year]");
-   const show=!!a&&a.dataset.twitchYear===year&&a.dataset.twitchMonth===month;
-   card.style.display=show?"block":"none";
+  list.querySelectorAll("a[data-twitch-year]").forEach(a=>{
+   const show=a.dataset.twitchYear===year&&a.dataset.twitchMonth===month;
+   a.style.display=show?"flex":"none";
    if(show){totalCount++;totalSeconds+=Number(a.dataset.twitchDuration)||0;}
+  });
+  list.querySelectorAll("[data-history-page]").forEach(card=>{
+   const hasVisible=[...card.querySelectorAll("a[data-twitch-year]")].some(a=>a.dataset.twitchYear===year&&a.dataset.twitchMonth===month);
+   card.style.display=hasVisible?"block":"none";
   });
   const countNode=root.querySelector("[data-twitch-total-count]"),durationNode=root.querySelector("[data-twitch-total-duration]");
   if(countNode)countNode.textContent=totalCount.toLocaleString("tr-TR");
   if(durationNode)durationNode.textContent=formatDuration(totalSeconds);
-  const periodLabel=root.querySelectorAll("[data-twitch-period-label]");
-  periodLabel.forEach(node=>node.textContent=(monthSelect?.selectedOptions[0]?.textContent||"")+" "+year+" dönemi");
   const pager=list.querySelector("[data-compact-pagination]");if(pager)pager.style.display="none";
+
  };
 
  const buildPlatformPeriodFilter=(prefix,items)=>{
