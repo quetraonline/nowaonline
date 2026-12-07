@@ -2083,17 +2083,17 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   menu.hidden=false;picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");
  };
  [yearOptions,monthOptions].forEach(menu=>{const stale=document.getElementById(menu.id);if(stale&&stale!==menu)stale.remove();if(menu.parentElement!==document.body)document.body.appendChild(menu);});
- yearTrigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openPicker(yearPicker,yearTrigger,yearOptions);});
- monthTrigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openPicker(monthPicker,monthTrigger,monthOptions);});
- const choose=(menu,select)=>menu.addEventListener("click",event=>{
+ yearTrigger.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();openPicker(yearPicker,yearTrigger,yearOptions);},{passive:false});
+ monthTrigger.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();openPicker(monthPicker,monthTrigger,monthOptions);},{passive:false});
+ const choose=(menu,select)=>menu.addEventListener("pointerdown",event=>{
   const option=event.target.closest(".platform-filter-option");if(!option)return;
   event.preventDefault();event.stopPropagation();select.value=option.dataset.value;
   select.dispatchEvent(new Event("change",{bubbles:true}));closePickers();
- });
+ },{passive:false});
  choose(yearOptions,yearFilter);choose(monthOptions,monthFilter);
  const outsideHandler=event=>{if(!yearPicker.contains(event.target)&&!monthPicker.contains(event.target)&&!yearOptions.contains(event.target)&&!monthOptions.contains(event.target))closePickers();};
- const oldOutside=window["nowa"+type+"PeriodOutsideHandler"];if(oldOutside)document.removeEventListener("click",oldOutside);
- window["nowa"+type+"PeriodOutsideHandler"]=outsideHandler;document.addEventListener("click",outsideHandler);
+ const oldOutside=window["nowa"+type+"PeriodOutsideHandler"];if(oldOutside){document.removeEventListener("click",oldOutside);document.removeEventListener("pointerdown",oldOutside);}
+ window["nowa"+type+"PeriodOutsideHandler"]=outsideHandler;document.addEventListener("pointerdown",outsideHandler,{capture:true});
  const scrollHandler=event=>{if(!yearOptions.hidden&&!yearOptions.contains(event.target)||!monthOptions.hidden&&!monthOptions.contains(event.target))closePickers();};
  const oldScroll=window["nowa"+type+"PeriodScrollHandler"];if(oldScroll)document.removeEventListener("scroll",oldScroll,true);
  window["nowa"+type+"PeriodScrollHandler"]=scrollHandler;document.addEventListener("scroll",scrollHandler,true);
