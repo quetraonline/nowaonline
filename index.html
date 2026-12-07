@@ -1856,10 +1856,11 @@ async function openPublisherDetails(p,silentRefresh=false,skipLiveRefresh=false)
  const buildPlatformPeriodFilter=(prefix,items)=>{
  const names=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
  const dated=items.map(x=>({date:new Date(x.started_at||""),stamp:Date.parse(x.started_at||"")})).filter(x=>Number.isFinite(x.stamp));
- const years=[...new Set(dated.map(x=>String(x.date.getFullYear())))].sort((a,b)=>Number(b)-Number(a));
- const latest=dated.sort((a,b)=>b.stamp-a.stamp)[0]?.date||null;
+ const now=new Date(),currentYear=String(now.getFullYear()),currentMonth=String(now.getMonth()+1).padStart(2,"0");
+ const years=[...new Set([...dated.map(x=>String(x.date.getFullYear())),...(prefix==="twitch"?[currentYear]:[])])].sort((a,b)=>Number(b)-Number(a));
+ const latest=prefix==="twitch"?now:(dated.sort((a,b)=>b.stamp-a.stamp)[0]?.date||null);
  const year=latest?String(latest.getFullYear()):"",month=latest?String(latest.getMonth()+1).padStart(2,"0"):"";
- const months=[...new Set(dated.filter(x=>String(x.date.getFullYear())===year).map(x=>String(x.date.getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(b)-Number(a));
+ const months=[...new Set([...dated.filter(x=>String(x.date.getFullYear())===year).map(x=>String(x.date.getMonth()+1).padStart(2,"0")),...(prefix==="twitch"&&year===currentYear?[currentMonth]:[])])].sort((a,b)=>Number(b)-Number(a));
  const picker=(kind,label,value,options)=>'<div style="display:flex;flex:1 1 '+(kind==="Year"?'130':'150')+'px;min-width:0;flex-direction:column;gap:5px;color:#e7b85c;font-size:11px;font-weight:800"><span>'+label+'</span><details class="tiktok-period-picker platform-native-period-picker" id="'+prefix+kind+'Picker"><summary class="platform-filter-trigger" id="'+prefix+kind+'Trigger"><span id="'+prefix+kind+'Current">'+value+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="platform-filter-options" id="'+prefix+kind+'Options" role="listbox" aria-label="'+label+' seçimi"></div><select id="'+prefix+'History'+kind+'" style="display:none" aria-hidden="true" tabindex="-1">'+options+'</select></details></div>';
  const yopts=years.map(v=>'<option value="'+v+'" '+(v===year?'selected':'')+'>'+v+'</option>').join("");
  const mopts=months.map(v=>'<option value="'+v+'" '+(v===month?'selected':'')+'>'+names[Number(v)-1]+'</option>').join("");
@@ -2073,10 +2074,12 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
  if(!yearFilter||!monthFilter)return;
  const monthLabels=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
  const validRows=historyRows.filter(x=>x.started_at&&Number.isFinite(Date.parse(x.started_at)));
- const yearValues=[...new Set(validRows.map(x=>String(new Date(x.started_at).getFullYear())))].sort((a,b)=>Number(b)-Number(a));
- const monthValues=yr=>[...new Set(validRows.filter(x=>String(new Date(x.started_at).getFullYear())===String(yr)).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(b)-Number(a));
+ const now=new Date(),currentYear=String(now.getFullYear()),currentMonth=String(now.getMonth()+1).padStart(2,"0");
+ const yearValues=[...new Set([...validRows.map(x=>String(new Date(x.started_at).getFullYear())),...(prefix==="twitch"?[currentYear]:[])])].sort((a,b)=>Number(b)-Number(a));
+ const monthValues=yr=>[...new Set([...validRows.filter(x=>String(new Date(x.started_at).getFullYear())===String(yr)).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")),...(prefix==="twitch"&&String(yr)===currentYear?[currentMonth]:[])])].sort((a,b)=>Number(b)-Number(a));
  yearFilter.innerHTML=yearValues.map(y=>'<option value="'+y+'">'+y+'</option>').join("");
- if(yearValues.length&&!yearFilter.value)yearFilter.value=yearValues[0];
+ if(prefix==="twitch"&&yearValues.includes(currentYear))yearFilter.value=currentYear;
+ else if(yearValues.length&&!yearFilter.value)yearFilter.value=yearValues[0];
  const fillMonths=()=>{const values=monthValues(yearFilter.value);const previous=monthFilter.value;monthFilter.innerHTML=values.map(m=>'<option value="'+m+'">'+monthLabels[Number(m)-1]+'</option>').join("");monthFilter.value=values.includes(previous)?previous:(values[0]||"");};
  fillMonths();
  const yearPicker=root.querySelector("#"+prefix+"YearPicker"),monthPicker=root.querySelector("#"+prefix+"MonthPicker");
