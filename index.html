@@ -2075,31 +2075,38 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   [yearTrigger,monthTrigger].forEach(t=>t.setAttribute("aria-expanded","false"));
  };
  const openPicker=(picker,trigger,menu)=>{
+  if(!menu)return;
   if(!menu.hidden){closePickers();return;}
   closePickers();sync();
-  const rect=trigger.getBoundingClientRect(),width=Math.min(picker.id.endsWith("MonthPicker")?200:160,window.innerWidth-24);
-  menu.style.position="fixed";menu.style.left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12))+"px";
-  menu.style.top=Math.min(rect.bottom+7,window.innerHeight-180)+"px";menu.style.width=width+"px";
+  menu.style.position="absolute";menu.style.left="0";menu.style.top="calc(100% + 7px)";
+  menu.style.width="100%";menu.style.maxWidth="200px";
   menu.hidden=false;picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");
  };
- [yearOptions,monthOptions].forEach(menu=>{const stale=document.getElementById(menu.id);if(stale&&stale!==menu)stale.remove();if(menu.parentElement!==document.body)document.body.appendChild(menu);});
- yearTrigger.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();openPicker(yearPicker,yearTrigger,yearOptions);},{passive:false});
- monthTrigger.addEventListener("pointerdown",event=>{event.preventDefault();event.stopPropagation();openPicker(monthPicker,monthTrigger,monthOptions);},{passive:false});
- const choose=(menu,select)=>menu.addEventListener("pointerdown",event=>{
+ yearTrigger.addEventListener("click",event=>{event.preventDefault();openPicker(yearPicker,yearTrigger,yearOptions);});
+ monthTrigger.addEventListener("click",event=>{event.preventDefault();openPicker(monthPicker,monthTrigger,monthOptions);});
+ const choose=(menu,select)=>menu.addEventListener("click",event=>{
   const option=event.target.closest(".platform-filter-option");if(!option)return;
-  event.preventDefault();event.stopPropagation();select.value=option.dataset.value;
+  event.preventDefault();select.value=option.dataset.value;
   select.dispatchEvent(new Event("change",{bubbles:true}));closePickers();
- },{passive:false});
+ });
  choose(yearOptions,yearFilter);choose(monthOptions,monthFilter);
- const outsideHandler=event=>{if(!yearPicker.contains(event.target)&&!monthPicker.contains(event.target)&&!yearOptions.contains(event.target)&&!monthOptions.contains(event.target))closePickers();};
- const oldOutside=window["nowa"+type+"PeriodOutsideHandler"];if(oldOutside){document.removeEventListener("click",oldOutside);document.removeEventListener("pointerdown",oldOutside);}
- window["nowa"+type+"PeriodOutsideHandler"]=outsideHandler;document.addEventListener("pointerdown",outsideHandler,{capture:true});
- const scrollHandler=event=>{if(!yearOptions.hidden&&!yearOptions.contains(event.target)||!monthOptions.hidden&&!monthOptions.contains(event.target))closePickers();};
- const oldScroll=window["nowa"+type+"PeriodScrollHandler"];if(oldScroll)document.removeEventListener("scroll",oldScroll,true);
- window["nowa"+type+"PeriodScrollHandler"]=scrollHandler;document.addEventListener("scroll",scrollHandler,true);
+ const outsideHandler=event=>{
+  if(!yearPicker.contains(event.target)&&!monthPicker.contains(event.target))closePickers();
+ };
+ const oldOutside=window["nowa"+type+"PeriodOutsideHandler"];
+ if(oldOutside)document.removeEventListener("click",oldOutside);
+ window["nowa"+type+"PeriodOutsideHandler"]=outsideHandler;
+ document.addEventListener("click",outsideHandler);
+ const oldScroll=window["nowa"+type+"PeriodScrollHandler"];
+ if(oldScroll)document.removeEventListener("scroll",oldScroll,true);
+ const scrollHandler=()=>closePickers();
+ window["nowa"+type+"PeriodScrollHandler"]=scrollHandler;
+ document.addEventListener("scroll",scrollHandler,true);
+ const oldKey=window["nowa"+type+"PeriodKeyHandler"];
+ if(oldKey)document.removeEventListener("keydown",oldKey);
  const keyHandler=event=>{if(event.key==="Escape"&&(!yearOptions.hidden||!monthOptions.hidden)){closePickers();yearTrigger.focus();}};
- const oldKey=window["nowa"+type+"PeriodKeyHandler"];if(oldKey)document.removeEventListener("keydown",oldKey);
- window["nowa"+type+"PeriodKeyHandler"]=keyHandler;document.addEventListener("keydown",keyHandler);
+ window["nowa"+type+"PeriodKeyHandler"]=keyHandler;
+ document.addEventListener("keydown",keyHandler);
  const monthsFor=yr=>[...new Set(historyRows.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===yr).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(a)-Number(b));
  const apply=()=>{
   const yr=yearFilter.value,mo=monthFilter.value;
