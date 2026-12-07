@@ -1977,12 +1977,27 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
    const year=yearFilter.value,month=monthFilter.value;
    const cards=[...$("modalBody").querySelectorAll("[data-tiktok-year]")];
    const pager=$("modalBody").querySelector("[data-compact-pagination=\"tiktok\"]");
-   if(pager)pager.hidden=true;
    const visible=cards.filter(card=>(!year||card.dataset.tiktokYear===year)&&(!month||card.dataset.tiktokMonth===month));
+   let visibleIndex=0;
    cards.forEach(card=>{
     const matches=(!year||card.dataset.tiktokYear===year)&&(!month||card.dataset.tiktokMonth===month);
-    card.style.display=matches?"flex":"none";
+    if(matches){
+     const page=Math.floor(visibleIndex/3);
+     card.dataset.tiktokPage=String(page);
+     card.style.display=page===0?"flex":"none";
+     visibleIndex++;
+    }else{
+     card.dataset.tiktokPage="-1";
+     card.style.display="none";
+    }
    });
+   const pageCount=Math.ceil(visible.length/3);
+   if(pager){
+    pager.hidden=pageCount<=1;
+    pager.dataset.total=String(pageCount);
+    pager.dataset.current="0";
+    pager.innerHTML=pageCount>1?compactHistoryButtons(pageCount,0):"";
+   }
    const selected=rows.filter(item=>item.started_at&&(!year||String(new Date(item.started_at).getFullYear())===year)&&(!month||String(new Date(item.started_at).getMonth()+1).padStart(2,"0")===month));
    const countValue=$("modalBody").querySelector("#tiktokHistoryCountValue");
    const durationValue=$("modalBody").querySelector("#tiktokHistoryDurationValue");
