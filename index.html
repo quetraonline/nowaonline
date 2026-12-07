@@ -1870,10 +1870,10 @@ async function openPublisherDetails(p,silentRefresh=false,skipLiveRefresh=false)
    const latestDate=rows.find(item=>item.started_at)?.started_at;
    const defaultYear=latestDate?String(new Date(latestDate).getFullYear()):"";
    const defaultMonth=latestDate?String(new Date(latestDate).getMonth()+1).padStart(2,"0"):"";
-   const yearOptions='<option value="">Tüm yıllar</option>'+availableYears.map(year=>'<option value="'+year+'" '+(year===defaultYear?'selected':'')+'>'+year+'</option>').join("");
+   const yearOptions=availableYears.map(year=>'<option value="'+year+'" '+(year===defaultYear?'selected':'')+'>'+year+'</option>').join("");
    const monthNames=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-   const monthsForYear=year=>[...new Set(rows.filter(item=>item.started_at&&(!year||String(new Date(item.started_at).getFullYear())===year)).map(item=>String(new Date(item.started_at).getMonth()+1).padStart(2,"0")))].sort();
-   const buildMonthOptions=(year,selected="")=>'<option value="">Tüm aylar</option>'+monthsForYear(year).map(value=>'<option value="'+value+'" '+(value===selected?'selected':'')+'>'+monthNames[Number(value)-1]+'</option>').join("");
+   const monthsForYear=year=>[...new Set(rows.filter(item=>item.started_at&&String(new Date(item.started_at).getFullYear())===year).map(item=>String(new Date(item.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(b)-Number(a));
+   const buildMonthOptions=(year,selected="")=>monthsForYear(year).map(value=>'<option value="'+value+'" '+(value===selected?'selected':'')+'>'+monthNames[Number(value)-1]+'</option>').join("");
    const monthOptions=buildMonthOptions(defaultYear,defaultMonth);
    const periodRows=rows.filter(item=>item.started_at&&String(new Date(item.started_at).getFullYear())===defaultYear&&String(new Date(item.started_at).getMonth()+1).padStart(2,"0")===defaultMonth);
    const durationOf=item=>{const stored=Number(item.duration_seconds);if(item.ended_at&&Number.isFinite(stored)&&stored>0)return stored;const start=Date.parse(item.started_at||"");const end=item.ended_at?Date.parse(item.ended_at):Date.now();return Number.isFinite(start)&&start>0&&Number.isFinite(end)?Math.max(0,Math.floor((end-start)/1000)):0};
@@ -2014,7 +2014,7 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
    const emptyFilter=$("modalBody").querySelector("[data-tiktok-empty-filter]");
    if(emptyFilter)emptyFilter.hidden=visibleCards.length>0;
   };
-  yearFilter.addEventListener("change",()=>{fillMonthFilter(yearFilter.value);monthFilter.value="";applyPeriod();});
+  yearFilter.addEventListener("change",()=>{fillMonthFilter(yearFilter.value);monthFilter.value=monthsForYear(yearFilter.value)[0]||"";applyPeriod();});
   monthFilter.addEventListener("change",applyPeriod);
   applyPeriod();
  }
