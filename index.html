@@ -2085,7 +2085,7 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
    const countNode=$(prefix+"PeriodCount"),durationNode=$(prefix+"PeriodDuration");
    if(countNode)countNode.textContent=count(selected.length);
    if(durationNode)durationNode.textContent=formatDuration(selected.reduce((s,x)=>s+duration(x),0));
-   const heading=list?.parentElement?.querySelector("strong");
+   const heading=list?.previousElementSibling?.querySelector("strong");
    if(heading)heading.textContent=(names[Number(mo)-1]||"").toLocaleUpperCase("tr-TR")+" AYI CANLI YAYINLARI";
    let empty=list?.querySelector("[data-period-empty]");
    if(!matched.length&&!empty&&list){empty=document.createElement("p");empty.className="notice";empty.dataset.periodEmpty="true";empty.textContent="Seçilen ay için kayıtlı yayın bulunmuyor.";list.appendChild(empty);}
