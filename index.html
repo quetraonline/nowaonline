@@ -2079,10 +2079,6 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   options.style.left="0";options.style.top="calc(100% + 7px)";options.style.width="100%";
   options.removeAttribute("hidden");picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");
  };
- yearTrigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openPeriodPicker(yearPicker,yearTrigger,yearOptionsEl);});
- monthTrigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openPeriodPicker(monthPicker,monthTrigger,monthOptionsEl);});
- yearOptionsEl.addEventListener("click",event=>{const option=event.target.closest(".platform-filter-option");if(!option)return;event.preventDefault();event.stopPropagation();yearFilter.value=option.dataset.value;yearFilter.dispatchEvent(new Event("change",{bubbles:true}));syncPeriodPickers();closePeriodPickers();});
- monthOptionsEl.addEventListener("click",event=>{const option=event.target.closest(".platform-filter-option");if(!option)return;event.preventDefault();event.stopPropagation();monthFilter.value=option.dataset.value;monthFilter.dispatchEvent(new Event("change",{bubbles:true}));syncPeriodPickers();closePeriodPickers();});
  const monthsForYear=year=>[...new Set(historyRows.filter(item=>item.started_at&&String(new Date(item.started_at).getFullYear())===year).map(item=>String(new Date(item.started_at).getMonth()+1).padStart(2,"0")))].sort();
  const applyPeriod=()=>{
   const year=yearFilter.value,month=monthFilter.value;
@@ -2111,11 +2107,43 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   syncPeriodPickers();applyPeriod();
  });
  monthFilter.addEventListener("change",()=>{syncPeriodPickers();applyPeriod();});
- document.addEventListener("click",event=>{if(!yearPicker.contains(event.target)&&!monthPicker.contains(event.target)&&!yearOptionsEl.contains(event.target)&&!monthOptionsEl.contains(event.target))closePeriodPickers();});
- document.addEventListener("scroll",event=>{if(!yearOptionsEl.contains(event.target)&&!monthOptionsEl.contains(event.target))closePeriodPickers();},{capture:true,passive:true});
- window.addEventListener("resize",closePeriodPickers);
  syncPeriodPickers();applyPeriod();
 };
+ if(!window.nowaPlatformPeriodClickHandler){
+  window.nowaPlatformPeriodClickHandler=event=>{
+   const root=$("modalBody"),trigger=event.target.closest(".platform-filter-trigger[id]"),option=event.target.closest(".platform-filter-option");
+   if(trigger){
+    const match=trigger.id.match(/^(twitch|kick)(Year|Month)Trigger$/);if(!match)return;
+    event.preventDefault();event.stopPropagation();
+    const prefix=match[1],kind=match[2],picker=root.querySelector("#"+prefix+kind+"Picker"),menu=root.querySelector("#"+prefix+kind+"Options");
+    if(!picker||!menu)return;
+    const wasOpen=!menu.hidden;
+    root.querySelectorAll(".platform-filter-options").forEach(el=>el.hidden=true);
+    root.querySelectorAll(".tiktok-period-picker").forEach(el=>el.classList.remove("is-open"));
+    root.querySelectorAll(".platform-filter-trigger").forEach(el=>el.setAttribute("aria-expanded","false"));
+    if(!wasOpen){menu.hidden=false;picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");}
+    return;
+   }
+   if(option){
+    const menu=option.closest(".platform-filter-options");if(!menu)return;
+    const match=menu.id.match(/^(twitch|kick)(Year|Month)Options$/);if(!match)return;
+    event.preventDefault();event.stopPropagation();
+    const prefix=match[1],kind=match[2],select=root.querySelector("#"+prefix+"History"+kind);
+    if(!select)return;
+    select.value=option.dataset.value;select.dispatchEvent(new Event("change",{bubbles:true}));
+    root.querySelectorAll(".platform-filter-options").forEach(el=>el.hidden=true);
+    root.querySelectorAll(".tiktok-period-picker").forEach(el=>el.classList.remove("is-open"));
+    root.querySelectorAll(".platform-filter-trigger").forEach(el=>el.setAttribute("aria-expanded","false"));
+    return;
+   }
+   if(!event.target.closest(".tiktok-period-picker")){
+    root.querySelectorAll(".platform-filter-options").forEach(el=>el.hidden=true);
+    root.querySelectorAll(".tiktok-period-picker").forEach(el=>el.classList.remove("is-open"));
+    root.querySelectorAll(".platform-filter-trigger").forEach(el=>el.setAttribute("aria-expanded","false"));
+   }
+  };
+  document.addEventListener("click",window.nowaPlatformPeriodClickHandler,true);
+ }
  bindPlatformPeriodFilter("twitch");bindPlatformPeriodFilter("kick");
  if(silentRefresh&&selectedStatsTab){const selected=$("modalBody").querySelector('[data-stats-tab="'+selectedStatsTab+'"]');if(selected)selected.click()}
 
