@@ -2110,27 +2110,51 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   window["nowa"+type+"PeriodOutsideHandler"]=outsideHandler;
   document.addEventListener("pointerdown",outsideHandler,true);
  }
+ const list=root.querySelector('[data-history-list="'+prefix+'"]');
+ const allCards=list?[...list.querySelectorAll("[data-history-page]")]:[];
+ const allPager=list?.querySelector("[data-compact-pagination]")||null;
+ let emptyNotice=null;
+ const renderVisiblePage=(visibleCards,page)=>{
+  if(!list)return;
+  const start=page*3,shown=visibleCards.slice(start,start+3);
+  shown.forEach(card=>{card.hidden=false;card.style.display="block";});
+  if(allPager){
+   allPager.hidden=visibleCards.length<=3;
+   allPager.dataset.total=String(Math.ceil(visibleCards.length/3));
+   allPager.dataset.current=String(page);
+   allPager.innerHTML=visibleCards.length>3?compactHistoryButtons(Math.ceil(visibleCards.length/3),page):"";
+  }
+  const extras=[];
+  if(allPager)extras.push(allPager);
+  if(emptyNotice&&visibleCards.length===0){emptyNotice.hidden=false;extras.push(emptyNotice);}
+  list.replaceChildren(...shown,...extras);
+ };
  const apply=()=>{
   const yr=yearFilter.value,mo=monthFilter.value;
   const selected=historyRows.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===yr&&String(new Date(x.started_at).getMonth()+1).padStart(2,"0")===mo);
-  const list=root.querySelector('[data-history-list="'+prefix+'"]'),cards=list?[...list.querySelectorAll("[data-history-page]")]:[];
-  const matched=cards.filter(card=>{const item=card.querySelector("[data-period-card]");return item&&item.dataset.periodYear===yr&&item.dataset.periodMonth===mo;});
-  let index=0;cards.forEach(card=>{const item=card.querySelector("[data-period-card]"),yes=!!(item&&item.dataset.periodYear===yr&&item.dataset.periodMonth===mo);card.dataset.periodVisible=yes?"true":"false";if(yes){const page=Math.floor(index/3);card.dataset.historyPage=String(page);card.hidden=page!==0;card.style.display=page===0?"block":"none";index++;}else{card.dataset.historyPage="-1";card.hidden=true;card.style.display="none";}});
-  const pager=list?.querySelector("[data-compact-pagination]"),pages=Math.ceil(matched.length/3);
-  if(pager){
-   pager.hidden=pages<=1;pager.dataset.total=String(pages);pager.dataset.current="0";pager.innerHTML=pages>1?compactHistoryButtons(pages,0):"";
-   pager.onclick=event=>{const button=event.target.closest("button[data-page]");if(!button||button.disabled)return;event.preventDefault();const page=Math.max(0,Math.min(pages-1,Number(button.dataset.page)||0));let visibleIndex=0;cards.forEach(card=>{const item=card.querySelector("[data-period-card]"),isSelected=item&&item.dataset.periodYear===yr&&item.dataset.periodMonth===mo;const show=isSelected&&Math.floor(visibleIndex++/3)===page;card.style.display=show?"block":"none";});pager.dataset.current=String(page);pager.innerHTML=compactHistoryButtons(pages,page);};
+  const visibleCards=allCards.filter(card=>{
+   const item=card.querySelector("[data-period-card]");
+   return !!(item&&item.dataset.periodYear===yr&&item.dataset.periodMonth===mo);
+  });
+  if(!emptyNotice&&list){emptyNotice=document.createElement("p");emptyNotice.className="notice";emptyNotice.textContent="Seçilen ay için kayıtlı yayın bulunmuyor.";}
+  if(allPager){
+   allPager.onclick=event=>{
+    const button=event.target.closest("button[data-page]");
+    if(!button||button.disabled)return;
+    event.preventDefault();
+    const page=Math.max(0,Math.min(Math.ceil(visibleCards.length/3)-1,Number(button.dataset.page)||0));
+    renderVisiblePage(visibleCards,page);
+   };
   }
+  renderVisiblePage(visibleCards,0);
   const countNode=$(prefix+"PeriodCount"),durationNode=$(prefix+"PeriodDuration"),label=(monthLabels[Number(mo)-1]||"").toLocaleLowerCase("tr-TR");
   const countLabel=root.querySelector("#"+prefix+"PeriodCountLabel"),durationLabel=root.querySelector("#"+prefix+"PeriodDurationLabel");
   if(countLabel)countLabel.textContent=label+" ayı toplam kayıtlı yayın";
   if(durationLabel)durationLabel.textContent=label+" ayı toplam yayın süresi";
   if(countNode)countNode.textContent=count(selected.length);
   if(durationNode)durationNode.textContent=formatDuration(selected.reduce((sum,x)=>sum+getDuration(x),0));
-  const heading=list?.previousElementSibling?.querySelector("strong");if(heading)heading.textContent=(monthLabels[Number(mo)-1]||"").toLocaleUpperCase("tr-TR")+" AYI CANLI YAYINLARI";
-  let empty=list?.querySelector("[data-period-empty]");
-  if(!matched.length&&!empty&&list){empty=document.createElement("p");empty.className="notice";empty.dataset.periodEmpty="true";empty.textContent="Seçilen ay için kayıtlı yayın bulunmuyor.";list.appendChild(empty);}
-  if(empty)empty.hidden=matched.length>0;
+  const heading=list?.previousElementSibling?.querySelector("strong");
+  if(heading)heading.textContent=(monthLabels[Number(mo)-1]||"").toLocaleUpperCase("tr-TR")+" AYI CANLI YAYINLARI";
  };
  yearFilter.addEventListener("change",()=>{fillMonths();sync();apply();});
  monthFilter.addEventListener("change",()=>{sync();apply();});
