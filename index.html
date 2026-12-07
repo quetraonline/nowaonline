@@ -1145,7 +1145,7 @@ html.admin-route #modal[data-view="login"] #loginForm .actions{
 /* Mobile drawer backdrop: tapping the uncovered page area closes the drawer. */
 @media(max-width:700px){body.mobile-menu-open header{z-index:2147482600!important}body.mobile-menu-open::before{content:"";position:fixed;inset:0;z-index:2147482500;background:rgba(0,0,0,.48);pointer-events:auto}body.mobile-menu-open #siteMenu>.menu-dropdown{z-index:2147482601!important}}
 <style id="tiktok-stat-filter-style">
-.tiktok-filter-select{box-sizing:border-box;width:100%;min-width:0;height:38px;padding:0 30px 0 11px;border:1px solid #414958;border-radius:8px;background:#10151d;color:#f2f4f7;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;outline:none}
+.tiktok-filter-select{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:100%;min-width:0;height:38px;padding:0 30px 0 11px;border:1px solid #414958;border-radius:8px;background-color:#10151d;background-image:linear-gradient(45deg,transparent 50%,#d4ad43 50%),linear-gradient(135deg,#d4ad43 50%,transparent 50%);background-position:calc(100% - 14px) 16px,calc(100% - 9px) 16px;background-size:5px 5px;background-repeat:no-repeat;color:#f2f4f7;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;outline:none}
 .tiktok-filter-select:focus{border-color:#e8b95c;box-shadow:0 0 0 2px #e8b95c22}
 .tiktok-filter-select option{background:#141b25;color:#e8edf4}
 </style>
@@ -1870,7 +1870,7 @@ async function openPublisherDetails(p,silentRefresh=false,skipLiveRefresh=false)
    const latestDate=rows.find(item=>item.started_at)?.started_at;
    const defaultYear=latestDate?String(new Date(latestDate).getFullYear()):"";
    const defaultMonth=latestDate?String(new Date(latestDate).getMonth()+1).padStart(2,"0"):"";
-   const yearOptions='<option value="">Tüm yıllar</option>'+availableYears.map(year=>'<option value="'+year+'">'+year+'</option>').join("");
+   const yearOptions='<option value="">Tüm yıllar</option>'+availableYears.map(year=>'<option value="'+year+'" '+(year===defaultYear?'selected':'')+'>'+year+'</option>').join("");
    const monthNames=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
    const monthsForYear=year=>[...new Set(rows.filter(item=>item.started_at&&(!year||String(new Date(item.started_at).getFullYear())===year)).map(item=>String(new Date(item.started_at).getMonth()+1).padStart(2,"0")))].sort();
    const buildMonthOptions=(year,selected="")=>'<option value="">Tüm aylar</option>'+monthsForYear(year).map(value=>'<option value="'+value+'" '+(value===selected?'selected':'')+'>'+monthNames[Number(value)-1]+'</option>').join("");
