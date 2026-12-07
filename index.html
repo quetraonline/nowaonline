@@ -69,7 +69,7 @@ header{position:sticky;top:0;z-index:10;background:#0b0d12ed;backdrop-filter:blu
 .platform-filter-trigger:focus-visible{outline:2px solid #e8b95c;outline-offset:2px}
 .platform-filter-trigger svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:#d4ad43;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
 .platform-filter-picker.is-open .platform-filter-trigger svg{transform:rotate(180deg)}
-.platform-filter-options{position:fixed;z-index:9999;top:0;left:12px;width:min(200px,calc(100vw - 24px));max-height:min(300px,48vh);overflow-y:auto;overscroll-behavior:contain;padding:5px;border:1px solid #465365;border-radius:11px;background:#141b25;box-shadow:0 14px 35px #000b;box-sizing:border-box}
+.tiktok-period-picker{position:relative;z-index:1}.tiktok-period-picker.is-open{z-index:10001}.platform-filter-options{position:absolute;z-index:10002;top:calc(100% + 7px);left:0;width:100%;max-width:200px;max-height:min(300px,48vh);overflow-y:auto;overscroll-behavior:contain;padding:5px;border:1px solid #465365;border-radius:11px;background:#141b25;box-shadow:0 14px 35px #000b;box-sizing:border-box;pointer-events:auto}
 .platform-filter-options[hidden]{display:none!important}
 .platform-filter-option{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:10px 13px;border:0;border-radius:7px;background:transparent;color:#e8edf4;font:650 14px Inter,system-ui,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
 .platform-filter-option:hover,.platform-filter-option:focus-visible{background:#252f3c;outline:none}
@@ -1992,8 +1992,6 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
  const yearPicker=$("modalBody").querySelector("#tiktokYearPicker"),monthPicker=$("modalBody").querySelector("#tiktokMonthPicker");
  const yearTrigger=$("modalBody").querySelector("#tiktokYearTrigger"),monthTrigger=$("modalBody").querySelector("#tiktokMonthTrigger");
  const yearOptionsEl=$("tiktokYearOptions"),monthOptionsEl=$("tiktokMonthOptions");
- if(yearOptionsEl&&yearOptionsEl.parentElement!==document.body)document.body.appendChild(yearOptionsEl);
- if(monthOptionsEl&&monthOptionsEl.parentElement!==document.body)document.body.appendChild(monthOptionsEl);
  const syncPeriodPickers=()=>{
   if(yearOptionsEl){yearOptionsEl.innerHTML=[...yearFilter.options].map(o=>'<button type="button" class="platform-filter-option" role="option" data-value="'+esc(o.value)+'" aria-selected="'+String(o.value===yearFilter.value)+'">'+esc(o.textContent)+'</button>').join("");$("tiktokYearCurrent").textContent=yearFilter.options[yearFilter.selectedIndex]?.textContent||"";}
   if(monthOptionsEl){monthOptionsEl.innerHTML=[...monthFilter.options].map(o=>'<button type="button" class="platform-filter-option" role="option" data-value="'+esc(o.value)+'" aria-selected="'+String(o.value===monthFilter.value)+'">'+esc(o.textContent)+'</button>').join("");$("tiktokMonthCurrent").textContent=monthFilter.options[monthFilter.selectedIndex]?.textContent||"";}
@@ -2003,8 +2001,7 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   if(!options)return;
   if(!options.hidden){closePeriodPickers();return;}
   closePeriodPickers();syncPeriodPickers();
-  const rect=trigger.getBoundingClientRect(),width=Math.min(200,window.innerWidth-24),left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12));
-  options.style.left=left+"px";options.style.top=Math.min(rect.bottom+7,window.innerHeight-180)+"px";options.style.width=width+"px";
+  options.style.left="0";options.style.top="calc(100% + 7px)";options.style.width="100%";
   options.removeAttribute("hidden");picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");
  };
  yearTrigger?.addEventListener("click",()=>openPeriodPicker(yearPicker,yearTrigger,yearOptionsEl));
@@ -2063,14 +2060,13 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   const yearMenu=$(prefix+"YearOptions"),monthMenu=$(prefix+"MonthOptions");
   const type=prefix==="twitch"?"Twitch":"Kick",rows=window["nowa"+type+"HistoryRows"]||[],duration=window["nowa"+type+"DurationOf"]||(()=>0);
   if(!year||!month)return;
-  [yearMenu,monthMenu].forEach(menu=>{if(menu&&menu.parentElement!==document.body)document.body.appendChild(menu)});
   const names=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
   const sync=()=>{
    if(yearMenu){yearMenu.innerHTML=[...year.options].map(o=>'<button type="button" class="platform-filter-option" role="option" data-value="'+esc(o.value)+'" aria-selected="'+String(o.value===year.value)+'">'+esc(o.textContent)+'</button>').join("");$(prefix+"YearCurrent").textContent=year.options[year.selectedIndex]?.textContent||"";}
    if(monthMenu){monthMenu.innerHTML=[...month.options].map(o=>'<button type="button" class="platform-filter-option" role="option" data-value="'+esc(o.value)+'" aria-selected="'+String(o.value===month.value)+'">'+esc(o.textContent)+'</button>').join("");$(prefix+"MonthCurrent").textContent=month.options[month.selectedIndex]?.textContent||"";}
   };
   const close=()=>{[yearMenu,monthMenu].forEach(m=>m?.setAttribute("hidden",""));[yearTrigger,monthTrigger].forEach(t=>t?.setAttribute("aria-expanded","false"));[yearPicker,monthPicker].forEach(p=>p?.classList.remove("is-open"));};
-  const open=(picker,trigger,menu)=>{if(!menu)return;if(!menu.hidden){close();return;}close();sync();const r=trigger.getBoundingClientRect(),w=Math.min(200,window.innerWidth-24);menu.style.left=Math.max(12,Math.min(r.left,window.innerWidth-w-12))+"px";menu.style.top=Math.min(r.bottom+7,window.innerHeight-180)+"px";menu.style.width=w+"px";menu.removeAttribute("hidden");picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");};
+  const open=(picker,trigger,menu)=>{if(!menu||!picker||!trigger)return;if(!menu.hidden){close();return;}close();sync();menu.style.left="0";menu.style.top="calc(100% + 7px)";menu.style.width="100%";menu.removeAttribute("hidden");picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");};
   yearTrigger?.addEventListener("click",()=>open(yearPicker,yearTrigger,yearMenu));monthTrigger?.addEventListener("click",()=>open(monthPicker,monthTrigger,monthMenu));
   yearMenu?.addEventListener("click",e=>{const o=e.target.closest("[data-value]");if(!o)return;year.value=o.dataset.value;year.dispatchEvent(new Event("change",{bubbles:true}));close();});
   monthMenu?.addEventListener("click",e=>{const o=e.target.closest("[data-value]");if(!o)return;month.value=o.dataset.value;month.dispatchEvent(new Event("change",{bubbles:true}));close();});
