@@ -70,7 +70,7 @@ header{position:sticky;top:0;z-index:10;background:#0b0d12ed;backdrop-filter:blu
 .platform-filter-trigger svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:#d4ad43;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
 .platform-filter-picker.is-open .platform-filter-trigger svg{transform:rotate(180deg)}
 .tiktok-period-picker{position:relative;z-index:1}.tiktok-period-picker.is-open{z-index:10001}.platform-filter-options{position:absolute;z-index:10002;top:calc(100% + 7px);left:0;width:100%;max-width:200px;max-height:min(300px,48vh);overflow-y:auto;overscroll-behavior:contain;padding:5px;border:1px solid #465365;border-radius:11px;background:#141b25;box-shadow:0 14px 35px #000b;box-sizing:border-box;pointer-events:auto}
-.platform-filter-options[hidden]{display:none!important}
+.platform-filter-options[hidden]{display:none!important}.platform-filter-options:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 
 .platform-filter-option{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:10px 13px;border:0;border-radius:7px;background:transparent;color:#e8edf4;font:650 14px Inter,system-ui,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
 .platform-filter-option:hover,.platform-filter-option:focus-visible{background:#252f3c;outline:none}
@@ -2082,14 +2082,28 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   menu.style.width="100%";menu.style.maxWidth="200px";
   menu.hidden=false;picker.classList.add("is-open");trigger.setAttribute("aria-expanded","true");
  };
- yearTrigger.addEventListener("click",event=>{event.preventDefault();openPicker(yearPicker,yearTrigger,yearOptions);});
- monthTrigger.addEventListener("click",event=>{event.preventDefault();openPicker(monthPicker,monthTrigger,monthOptions);});
- const choose=(menu,select)=>menu.addEventListener("click",event=>{
-  const option=event.target.closest(".platform-filter-option");if(!option)return;
-  event.preventDefault();select.value=option.dataset.value;
-  select.dispatchEvent(new Event("change",{bubbles:true}));closePickers();
- });
- choose(yearOptions,yearFilter);choose(monthOptions,monthFilter);
+ const oldMenuHandler=window["nowa"+type+"PeriodMenuHandler"];
+ if(oldMenuHandler)root.removeEventListener("click",oldMenuHandler);
+ const menuHandler=event=>{
+  const trigger=event.target.closest(".platform-filter-trigger");
+  if(trigger&&root.contains(trigger)){
+   const picker=trigger.closest(".tiktok-period-picker");
+   if(picker===yearPicker){event.preventDefault();openPicker(yearPicker,yearTrigger,yearOptions);return;}
+   if(picker===monthPicker){event.preventDefault();openPicker(monthPicker,monthTrigger,monthOptions);return;}
+  }
+  const option=event.target.closest(".platform-filter-option");
+  if(option&&root.contains(option)){
+   event.preventDefault();
+   const menu=option.closest(".platform-filter-options");
+   const select=menu===yearOptions?yearFilter:menu===monthOptions?monthFilter:null;
+   if(!select)return;
+   select.value=option.dataset.value;
+   select.dispatchEvent(new Event("change",{bubbles:true}));
+   closePickers();
+  }
+ };
+ window["nowa"+type+"PeriodMenuHandler"]=menuHandler;
+ root.addEventListener("click",menuHandler);
  const outsideHandler=event=>{
   if(!yearPicker.contains(event.target)&&!monthPicker.contains(event.target))closePickers();
  };
