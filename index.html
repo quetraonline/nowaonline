@@ -1846,11 +1846,10 @@ async function openPublisherDetails(p,silentRefresh=false,skipLiveRefresh=false)
  const years=[...new Set(items.map(x=>x.started_at?String(new Date(x.started_at).getFullYear()):"").filter(Boolean))].sort((a,b)=>Number(b)-Number(a));
  const latest=items.find(x=>x.started_at)?.started_at,year=latest?String(new Date(latest).getFullYear()):"",month=latest?String(new Date(latest).getMonth()+1).padStart(2,"0"):"";
  const months=[...new Set(items.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===year).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(b)-Number(a));
- const selectStyle='box-sizing:border-box;display:block;width:100%;height:38px;min-width:0;padding:0 34px 0 11px;border:1px solid #414958;border-radius:8px;background:#10151d;color:#f2f4f7;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;color-scheme:dark;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2715%27 height=%2715%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23d4ad43%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center';
- const picker=(kind,label,options)=>'<div style="display:flex;flex:1 1 '+(kind==="Year"?'130':'150')+'px;min-width:0;flex-direction:column;gap:5px;color:#e7b85c;font-size:11px;font-weight:800"><label for="'+prefix+'History'+kind+'">'+label+'</label><select id="'+prefix+'History'+kind+'" style="'+selectStyle+'">'+options+'</select></div>';
+ const picker=(kind,label,value,options)=>'<div style="display:flex;flex:1 1 '+(kind==="Year"?'130':'150')+'px;min-width:0;flex-direction:column;gap:5px;color:#e7b85c;font-size:11px;font-weight:800"><span>'+label+'</span><div class="tiktok-period-picker" id="'+prefix+kind+'Picker"><button type="button" class="platform-filter-trigger" tabindex="-1" aria-hidden="true"><span id="'+prefix+kind+'Current">'+value+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><select id="'+prefix+'History'+kind+'" aria-label="'+label+'" style="position:absolute;inset:0;width:100%;height:38px;opacity:.015;cursor:pointer;z-index:2;border:0;margin:0;padding:0"><option value="">Seçiniz</option>'+options+'</select></div></div>';
  const yopts=years.map(v=>'<option value="'+v+'" '+(v===year?'selected':'')+'>'+v+'</option>').join("");
  const mopts=months.map(v=>'<option value="'+v+'" '+(v===month?'selected':'')+'>'+names[Number(v)-1]+'</option>').join("");
- return '<div style="display:flex;gap:9px;margin:0 0 12px;padding:0;flex-wrap:wrap;border:0">'+picker("Year","YIL",yopts)+picker("Month","AY",mopts)+'</div>';
+ return '<div class="tiktok-period-filter-wrap" style="display:flex;gap:9px;margin:0 0 12px;padding:0;flex-wrap:wrap;border:0">'+picker("Year","YIL",year,yopts)+picker("Month","AY",names[Number(month)-1]||"",mopts)+'</div>';
 };
 const renderHistoryPages=(items,key)=>{if(!items.length)return "";const pages=Math.ceil(items.length/3);return '<div data-history-list="'+key+'" style="display:grid;gap:10px;margin-top:12px">'+items.map((html,index)=>'<div data-history-page="'+Math.floor(index/3)+'" style="'+(index>=3?'display:none;':'')+'">'+html+'</div>').join("")+(pages>1?'<div data-compact-pagination="history" data-total="'+pages+'" onclick="if(event.target.closest(\'button[data-page]\'))window.nowaSetCompactHistoryPage(event.target.closest(\'button[data-page]\'))" class="history-pagination" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px">'+compactHistoryButtons(pages,0)+'</div>':'')+'</div>'};
  const [tiktokSessionResult,kickSessionResult,twitchSessionResult]=await Promise.all([
@@ -2059,6 +2058,7 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
  const type=prefix==="twitch"?"Twitch":"Kick",historyRows=window["nowa"+type+"HistoryRows"]||[],getDuration=window["nowa"+type+"DurationOf"]||(()=>0);
  if(!yearFilter||!monthFilter)return;
  const monthLabels=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+ const sync=()=>{const y=root.querySelector("#"+prefix+"YearCurrent"),m=root.querySelector("#"+prefix+"MonthCurrent");if(y)y.textContent=yearFilter.options[yearFilter.selectedIndex]?.textContent||"";if(m)m.textContent=monthFilter.options[monthFilter.selectedIndex]?.textContent||"";};
  const monthsFor=yr=>[...new Set(historyRows.filter(x=>x.started_at&&String(new Date(x.started_at).getFullYear())===yr).map(x=>String(new Date(x.started_at).getMonth()+1).padStart(2,"0")))].sort((a,b)=>Number(a)-Number(b));
  const apply=()=>{
   const yr=yearFilter.value,mo=monthFilter.value;
@@ -2083,10 +2083,10 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
   const available=monthsFor(yearFilter.value);
   monthFilter.innerHTML=available.map(v=>'<option value="'+v+'">'+monthLabels[Number(v)-1]+'</option>').join("");
   monthFilter.value=available[0]||"";
-  apply();
+  sync();apply();
  });
- monthFilter.addEventListener("change",apply);
- apply();
+ monthFilter.addEventListener("change",()=>{sync();apply();});
+ sync();apply();
 };
  bindPlatformPeriodFilter("twitch");bindPlatformPeriodFilter("kick");
  if(silentRefresh&&selectedStatsTab){const selected=$("modalBody").querySelector('[data-stats-tab="'+selectedStatsTab+'"]');if(selected)selected.click()}
