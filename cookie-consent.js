@@ -54,7 +54,16 @@
     if(counter&&p.parentElement!==counter)counter.appendChild(p);
   };
   function show(force){
-    if(!force&&read())return;if(document.getElementById("nowa-cookie-banner"))return;css();
+    const existing=document.getElementById("nowa-cookie-banner");
+    if(existing){
+      if(force){
+        existing.classList.add("ncb-expanded");
+        existing.querySelector(".ncb-manage")?.setAttribute("aria-expanded","true");
+        existing.scrollIntoView?.({behavior:"smooth",block:"nearest"});
+      }
+      return;
+    }
+    if(!force&&read())return;css();
     const saved=read(),cats=saved?.categories||defaults;
     const b=document.createElement("section");b.id="nowa-cookie-banner";b.setAttribute("role","dialog");b.setAttribute("aria-label","Çerez tercihleri");
     b.innerHTML='<div class="ncb-main"><svg class="ncb-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 5.5a18.5 18.5 0 1 0 18.5 18.5c0-1.2-.1-2.3-.3-3.4-1 .6-2.2.9-3.5.9a7.2 7.2 0 0 1-7.2-7.2c0-.9.2-1.8.5-2.6A18.4 18.4 0 0 0 24 5.5Z" stroke="currentColor" stroke-width="2.6"/><circle cx="17" cy="18" r="2.3" fill="currentColor"/><circle cx="27" cy="27" r="2.3" fill="currentColor"/></svg><div class="ncb-copy"><strong class="ncb-title">ÇEREZ TERCİHLERİNİZ</strong><p class="ncb-message">Sitenin çalışması için gerekli teknolojiler daima aktiftir. Diğer kategorilere izin verip vermeyeceğinizi siz seçebilirsiniz. <a href="/cerez-politikasi">Çerez Politikası</a></p></div><div class="ncb-actions"><button type="button" class="ncb-manage">Tercihleri yönet</button><button type="button" class="ncb-necessary">Yalnız gerekli</button><button type="button" class="ncb-accept">Tümünü kabul et</button></div></div><div class="ncb-preferences"><p class="ncb-pref-intro">İsteğe bağlı kategorileri ayrı ayrı seçebilirsiniz. Tercihinizi istediğiniz zaman sayfa altındaki Çerez tercihleri bağlantısından değiştirebilirsiniz.</p><div class="ncb-categories"><label class="ncb-category"><span><strong>Zorunlu</strong><small>Güvenlik ve temel site işlevleri</small></span><input type="checkbox" checked disabled aria-label="Zorunlu çerezler her zaman etkin"></label><label class="ncb-category"><span><strong>Tercihler</strong><small>Görünüm ve seçimleri hatırlama</small></span><input data-category="preferences" type="checkbox"></label><label class="ncb-category"><span><strong>Analitik</strong><small>Ziyaret ve kullanım ölçümü</small></span><input data-category="analytics" type="checkbox"></label><label class="ncb-category"><span><strong>Pazarlama</strong><small>Reklam ve kampanya ölçümü</small></span><input data-category="marketing" type="checkbox"></label></div><div class="ncb-pref-actions"><button type="button" class="ncb-cancel">Vazgeç</button><button type="button" class="ncb-save">Seçimlerimi kaydet</button></div></div>';
