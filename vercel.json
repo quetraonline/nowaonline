@@ -39,6 +39,10 @@
     {
       "source": "/indir",
       "destination": "/indir.html"
+    },
+    {
+      "source": "/cerez-politikasi",
+      "destination": "/cerez-politikasi.html"
     }
   ],
   "redirects": [
