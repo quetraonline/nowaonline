@@ -1,54 +1,47 @@
 (() => {
   "use strict";
-  const STORAGE_KEY = "nowa_cookie_consent_v1";
-  const readConsent = () => { try { const v=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null"); return v&&["necessary","all"].includes(v.choice)?v:null; } catch(_){ return null; } };
-  const saveConsent = choice => {
-    try { localStorage.setItem(STORAGE_KEY,JSON.stringify({choice,necessary:true,analytics:choice==="all",marketing:choice==="all",updatedAt:new Date().toISOString()})); } catch(_){}
-    document.getElementById("nowa-cookie-banner")?.remove();
-    document.documentElement.dataset.nowaCookieConsent=choice;
-    window.dispatchEvent(new CustomEvent("nowa:cookie-consent",{detail:{choice}}));
-  };
-  const addStyles = () => {
+  const KEY="nowa_cookie_consent_v1";
+  const defaults={necessary:true,preferences:false,analytics:false,marketing:false};
+  const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(!x||!x.categories)return null;return {categories:{...defaults,...x.categories,necessary:true},updatedAt:x.updatedAt||null};}catch(_){return null;}};
+  const emit=categories=>{document.documentElement.dataset.nowaCookieConsent="saved";window.dispatchEvent(new CustomEvent("nowa:cookie-consent",{detail:{categories:{...categories,necessary:true}}}));};
+  const save=categories=>{const value={categories:{...defaults,...categories,necessary:true},updatedAt:new Date().toISOString()};try{localStorage.setItem(KEY,JSON.stringify(value));}catch(_){}document.getElementById("nowa-cookie-banner")?.remove();emit(value.categories);};
+  const css=()=>{
     if(document.getElementById("nowa-cookie-styles"))return;
     const s=document.createElement("style");s.id="nowa-cookie-styles";
     s.textContent=[
-      "#nowa-cookie-banner{position:fixed;z-index:100000;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(1120px,calc(100% - 36px));display:flex;align-items:center;gap:18px;padding:14px 18px;border:1px solid #34343e;border-radius:17px;background:rgba(13,13,19,.97);box-shadow:0 16px 48px rgba(0,0,0,.58);color:#f4f4f6;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:nowaCookieIn .24s ease-out}",
-      "#nowa-cookie-banner .nowa-cookie-icon{width:38px;height:38px;flex:0 0 38px;color:#e8b95c}",
-      "#nowa-cookie-banner .nowa-cookie-copy{flex:1;min-width:0}",
-      "#nowa-cookie-banner .nowa-cookie-title{display:block;margin:0 0 3px;color:#f6f1e8;font-family:Georgia,serif;font-size:15px;font-weight:700;letter-spacing:.02em}",
-      "#nowa-cookie-banner .nowa-cookie-message{margin:0;color:#aeb0ba;font-size:13px;line-height:1.5}",
-      "#nowa-cookie-banner .nowa-cookie-message a{color:#f0d18e;text-decoration:underline;text-underline-offset:2px}",
-      "#nowa-cookie-banner .nowa-cookie-actions{display:flex;flex:0 0 auto;align-items:center;gap:10px}",
-      "#nowa-cookie-banner button{min-height:43px;padding:0 17px;border:1px solid #41414b;border-radius:12px;background:#1d1d25;color:#f5f5f7;font:700 13px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}",
-      "#nowa-cookie-banner button:hover{border-color:#777783;background:#292933}",
-      "#nowa-cookie-banner button:focus-visible,#nowa-cookie-banner a:focus-visible{outline:2px solid #e8b95c;outline-offset:3px}",
-      "#nowa-cookie-banner .nowa-cookie-accept{border-color:#f04b42;background:linear-gradient(135deg,#ff554b,#e73530);box-shadow:0 5px 18px rgba(231,53,48,.24)}",
-      "#nowa-cookie-banner .nowa-cookie-accept:hover{background:linear-gradient(135deg,#ff665d,#f0443d)}",
+      "#nowa-cookie-banner{position:fixed;z-index:100000;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(1120px,calc(100% - 36px));padding:15px 18px;border:1px solid #34343e;border-radius:17px;background:rgba(13,13,19,.98);box-shadow:0 16px 48px #0009;color:#f4f4f6;font-family:Inter,system-ui,sans-serif;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:nowaCookieIn .22s ease-out}",
+      "#nowa-cookie-banner .ncb-main{display:flex;align-items:center;gap:16px}#nowa-cookie-banner .ncb-icon{width:38px;height:38px;flex:0 0 38px;color:#e8b95c}#nowa-cookie-banner .ncb-copy{flex:1;min-width:0}#nowa-cookie-banner .ncb-title{display:block;margin:0 0 4px;color:#f6f1e8;font-family:Georgia,serif;font-size:15px;font-weight:700}#nowa-cookie-banner .ncb-message{margin:0;color:#b4b6c0;font-size:13px;line-height:1.5}#nowa-cookie-banner a{color:#f0d18e;text-decoration:underline;text-underline-offset:2px}",
+      "#nowa-cookie-banner .ncb-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}#nowa-cookie-banner button{min-height:42px;padding:0 14px;border:1px solid #41414b;border-radius:10px;background:#1d1d25;color:#f5f5f7;font:700 12px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}#nowa-cookie-banner button:hover{border-color:#888;background:#292933}#nowa-cookie-banner button:focus-visible{outline:2px solid #e8b95c;outline-offset:3px}#nowa-cookie-banner .ncb-accept{border-color:#e9433b;background:linear-gradient(135deg,#ff554b,#e73530)}#nowa-cookie-banner .ncb-save{border-color:#b8873b;background:linear-gradient(135deg,#f0c66f,#b17a2e);color:#17120a}",
+      "#nowa-cookie-banner .ncb-preferences{display:none;margin-top:14px;padding-top:13px;border-top:1px solid #ffffff1c}#nowa-cookie-banner.ncb-expanded .ncb-preferences{display:block}#nowa-cookie-banner .ncb-pref-intro{margin:0 0 10px;color:#c5c7ce;font-size:12px;line-height:1.5}#nowa-cookie-banner .ncb-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#nowa-cookie-banner .ncb-category{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:9px 10px;border:1px solid #343b48;border-radius:10px;background:#171c25}#nowa-cookie-banner .ncb-category strong{display:block;color:#f2f2f4;font-size:11px}#nowa-cookie-banner .ncb-category small{display:block;margin-top:2px;color:#9ea5b1;font-size:10px;line-height:1.35}#nowa-cookie-banner .ncb-category input{width:18px;height:18px;flex:0 0 18px;accent-color:#e8b95c}#nowa-cookie-banner .ncb-category input:disabled{opacity:.65}#nowa-cookie-banner .ncb-pref-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:11px}",
       ".nowa-cookie-preferences-link{display:inline-flex!important;align-items:center;gap:5px;color:#e8b95c!important;text-decoration:none!important;font-size:12px!important}",
       "@keyframes nowaCookieIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}",
-      "@media(max-width:700px){#nowa-cookie-banner{bottom:max(84px,calc(env(safe-area-inset-bottom) + 72px));width:calc(100% - 22px);padding:13px 14px;gap:10px;flex-wrap:wrap;border-radius:15px}#nowa-cookie-banner .nowa-cookie-icon{width:30px;height:30px;flex-basis:30px}#nowa-cookie-banner .nowa-cookie-copy{flex:1 1 calc(100% - 45px)}#nowa-cookie-banner .nowa-cookie-title{font-size:14px}#nowa-cookie-banner .nowa-cookie-message{font-size:12px}#nowa-cookie-banner .nowa-cookie-actions{width:100%;gap:8px}#nowa-cookie-banner button{flex:1;min-width:0;min-height:42px;padding:0 10px;font-size:12px}}",
-      "@media(prefers-reduced-motion:reduce){#nowa-cookie-banner{animation:none;transition:none}}"
+      "@media(max-width:700px){#nowa-cookie-banner{bottom:max(12px,env(safe-area-inset-bottom));width:calc(100% - 20px);padding:12px;border-radius:15px;max-height:calc(100dvh - 24px);overflow:auto}#nowa-cookie-banner .ncb-main{display:grid;grid-template-columns:30px 1fr;gap:8px}#nowa-cookie-banner .ncb-icon{width:29px;height:29px;grid-row:1;grid-column:1}#nowa-cookie-banner .ncb-copy{grid-column:2}#nowa-cookie-banner .ncb-title{font-size:14px}#nowa-cookie-banner .ncb-message{font-size:12px}#nowa-cookie-banner .ncb-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px}#nowa-cookie-banner .ncb-actions .ncb-manage{grid-column:1/-1}#nowa-cookie-banner button{min-height:40px;padding:0 8px;font-size:11px}#nowa-cookie-banner .ncb-categories{grid-template-columns:1fr 1fr}#nowa-cookie-banner .ncb-pref-actions{display:grid;grid-template-columns:1fr 1fr}#nowa-cookie-banner .ncb-pref-actions button{white-space:normal}}",
+      "@media(prefers-reduced-motion:reduce){#nowa-cookie-banner{animation:none}}"
     ].join("");
     document.head.appendChild(s);
   };
-  const ensureFooterLink=()=>{
-    const footer=document.querySelector("footer");
-    if(!footer||footer.querySelector("[data-nowa-cookie-preferences]"))return;
+  const ensureFooter=()=>{
+    const footer=document.querySelector("footer");if(!footer||footer.querySelector("[data-nowa-cookie-preferences]"))return;
     let links=footer.querySelector(".footer-legal-links");
     if(!links){links=document.createElement("div");links.className="footer-legal-links";links.style.cssText="margin-top:5px;display:flex;align-items:center;gap:12px;flex-wrap:wrap";(footer.querySelector(".foot > div:last-child")||footer.querySelector(".foot")||footer).appendChild(links);}
-    const policy=document.createElement("a");policy.href="/cerez-politikasi";policy.textContent="Çerez Politikası";policy.style.cssText="color:#e8b95c;text-decoration:none;font-size:12px";links.appendChild(policy);
-    const prefs=document.createElement("a");prefs.href="#cookie-preferences";prefs.textContent="Çerez tercihleri";prefs.className="nowa-cookie-preferences-link";prefs.dataset.nowaCookiePreferences="1";prefs.addEventListener("click",e=>{e.preventDefault();showBanner(true);});links.appendChild(prefs);
+    const a=document.createElement("a");a.href="/cerez-politikasi";a.textContent="Çerez Politikası";a.style.cssText="color:#e8b95c;text-decoration:none;font-size:12px";links.appendChild(a);
+    const p=document.createElement("a");p.href="#cookie-preferences";p.textContent="Çerez tercihleri";p.className="nowa-cookie-preferences-link";p.dataset.nowaCookiePreferences="1";p.addEventListener("click",e=>{e.preventDefault();show(true);});links.appendChild(p);
   };
-  function showBanner(force){
-    if(!force&&readConsent())return;
-    addStyles();if(document.getElementById("nowa-cookie-banner"))return;
-    const b=document.createElement("section");b.id="nowa-cookie-banner";b.setAttribute("role","dialog");b.setAttribute("aria-label","Çerez bilgilendirmesi");
-    b.innerHTML='<svg class="nowa-cookie-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 5.5a18.5 18.5 0 1 0 18.5 18.5c0-1.2-.1-2.3-.3-3.4-1 .6-2.2.9-3.5.9a7.2 7.2 0 0 1-7.2-7.2c0-.9.2-1.8.5-2.6A18.4 18.4 0 0 0 24 5.5Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="17" cy="18" r="2.3" fill="currentColor"/><circle cx="27" cy="27" r="2.3" fill="currentColor"/><circle cx="15" cy="30" r="1.8" fill="currentColor"/><circle cx="25" cy="14" r="1.7" fill="currentColor"/></svg><div class="nowa-cookie-copy"><strong class="nowa-cookie-title">ÇEREZLER</strong><p class="nowa-cookie-message">Sitenin çalışması ve tercihlerinizin hatırlanması için gerekli teknolojileri kullanıyoruz. İsteğe bağlı teknolojiler için tercihinizi belirleyebilirsiniz. <a href="/cerez-politikasi">Çerez Politikası</a></p></div><div class="nowa-cookie-actions"><button type="button" class="nowa-cookie-necessary">Yalnız gerekli</button><button type="button" class="nowa-cookie-accept">Kabul et</button></div>';
-    b.querySelector(".nowa-cookie-necessary").addEventListener("click",()=>saveConsent("necessary"));
-    b.querySelector(".nowa-cookie-accept").addEventListener("click",()=>saveConsent("all"));
+  function show(force){
+    if(!force&&read())return;if(document.getElementById("nowa-cookie-banner"))return;css();
+    const saved=read(),cats=saved?.categories||defaults;
+    const b=document.createElement("section");b.id="nowa-cookie-banner";b.setAttribute("role","dialog");b.setAttribute("aria-label","Çerez tercihleri");
+    b.innerHTML='<div class="ncb-main"><svg class="ncb-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 5.5a18.5 18.5 0 1 0 18.5 18.5c0-1.2-.1-2.3-.3-3.4-1 .6-2.2.9-3.5.9a7.2 7.2 0 0 1-7.2-7.2c0-.9.2-1.8.5-2.6A18.4 18.4 0 0 0 24 5.5Z" stroke="currentColor" stroke-width="2.6"/><circle cx="17" cy="18" r="2.3" fill="currentColor"/><circle cx="27" cy="27" r="2.3" fill="currentColor"/></svg><div class="ncb-copy"><strong class="ncb-title">ÇEREZ TERCİHLERİNİZ</strong><p class="ncb-message">Sitenin çalışması için gerekli teknolojiler daima aktiftir. Diğer kategorilere izin verip vermeyeceğinizi siz seçebilirsiniz. <a href="/cerez-politikasi">Çerez Politikası</a></p></div><div class="ncb-actions"><button type="button" class="ncb-manage">Tercihleri yönet</button><button type="button" class="ncb-necessary">Yalnız gerekli</button><button type="button" class="ncb-accept">Tümünü kabul et</button></div></div><div class="ncb-preferences"><p class="ncb-pref-intro">İsteğe bağlı kategorileri ayrı ayrı seçebilirsiniz. Tercihinizi istediğiniz zaman sayfa altındaki Çerez tercihleri bağlantısından değiştirebilirsiniz.</p><div class="ncb-categories"><label class="ncb-category"><span><strong>Zorunlu</strong><small>Güvenlik ve temel site işlevleri</small></span><input type="checkbox" checked disabled aria-label="Zorunlu çerezler her zaman etkin"></label><label class="ncb-category"><span><strong>Tercihler</strong><small>Görünüm ve seçimleri hatırlama</small></span><input data-category="preferences" type="checkbox"></label><label class="ncb-category"><span><strong>Analitik</strong><small>Ziyaret ve kullanım ölçümü</small></span><input data-category="analytics" type="checkbox"></label><label class="ncb-category"><span><strong>Pazarlama</strong><small>Reklam ve kampanya ölçümü</small></span><input data-category="marketing" type="checkbox"></label></div><div class="ncb-pref-actions"><button type="button" class="ncb-cancel">Vazgeç</button><button type="button" class="ncb-save">Seçimlerimi kaydet</button></div></div>';
+    for(const key of ["preferences","analytics","marketing"])b.querySelector('[data-category="'+key+'"]').checked=!!cats[key];
+    b.querySelector(".ncb-manage").addEventListener("click",()=>{b.classList.toggle("ncb-expanded");b.querySelector(".ncb-manage").setAttribute("aria-expanded",String(b.classList.contains("ncb-expanded")));});
+    b.querySelector(".ncb-necessary").addEventListener("click",()=>save(defaults));
+    b.querySelector(".ncb-accept").addEventListener("click",()=>save({necessary:true,preferences:true,analytics:true,marketing:true}));
+    b.querySelector(".ncb-cancel").addEventListener("click",()=>{if(read())b.remove();else b.classList.remove("ncb-expanded");});
+    b.querySelector(".ncb-save").addEventListener("click",()=>{const selected={necessary:true};for(const key of ["preferences","analytics","marketing"])selected[key]=b.querySelector('[data-category="'+key+'"]').checked;save(selected);});
     document.body.appendChild(b);
+    if(force)b.classList.add("ncb-expanded");
   }
-  const init=()=>{ensureFooterLink();const saved=readConsent();if(saved)document.documentElement.dataset.nowaCookieConsent=saved.choice;else showBanner(false);};
+  const init=()=>{ensureFooter();const saved=read();if(saved){document.documentElement.dataset.nowaCookieConsent="saved";emit(saved.categories);}else show(false);};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
-  window.nowaGetCookieConsent=readConsent;
+  window.nowaGetCookieConsent=read;
 })();
