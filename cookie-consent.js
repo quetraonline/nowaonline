@@ -79,13 +79,13 @@
   const init=()=>{ensureFooterStyles();ensureFooter();const saved=read();if(saved){document.documentElement.dataset.nowaCookieConsent="saved";emit(saved.categories);}else show(false);};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
   window.nowaGetCookieConsent=read;
-  window.nowaOpenCookiePreferences=()=>show(true);
+  window.nowaOpenCookiePreferences=()=>{let banner=document.getElementById("nowa-cookie-banner");if(!banner){show(true);banner=document.getElementById("nowa-cookie-banner");}if(!banner)return false;banner.classList.add("ncb-expanded");const preferences=banner.querySelector(".ncb-preferences");if(preferences)preferences.style.setProperty("display","block","important");const manage=banner.querySelector(".ncb-manage");if(manage)manage.setAttribute("aria-expanded","true");banner.scrollIntoView?.({behavior:"smooth",block:"nearest"});return true;};
   const openFromFooter=event=>{
     const trigger=event.target?.closest?.('[data-nowa-cookie-preferences],a[href="#cookie-preferences"]');
     if(!trigger)return;
     event.preventDefault();
     event.stopImmediatePropagation?.();
-    show(true);
+    window.nowaOpenCookiePreferences();
   };
   window.addEventListener("pointerdown",openFromFooter,true);
   window.addEventListener("click",openFromFooter,true);
