@@ -1622,5 +1622,5 @@ document.querySelectorAll(".site-ataturk-flag-gif").forEach(flag=>{
 (()=>{const btn=document.getElementById("backToTop");if(!btn||btn.dataset.controllerReady==="1")return;btn.dataset.controllerReady="1";const getY=()=>Math.max(window.scrollY||0,document.documentElement?.scrollTop||0,document.body?.scrollTop||0,document.scrollingElement?.scrollTop||0);const update=()=>{const show=getY()>260&&!document.body.classList.contains("mobile-menu-open");btn.classList.toggle("visible",show);};const goTop=event=>{event?.preventDefault();const root=document.scrollingElement||document.documentElement;try{root.scrollTo({top:0,behavior:"smooth"});}catch(_){root.scrollTop=0;}document.body.scrollTop=0;document.documentElement.scrollTop=0;window.scrollTo({top:0,behavior:"smooth"});};btn.addEventListener("click",goTop);window.addEventListener("scroll",update,{passive:true});document.addEventListener("scroll",update,{passive:true,capture:true});document.body.addEventListener("scroll",update,{passive:true});document.documentElement.addEventListener("scroll",update,{passive:true});window.addEventListener("pageshow",update);window.addEventListener("resize",update);update();})();
 </script>
 
-<script src="/cookie-consent.js" defer></script>
+<script src="/cookie-consent.js?v=cookie-open-20261208-2118" defer></script>
 </body></html>
