@@ -48,7 +48,7 @@
     a.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.7 8.7 0 1 1 10.8 3.5a4.7 4.7 0 0 0 9.7 9.7Z"/><circle cx="8" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg><span>Çerez Politikası</span>';
     let p=footer.querySelector("[data-nowa-cookie-preferences]");
     if(!p){p=document.createElement("a");p.href="#cookie-preferences";p.className="nowa-cookie-preferences-link";p.dataset.nowaCookiePreferences="1";}
-    if(p.dataset.nowaClickBound!=="1"){p.addEventListener("click",e=>{e.preventDefault();show(true);});p.dataset.nowaClickBound="1";}
+    if(p.dataset.nowaClickBound!=="1"){p.addEventListener("click",e=>{e.preventDefault();window.nowaOpenCookiePreferences();});p.dataset.nowaClickBound="1";}
     p.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.7 8.7 0 1 1 10.8 3.5a4.7 4.7 0 0 0 9.7 9.7Z"/><circle cx="8" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg><span>Çerez tercihleri</span>';
     const counter=footer.querySelector(".visitor-counter");
     if(counter&&p.parentElement!==counter)counter.appendChild(p);
@@ -79,14 +79,5 @@
   const init=()=>{ensureFooterStyles();ensureFooter();const saved=read();if(saved){document.documentElement.dataset.nowaCookieConsent="saved";emit(saved.categories);}else show(false);};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
   window.nowaGetCookieConsent=read;
-  window.nowaOpenCookiePreferences=()=>{let banner=document.getElementById("nowa-cookie-banner");if(!banner){show(true);banner=document.getElementById("nowa-cookie-banner");}if(!banner)return false;banner.classList.add("ncb-expanded");const preferences=banner.querySelector(".ncb-preferences");if(preferences)preferences.style.removeProperty("display");const manage=banner.querySelector(".ncb-manage");if(manage)manage.setAttribute("aria-expanded","true");banner.scrollIntoView?.({behavior:"smooth",block:"nearest"});return true;};
-  const openFromFooter=event=>{
-    const trigger=event.target?.closest?.('[data-nowa-cookie-preferences],a[href="#cookie-preferences"]');
-    if(!trigger)return;
-    event.preventDefault();
-    event.stopImmediatePropagation?.();
-    window.nowaOpenCookiePreferences();
-  };
-  window.addEventListener("pointerdown",openFromFooter,true);
-  window.addEventListener("click",openFromFooter,true);
+  window.nowaOpenCookiePreferences=()=>{show(true);const banner=document.getElementById("nowa-cookie-banner");if(!banner)return false;banner.classList.add("ncb-expanded");const manage=banner.querySelector(".ncb-manage");if(manage)manage.setAttribute("aria-expanded","true");return true;};
 })();
