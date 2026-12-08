@@ -47,7 +47,8 @@
     a.textContent="";a.style.cssText="color:#e8b95c;text-decoration:none;font-size:12px;display:inline-flex;align-items:center;gap:5px";
     a.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.7 8.7 0 1 1 10.8 3.5a4.7 4.7 0 0 0 9.7 9.7Z"/><circle cx="8" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg><span>Çerez Politikası</span>';
     let p=footer.querySelector("[data-nowa-cookie-preferences]");
-    if(!p){p=document.createElement("a");p.href="#cookie-preferences";p.textContent="Çerez tercihleri";p.className="nowa-cookie-preferences-link";p.dataset.nowaCookiePreferences="1";p.addEventListener("click",e=>{e.preventDefault();show(true);});}
+    if(!p){p=document.createElement("a");p.href="#cookie-preferences";p.className="nowa-cookie-preferences-link";p.dataset.nowaCookiePreferences="1";p.addEventListener("click",e=>{e.preventDefault();show(true);});}
+    p.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.7 8.7 0 1 1 10.8 3.5a4.7 4.7 0 0 0 9.7 9.7Z"/><circle cx="8" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg><span>Çerez tercihleri</span>';
     const counter=footer.querySelector(".visitor-counter");
     if(counter&&p.parentElement!==counter)counter.appendChild(p);
   };
