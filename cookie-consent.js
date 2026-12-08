@@ -79,4 +79,12 @@
   const init=()=>{ensureFooterStyles();ensureFooter();const saved=read();if(saved){document.documentElement.dataset.nowaCookieConsent="saved";emit(saved.categories);}else show(false);};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
   window.nowaGetCookieConsent=read;
+  window.nowaOpenCookiePreferences=()=>show(true);
+  document.addEventListener("click",event=>{
+    const trigger=event.target?.closest?.('[data-nowa-cookie-preferences],a[href="#cookie-preferences"]');
+    if(!trigger)return;
+    event.preventDefault();
+    event.stopPropagation();
+    show(true);
+  },true);
 })();
