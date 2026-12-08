@@ -79,5 +79,19 @@
   const init=()=>{ensureFooterStyles();ensureFooter();const saved=read();if(saved){document.documentElement.dataset.nowaCookieConsent="saved";emit(saved.categories);}else show(false);};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
   window.nowaGetCookieConsent=read;
-  window.nowaOpenCookiePreferences=()=>{show(true);const banner=document.getElementById("nowa-cookie-banner");if(!banner)return false;banner.classList.add("ncb-expanded");const manage=banner.querySelector(".ncb-manage");if(manage)manage.setAttribute("aria-expanded","true");return true;};
+  window.nowaOpenCookiePreferences=()=>{
+    show(true);
+    const banner=document.getElementById("nowa-cookie-banner");
+    if(!banner)return false;
+    banner.classList.add("ncb-expanded");
+    const manage=banner.querySelector(".ncb-manage");
+    if(manage)manage.setAttribute("aria-expanded","true");
+    return true;
+  };
+  document.addEventListener("click",event=>{
+    const link=event.target instanceof Element?event.target.closest('[data-nowa-cookie-preferences],a[href="#cookie-preferences"]'):null;
+    if(!link)return;
+    event.preventDefault();
+    window.nowaOpenCookiePreferences();
+  },true);
 })();
