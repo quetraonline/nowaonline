@@ -26,7 +26,7 @@
     s.textContent=[
       "footer .foot{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;column-gap:24px!important;row-gap:12px!important;min-width:0!important}",
       "footer .footer-brand{display:flex!important;justify-self:start!important;align-items:center!important;gap:11px!important;min-width:0!important;flex:initial!important}",
-      "footer .visitor-counter{display:flex!important;justify-self:center!important;align-items:center!important;justify-content:center!important;gap:8px!important;flex:initial!important;min-width:0!important;max-width:100%!important;color:#aeb8c5!important;font-size:11px!important;text-align:center!important;white-space:normal!important}",
+      "footer .visitor-counter{display:grid!important;grid-template-columns:auto auto!important;justify-self:center!important;align-items:center!important;justify-content:center!important;gap:2px 8px!important;flex:initial!important;min-width:0!important;max-width:100%!important;color:#aeb8c5!important;font-size:11px!important;text-align:center!important;white-space:normal!important}","footer .visitor-counter .nowa-cookie-preferences-link{grid-column:1/-1!important;justify-self:center!important;margin-top:2px!important}",
       "footer .visitor-counter-lines{display:block!important;line-height:1.7!important}",
       "footer .visitor-counter strong{color:var(--gold,#e8b95c)!important;font-size:15px!important;font-variant-numeric:tabular-nums!important}",
       "footer .visitor-counter .visitor-icon{font-size:15px!important;flex:0 0 auto!important}",
@@ -46,8 +46,10 @@
     if(!a){a=document.createElement("a");a.href="/cerez-politikasi";links.appendChild(a);}
     a.textContent="";a.style.cssText="color:#e8b95c;text-decoration:none;font-size:12px;display:inline-flex;align-items:center;gap:5px";
     a.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.7 8.7 0 1 1 10.8 3.5a4.7 4.7 0 0 0 9.7 9.7Z"/><circle cx="8" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg><span>Çerez Politikası</span>';
-    let p=links.querySelector("[data-nowa-cookie-preferences]");
-    if(!p){p=document.createElement("a");p.href="#cookie-preferences";p.textContent="Çerez tercihleri";p.className="nowa-cookie-preferences-link";p.dataset.nowaCookiePreferences="1";p.addEventListener("click",e=>{e.preventDefault();show(true);});links.appendChild(p);}
+    let p=footer.querySelector("[data-nowa-cookie-preferences]");
+    if(!p){p=document.createElement("a");p.href="#cookie-preferences";p.textContent="Çerez tercihleri";p.className="nowa-cookie-preferences-link";p.dataset.nowaCookiePreferences="1";p.addEventListener("click",e=>{e.preventDefault();show(true);});}
+    const counter=footer.querySelector(".visitor-counter");
+    if(counter&&p.parentElement!==counter)counter.appendChild(p);
   };
   function show(force){
     if(!force&&read())return;if(document.getElementById("nowa-cookie-banner"))return;css();
