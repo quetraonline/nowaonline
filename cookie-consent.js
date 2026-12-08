@@ -20,12 +20,34 @@
     ].join("");
     document.head.appendChild(s);
   };
+  const ensureFooterStyles=()=>{
+    if(document.getElementById("nowa-unified-footer-styles"))return;
+    const s=document.createElement("style");s.id="nowa-unified-footer-styles";
+    s.textContent=[
+      "footer .foot{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;column-gap:24px!important;row-gap:12px!important;min-width:0!important}",
+      "footer .footer-brand{display:flex!important;justify-self:start!important;align-items:center!important;gap:11px!important;min-width:0!important;flex:initial!important}",
+      "footer .visitor-counter{display:flex!important;justify-self:center!important;align-items:center!important;justify-content:center!important;gap:8px!important;flex:initial!important;min-width:0!important;max-width:100%!important;color:#aeb8c5!important;font-size:11px!important;text-align:center!important;white-space:normal!important}",
+      "footer .visitor-counter-lines{display:block!important;line-height:1.7!important}",
+      "footer .visitor-counter strong{color:var(--gold,#e8b95c)!important;font-size:15px!important;font-variant-numeric:tabular-nums!important}",
+      "footer .visitor-counter .visitor-icon{font-size:15px!important;flex:0 0 auto!important}",
+      "footer .foot>div:last-child{justify-self:end!important;flex:initial!important;min-width:0!important;text-align:right!important}",
+      "footer .footer-legal-links{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;flex-wrap:wrap!important}",
+      "footer .footer-legal-links a{display:inline-flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important}",
+      "@media(max-width:900px){footer .foot{grid-template-columns:minmax(0,1fr)!important;justify-items:center!important;text-align:center!important;row-gap:12px!important}footer .footer-brand,footer .visitor-counter,footer .foot>div:last-child{justify-self:center!important;text-align:center!important}footer .footer-brand{justify-content:center!important}footer .visitor-counter{justify-content:center!important}footer .foot>div:last-child{text-align:center!important}footer .footer-legal-links{justify-content:center!important}}",
+      "@media(max-width:420px){footer .visitor-counter{max-width:100%!important;padding:0 8px!important}footer .visitor-counter-lines{overflow-wrap:anywhere!important}}"
+    ].join("");
+    document.head.appendChild(s);
+  };
   const ensureFooter=()=>{
-    const footer=document.querySelector("footer");if(!footer||footer.querySelector("[data-nowa-cookie-preferences]"))return;
+    const footer=document.querySelector("footer");if(!footer)return;
     let links=footer.querySelector(".footer-legal-links");
     if(!links){links=document.createElement("div");links.className="footer-legal-links";links.style.cssText="margin-top:5px;display:flex;align-items:center;gap:12px;flex-wrap:wrap";(footer.querySelector(".foot > div:last-child")||footer.querySelector(".foot")||footer).appendChild(links);}
-    const a=document.createElement("a");a.href="/cerez-politikasi";a.textContent="Çerez Politikası";a.style.cssText="color:#e8b95c;text-decoration:none;font-size:12px";links.appendChild(a);
-    const p=document.createElement("a");p.href="#cookie-preferences";p.textContent="Çerez tercihleri";p.className="nowa-cookie-preferences-link";p.dataset.nowaCookiePreferences="1";p.addEventListener("click",e=>{e.preventDefault();show(true);});links.appendChild(p);
+    let a=links.querySelector('a[href="/cerez-politikasi"]');
+    if(!a){a=document.createElement("a");a.href="/cerez-politikasi";links.appendChild(a);}
+    a.textContent="";a.style.cssText="color:#e8b95c;text-decoration:none;font-size:12px;display:inline-flex;align-items:center;gap:5px";
+    a.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.7 8.7 0 1 1 10.8 3.5a4.7 4.7 0 0 0 9.7 9.7Z"/><circle cx="8" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg><span>Çerez Politikası</span>';
+    let p=links.querySelector("[data-nowa-cookie-preferences]");
+    if(!p){p=document.createElement("a");p.href="#cookie-preferences";p.textContent="Çerez tercihleri";p.className="nowa-cookie-preferences-link";p.dataset.nowaCookiePreferences="1";p.addEventListener("click",e=>{e.preventDefault();show(true);});links.appendChild(p);}
   };
   function show(force){
     if(!force&&read())return;if(document.getElementById("nowa-cookie-banner"))return;css();
@@ -41,7 +63,7 @@
     document.body.appendChild(b);
     if(force)b.classList.add("ncb-expanded");
   }
-  const init=()=>{ensureFooter();const saved=read();if(saved){document.documentElement.dataset.nowaCookieConsent="saved";emit(saved.categories);}else show(false);};
+  const init=()=>{ensureFooterStyles();ensureFooter();const saved=read();if(saved){document.documentElement.dataset.nowaCookieConsent="saved";emit(saved.categories);}else show(false);};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
   window.nowaGetCookieConsent=read;
 })();
