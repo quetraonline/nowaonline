@@ -29,6 +29,25 @@ header{position:sticky;top:0;z-index:10;background:#0b0d12ed;backdrop-filter:blu
 
 
 
+.homepage-stream-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:24px;margin:18px 0 22px;min-width:0}
+.homepage-stream-panels>.live-channels-section,.homepage-stream-panels>.monthly-top-section{margin:0;min-width:0;width:100%;max-width:100%;overflow:hidden}
+.monthly-top-section{min-width:0;width:100%}
+.monthly-top-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:0 0 9px;border-bottom:2px solid #c9a24a}
+.monthly-top-heading h3{margin:0;color:#f4f6fa;font-size:15px;font-weight:950;letter-spacing:.35px;line-height:1.35}
+.monthly-top-heading span{color:#c9a24a;font-size:11px;font-weight:850;white-space:nowrap}
+.monthly-top-track{display:flex;align-items:flex-start;gap:0;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:3px 2px 9px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x}
+.monthly-top-track::-webkit-scrollbar{display:none}
+.monthly-top-card{position:relative;display:flex;flex:0 0 104px;width:104px;min-width:0;flex-direction:column;align-items:center;gap:5px;padding:5px 7px 7px;color:#f4f6fa;text-align:center;scroll-snap-align:start}
+.monthly-top-card+.monthly-top-card:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:linear-gradient(180deg,transparent,#c9a24a 18%,#e8c56f 50%,#c9a24a 82%,transparent);pointer-events:none}
+.monthly-top-avatar{position:relative;width:76px;height:76px;flex:0 0 76px;padding:4px;border:3px solid #ff4658;border-radius:50%;background:#10131a;box-shadow:0 0 0 4px #8d202c,0 0 0 7px #4b1b22,0 0 14px #ff344866;overflow:hidden}
+.monthly-top-avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.monthly-top-rank{position:absolute;top:1px;left:50%;transform:translateX(-50%);z-index:1;min-width:26px;padding:1px 7px;border:1px solid #ff7884;border-radius:20px;background:linear-gradient(180deg,#ff5966,#c9152c);color:#fff;font-size:10px;font-weight:950;box-shadow:0 2px 7px #0008}
+.monthly-top-name{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8c56f;font-size:12px;font-weight:900}
+.monthly-top-platform{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;color:#e8eaf0;font-size:10px;font-weight:800;white-space:nowrap}
+.monthly-top-platform svg{width:14px;height:14px;flex:0 0 14px}
+.monthly-top-duration{display:block;color:#c9a24a;font-size:10px;font-weight:850;line-height:1.3;white-space:nowrap}
+.monthly-top-empty{padding:18px 8px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:700px){.homepage-stream-panels{grid-template-columns:minmax(0,1fr);gap:12px;margin:18px 0 20px}.homepage-stream-panels>.live-channels-section{margin:0}.homepage-stream-panels>.monthly-top-section{margin:0}.monthly-top-heading h3{font-size:13px}.monthly-top-card{flex-basis:94px;width:94px}.monthly-top-avatar{width:68px;height:68px;flex-basis:68px}.monthly-top-name{font-size:11px}}
 .live-channels-section{margin:18px 0 22px;min-width:0;width:100%}
 .live-channels-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:0 0 9px;border-bottom:2px solid #c9a24a}
 .live-channels-heading h3{display:flex;align-items:center;gap:8px;margin:0;color:#f4f6fa;font-size:15px;font-weight:950;letter-spacing:.45px}
@@ -1393,7 +1412,13 @@ html body footer .wrap.foot .footer-legal-links{display:flex!important;align-ite
 </section>
 
 
+<div class="homepage-stream-panels">
 <section class="live-channels-section" id="liveChannelsSection" hidden aria-label="Şu anda canlı kanallar"><div class="live-channels-heading"><h3>ŞU ANDA CANLI YAYINCILAR</h3><div class="live-channels-heading-right"><span id="liveChannelsCount"></span><button class="latest-carousel-arrow prev" type="button" aria-label="Önceki canlı kanal" data-carousel-target="liveChannelsTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button class="latest-carousel-arrow next" type="button" aria-label="Sonraki canlı kanal" data-carousel-target="liveChannelsTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="live-channels-carousel-wrap"><div class="live-channels-track" id="liveChannelsTrack" aria-label="Şu anda canlı yayın yapan kanallar"></div></div></section>
+<section class="monthly-top-section" id="monthlyTopSection" hidden aria-label="Ayın en çok yayın yapan yayıncıları">
+ <div class="monthly-top-heading"><h3 id="monthlyTopTitle">AYIN EN ÇOK YAYIN YAPANLARI</h3><span id="monthlyTopCount"></span></div>
+ <div class="monthly-top-track" id="monthlyTopTrack" aria-label="Ayın en çok yayın yapan ilk 10 yayıncısı"></div>
+</section>
+</div>
 
 <div class="toolbar"><div><h2 class="toolbar-title"><img class="toolbar-title-icon" src="https://a.favicon.im/nowaonlineworld.com?larger=true" alt="" aria-hidden="true"><span>Yayıncılarımız</span></h2><p>Resmi onaylı Yayıncı ve İçerik Üreticisi Listesi</p></div>
 <div class="filters"><input class="field search" id="search" placeholder="Yayıncı ara..."><select class="field" id="platform" tabindex="-1" aria-hidden="true"><option value="">Tüm platformlar</option><option>TikTok</option><option>YouTube</option><option>Twitch</option><option>Kick</option><option>Instagram</option><option>Facebook</option><option>Discord</option></select><span class="platform-filter-picker" id="platformFilterPicker"><button type="button" class="platform-filter-trigger" id="platformFilterTrigger" aria-haspopup="listbox" aria-expanded="false"><span id="platformFilterCurrent">Tüm platformlar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><span class="platform-filter-options" id="platformFilterOptions" role="listbox" aria-label="Platform seçimi" hidden></span></span><div class="mobile-filter-actions"><button type="button" class="mobile-refresh-btn" id="mobileRefreshBtn"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 15.5"/><path d="M3 20v-4.5h4.5"/><path d="M3 12A9 9 0 0 1 18.4 5.6L21 8.5"/><path d="M21 4v4.5h-4.5"/></svg><span>Yenile</span></button><a class="mobile-refresh-btn mobile-join-btn" href="/rehber"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg><span>YAYINCI OL</span></a><label for="liveOnlyFilter" class="live-filter-label" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--text,#f3f5f8);font-size:12px;cursor:pointer" aria-label="Canlı Yayınları Göster"><input id="liveOnlyFilter" type="checkbox" style="width:16px;height:16px;accent-color:#e8b95c;margin:0"> <span class="live-filter-desktop">Canlı Yayınları Göster</span><span class="live-filter-mobile">Canlı Yayınlar</span></label></div></div>
@@ -1717,6 +1742,70 @@ function applyYoutubeSectionVisibility(visible){youtubeSectionVisible=visible!==
 function applyInstagramSectionVisibility(visible){instagramSectionVisible=visible!==false;const section=$("latestInstagramSection");if(section)section.hidden=!instagramSectionVisible}
 async function loadContentSectionVisibility(){try{const {data,error}=await db.from("nowa_site_settings").select("youtube_section_visible,instagram_section_visible").eq("id",true).maybeSingle();if(error)throw error;const youtube=data?.youtube_section_visible!==false,instagram=data?.instagram_section_visible!==false;try{localStorage.setItem("nowa_youtube_section_visible",String(youtube));localStorage.setItem("nowa_instagram_section_visible",String(instagram))}catch{}applyYoutubeSectionVisibility(youtube);applyInstagramSectionVisibility(instagram);return {youtube,instagram}}catch(error){console.warn("YouTube/Instagram bölüm görünürlük ayarları yüklenemedi:",error);let youtube=true,instagram=true;try{youtube=localStorage.getItem("nowa_youtube_section_visible")!=="false";instagram=localStorage.getItem("nowa_instagram_section_visible")!=="false"}catch{}applyYoutubeSectionVisibility(youtube);applyInstagramSectionVisibility(instagram);return {youtube,instagram}}}
 async function loadLivePublisherPlatforms(){const {data,error}=await db.from("nowa_stream_sessions").select("publisher_id,platform,stream_title,started_at").is("ended_at",null);if(error){console.warn("Canlı platform durumları alınamadı:",error);return}const next=new Map(),titles=new Map();for(const row of data||[]){const key=String(row.platform||"").toLowerCase();if(key!=="twitch"&&key!=="tiktok"&&key!=="youtube"&&key!=="kick")continue;if(!next.has(row.publisher_id))next.set(row.publisher_id,new Set());next.get(row.publisher_id).add(key==="twitch"?"Twitch":key==="youtube"?"YouTube":key==="kick"?"Kick":"TikTok");const title=String(row.stream_title||"").trim();if(title&&!titles.has(row.publisher_id))titles.set(row.publisher_id,title)}livePublisherPlatforms=next;livePublisherTitles=titles;render()}
+function getIstanbulMonthBounds(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit"}).formatToParts(new Date());
+ const part=type=>Number(parts.find(x=>x.type===type)?.value||0);
+ const year=part("year"),month=part("month");
+ return {start:new Date(Date.UTC(year,month-1,1)-3*60*60*1000).toISOString(),end:new Date(Date.UTC(year,month,1)-3*60*60*1000).toISOString(),year,month};
+}
+function formatMonthlyTopDuration(seconds){
+ const total=Math.max(0,Math.floor(Number(seconds)||0)),hours=Math.floor(total/3600),minutes=Math.floor(total%3600/60);
+ if(hours>=1)return hours+" sa. "+minutes+" dk.";
+ return minutes+" dk.";
+}
+async function loadMonthlyTopPublishers(){
+ const section=$("monthlyTopSection"),track=$("monthlyTopTrack"),title=$("monthlyTopTitle"),count=$("monthlyTopCount");
+ if(!section||!track)return;
+ const bounds=getIstanbulMonthBounds();
+ const monthName=new Intl.DateTimeFormat("tr-TR",{month:"long",timeZone:"Europe/Istanbul"}).format(new Date()).toLocaleUpperCase("tr-TR");
+ if(title)title.textContent=monthName+" AYI EN ÇOK YAYIN YAPANLAR";
+ track.innerHTML='<div class="monthly-top-empty">Aylık yayın süreleri yükleniyor...</div>';
+ try{
+  const rows=[];
+  for(let offset=0;offset<10000;offset+=1000){
+   const {data,error}=await db.from("nowa_stream_sessions").select("publisher_id,platform,started_at,ended_at,duration_seconds").gte("started_at",bounds.start).lt("started_at",bounds.end).order("started_at",{ascending:true}).range(offset,offset+999);
+   if(error)throw error;
+   const batch=data||[];rows.push(...batch);
+   if(batch.length<1000)break;
+  }
+  const publisherById=new Map(publishers.map(p=>[String(p.id),p]));
+  const totals=new Map();
+  const now=Date.now();
+  for(const row of rows){
+   const publisher=publisherById.get(String(row.publisher_id));
+   if(!publisher)continue;
+   const platform=String(row.platform||"").trim();
+   const normalized=platform.toLocaleLowerCase("tr-TR");
+   if(!["tiktok","youtube","twitch","kick"].includes(normalized))continue;
+   const start=Date.parse(row.started_at||"");
+   if(!Number.isFinite(start))continue;
+   const stored=Number(row.duration_seconds);
+   const end=row.ended_at?Date.parse(row.ended_at):now;
+   const seconds=Number.isFinite(stored)&&stored>0?stored:Math.max(0,Math.floor(((Number.isFinite(end)?end:now)-start)/1000));
+   if(seconds<=0)continue;
+   let item=totals.get(String(row.publisher_id));
+   if(!item){item={publisher,platforms:new Map(),total:0};totals.set(String(row.publisher_id),item)}
+   const label=normalized==="tiktok"?"TikTok":normalized==="youtube"?"YouTube":normalized==="twitch"?"Twitch":"Kick";
+   item.platforms.set(label,(item.platforms.get(label)||0)+seconds);
+   item.total+=seconds;
+  }
+  const ranked=[...totals.values()].sort((a,b)=>b.total-a.total).slice(0,10);
+  if(count)count.textContent=ranked.length+" yayıncı";
+  if(!ranked.length){track.innerHTML='<div class="monthly-top-empty">Bu ay için yayın süresi kaydı bulunamadı.</div>';section.hidden=false;return}
+  track.innerHTML=ranked.map((item,index)=>{
+   const topPlatform=[...item.platforms.entries()].sort((a,b)=>b[1]-a[1])[0];
+   const photo=item.publisher.avatar_url?'<img src="'+esc(item.publisher.avatar_url)+'" alt="'+esc(item.publisher.name)+'" loading="lazy" decoding="async" onerror="this.remove()">':esc((item.publisher.name||"NW").trim().slice(0,2).toUpperCase());
+   return '<article class="monthly-top-card" title="'+esc(item.publisher.name)+' · '+esc(topPlatform[0])+' · '+esc(formatMonthlyTopDuration(topPlatform[1]))+'"><span class="monthly-top-rank">#'+(index+1)+'</span><div class="monthly-top-avatar">'+photo+'</div><span class="monthly-top-name">'+esc(item.publisher.name)+'</span><span class="monthly-top-platform">'+platformIcon(topPlatform[0])+' '+esc(topPlatform[0])+'</span><span class="monthly-top-duration">'+esc(formatMonthlyTopDuration(topPlatform[1]))+'</span></article>';
+  }).join("");
+  section.hidden=false;
+ }catch(error){
+  console.warn("Aylık en çok yayın yapanlar yüklenemedi:",error);
+  if(count)count.textContent="";
+  track.innerHTML='<div class="monthly-top-empty">Aylık yayın istatistikleri şu anda yüklenemedi.</div>';
+  section.hidden=false;
+ }
+}
+
 
 async function loadLatestYoutubeFeed(){
  const section=$("latestYoutubeSection"),track=$("latestYoutubeTrack");
@@ -1828,6 +1917,7 @@ async function loadPublishers(){
   if(requestId!==window.nowaPublishersLoadRequest)return;
   if(error)throw error;
   publishers=Array.isArray(data)?data:[];
+  loadMonthlyTopPublishers();
   try{
    render();
   }catch(renderError){
@@ -2928,6 +3018,7 @@ function socialLinkForm(item=null){$("modal").dataset.view="social-form";window.
 
 // Ana sayfa içeriklerini yükle
 loadPublishers();
+setInterval(loadMonthlyTopPublishers,5*60*1000);
 loadSocialLinks();
 loadGameEvents();
 loadAnnouncement();
