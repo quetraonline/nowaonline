@@ -29,6 +29,8 @@ header{position:sticky;top:0;z-index:10;background:#0b0d12ed;backdrop-filter:blu
 
 
 
+.homepage-stream-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.homepage-stream-panels:not(:has(>.monthly-top-section)){grid-template-columns:minmax(0,1fr)}
 .homepage-stream-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:24px;margin:18px 0 22px;min-width:0}
 .homepage-stream-panels>.live-channels-section,.homepage-stream-panels>.monthly-top-section{margin:0;min-width:0;width:100%;max-width:100%;overflow:hidden}
 .monthly-top-section{min-width:0;width:100%}
