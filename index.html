@@ -2391,19 +2391,16 @@ if(modalViewToken!==window.nowaModalViewToken||$("modal").classList.contains("op
    const trigger=isYear?yearTrigger:monthTrigger;
    const options=isYear?yearOptions:monthOptions;
    if(!trigger||!options)return;
-   const rect=trigger.getBoundingClientRect();
-   const width=Math.min(rect.width,window.innerWidth-24);
-   const left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12));
-   const below=window.innerHeight-rect.bottom-12;
-   const above=rect.top-12;
-   const maxHeight=Math.max(90,Math.min(260,Math.max(below,above)));
-   const openBelow=below>=Math.min(180,maxHeight);
-   const height=Math.min(260,Math.max(90,openBelow?below:above));
-   options.style.position="fixed";
-   options.style.left=left+"px";
-   options.style.top=(openBelow?rect.bottom+7:Math.max(12,rect.top-height-7))+"px";
-   options.style.width=width+"px";
-   options.style.maxHeight=height+"px";
+   /* Kick menüsü modal içindeki dönüştürülmüş kapsayıcıda açılıyor.
+      Fixed viewport koordinatları bu kapsayıcıda kaydığı için
+      listeyi doğrudan kendi seçim kutusuna göre konumlandır. */
+   options.style.position="absolute";
+   options.style.left="0";
+   options.style.top="calc(100% + 7px)";
+   options.style.right="auto";
+   options.style.bottom="auto";
+   options.style.width="100%";
+   options.style.maxHeight="260px";
    options.style.overflowY="auto";
   };
   yearPicker.addEventListener("toggle",toggleHandler);monthPicker.addEventListener("toggle",toggleHandler);
