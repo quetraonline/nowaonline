@@ -242,7 +242,7 @@ footer{border-top:1px solid #ffffff12;padding:27px 0 35px;color:#8994a3;font-siz
 .latest-instagram-stat svg{width:14px;height:14px;flex:0 0 14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:701px){.latest-instagram-meta{gap:11px}.latest-instagram-profile{width:42px;height:42px;flex-basis:42px}.latest-instagram-account{font-size:12px}.latest-instagram-stats{font-size:10px}}
 @media(min-width:701px){.latest-instagram-section{margin:0 0 36px}.latest-instagram-heading{margin-bottom:16px}.latest-instagram-heading>span{font-size:13px;font-family:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit}.latest-instagram-track{gap:16px;padding-bottom:12px}.latest-instagram-card{flex:0 0 240px;max-width:240px;border-radius:14px}.latest-instagram-copy{padding:11px 12px 13px}.latest-instagram-title{font-size:14px}}
-.latest-instagram-track,.latest-youtube-track{cursor:grab;scrollbar-width:none;-ms-overflow-style:none}
+.latest-instagram-track,.latest-youtube-track{cursor:grab;scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-x pan-y pinch-zoom;overscroll-behavior-y:auto}
 .latest-instagram-track::-webkit-scrollbar,.latest-youtube-track::-webkit-scrollbar{display:none;width:0;height:0}
 .latest-instagram-track.is-dragging,.latest-youtube-track.is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
 
@@ -3116,26 +3116,10 @@ if(tiktokConnectionStatus){
 }
 </script>
 <script>
-/* YouTube ve Instagram şeritleri: masaüstünde tekerlek hareketini yataya çevir */
+/* YouTube ve Instagram şeritleri: dikey sayfa kaydırmasını engelleme.
+   Dikey mouse tekerleği ve mobil yukarı/aşağı dokunma hareketleri sayfaya bırakılır.
+   Yatay kart kaydırması doğal taşma davranışıyla çalışır. */
 (function(){
- document.addEventListener('wheel',function(e){
-  if(window.innerWidth<701 || e.ctrlKey) return;
-  const selector='#latestYoutubeTrack,#latestInstagramTrack';
-  const path=typeof e.composedPath==='function'?e.composedPath():[];
-  let track=path.find(node=>node instanceof Element && node.matches(selector));
-  if(!track){
-   const hit=document.elementFromPoint(e.clientX,e.clientY);
-   track=hit&&hit.closest?hit.closest(selector):null;
-  }
-  if(!track || track.scrollWidth-track.clientWidth<=2) return;
-  const unit=e.deltaMode===1?16:e.deltaMode===2?track.clientWidth:1;
-  const delta=(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX)*unit;
-  if(!delta) return;
-  track.scrollLeft+=delta;
-  if(e.cancelable)e.preventDefault();
-  e.stopPropagation();
- },{capture:true,passive:false});
-
  /* Kart okları her tıklamada bir kart ilerletir */
  document.addEventListener('click',function(e){
   const button=e.target.closest('.latest-carousel-arrow');
