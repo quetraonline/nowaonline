@@ -2288,9 +2288,9 @@ async function loadAdminVisitorAnalytics(){
 
 
 async function bindAdminShowSettings(){
- const ids=["flagVisibleToggle","logoFlagVisibleToggle","liveChannelsVisibleToggle","storeBadgesVisibleToggle","youtubeSectionVisibleToggle","weeklyEventsVisibleToggle","specialEventsVisibleToggle","instagramSectionVisibleToggle"];
+ const ids=["flagVisibleToggle","logoFlagVisibleToggle","liveChannelsVisibleToggle","storeBadgesVisibleToggle","youtubeSectionVisibleToggle","weeklyEventsVisibleToggle","specialEventsVisibleToggle","instagramSectionVisibleToggle","monthlyTopVisibilityToggle"];
  const toggles=Object.fromEntries(ids.map(id=>[id,$(id)]));
- const [flag,logoFlag,live,storeBadges,content,events]=await Promise.all([loadFlagVisibility(),loadLogoFlagVisibility(),loadLiveChannelsVisibility(),loadStoreBadgesVisibility(),loadContentSectionVisibility(),loadGameEventsSectionVisibility()]);
+ const [flag,logoFlag,live,storeBadges,content,events,monthlyTop]=await Promise.all([loadFlagVisibility(),loadLogoFlagVisibility(),loadLiveChannelsVisibility(),loadStoreBadgesVisibility(),loadContentSectionVisibility(),loadGameEventsSectionVisibility(),db.from("nowa_site_settings").select("monthly_top_visible").eq("id",true).maybeSingle()]);
  if(!toggles.flagVisibleToggle)return;
  toggles.flagVisibleToggle.checked=flag;
  toggles.logoFlagVisibleToggle.checked=logoFlag;
@@ -2300,6 +2300,8 @@ async function bindAdminShowSettings(){
  toggles.instagramSectionVisibleToggle.checked=content.instagram;
  toggles.weeklyEventsVisibleToggle.checked=events.weekly;
  toggles.specialEventsVisibleToggle.checked=events.special;
+ if(monthlyTop.error)console.warn("Aylık yayıncı sıralaması ayarı okunamadı:",monthlyTop.error);
+ toggles.monthlyTopVisibilityToggle.checked=monthlyTop.data?.monthly_top_visible!==false;
  const save=async(toggle,column,cacheKey,apply,label)=>{
   const visible=toggle.checked;toggle.disabled=true;
   try{
@@ -2320,6 +2322,7 @@ async function bindAdminShowSettings(){
  const saveEvent=(section,toggle)=>save(toggle,section==="weekly"?"weekly_events_visible":"special_events_visible",section==="weekly"?"nowa_weekly_events_visible":"nowa_special_events_visible",visible=>applyGameEventsSectionVisibility(section,visible),section==="weekly"?"Yaklaşan etkinlikler":"Özel etkinlikler");
  toggles.weeklyEventsVisibleToggle.onchange=()=>saveEvent("weekly",toggles.weeklyEventsVisibleToggle);
  toggles.specialEventsVisibleToggle.onchange=()=>saveEvent("special",toggles.specialEventsVisibleToggle);
+ toggles.monthlyTopVisibilityToggle.onchange=()=>save(toggles.monthlyTopVisibilityToggle,"monthly_top_visible","nowa_monthly_top_visible",()=>{},"Aralık ayı en çok yayın yapanlar");
 }
 function adminBlogSlugify(value){return String(value||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 async function bindAdminBlogPanel(){
@@ -2459,6 +2462,7 @@ async function adminView(tab="home",blogSection="posts"){
   '<label for="weeklyEventsVisibleToggle" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:800;white-space:nowrap"><input type="checkbox" id="weeklyEventsVisibleToggle" style="appearance:auto;width:16px;height:16px;min-height:16px;accent-color:#e8b95c;margin:0;cursor:pointer"> Yaklaşan Etkinlikler</label>'+
   '<label for="specialEventsVisibleToggle" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:800;white-space:nowrap"><input type="checkbox" id="specialEventsVisibleToggle" style="appearance:auto;width:16px;height:16px;min-height:16px;accent-color:#e8b95c;margin:0;cursor:pointer"> Özel Etkinlikler</label>'+
   '<label for="instagramSectionVisibleToggle" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:800;white-space:nowrap"><input type="checkbox" id="instagramSectionVisibleToggle" style="appearance:auto;width:16px;height:16px;min-height:16px;accent-color:#e8b95c;margin:0;cursor:pointer"> Instagram</label>'+
+  '<label for="monthlyTopVisibilityToggle" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:800;white-space:nowrap"><input type="checkbox" id="monthlyTopVisibilityToggle" style="appearance:auto;width:16px;height:16px;min-height:16px;accent-color:#e8b95c;margin:0;cursor:pointer"> Aralık Ayı En Çok Yayın Yapanlar</label>'+
   '</div></section>';
  }
  $("modalBody").innerHTML=adminSidebarMarkup(tab)+panel;
