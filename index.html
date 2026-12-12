@@ -47,7 +47,7 @@ header{position:sticky;top:0;z-index:10;background:#0b0d12ed;backdrop-filter:blu
 .monthly-top-arrow:disabled{opacity:.28;filter:grayscale(1);cursor:default;box-shadow:none;border-color:#777;background:#343434;color:#aaa}
 @media(min-width:701px){.monthly-top-heading-controls{display:flex}}
 @media(max-width:700px){.monthly-top-heading-controls{display:none!important}}
-.monthly-top-track{display:flex;align-items:flex-start;gap:0;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:3px 2px 9px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x}
+.monthly-top-track{display:flex;align-items:flex-start;gap:0;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:3px 2px 9px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:auto}
 .monthly-top-track::-webkit-scrollbar{display:none}
 .monthly-top-card{position:relative;display:flex;flex:0 0 104px;width:104px;min-width:0;flex-direction:column;align-items:center;gap:5px;padding:5px 8px 7px;color:#f4f6fa;text-align:center;scroll-snap-align:start}
 .monthly-top-card+.monthly-top-card:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:linear-gradient(180deg,transparent,#c9a24a 18%,#e8c56f 50%,#c9a24a 82%,transparent);pointer-events:none}
@@ -69,7 +69,7 @@ header{position:sticky;top:0;z-index:10;background:#0b0d12ed;backdrop-filter:blu
 .live-channels-heading h3:before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#ff4658;box-shadow:0 0 9px #ff4658}
 .live-channels-heading span{color:#c9a24a;font-size:11px;font-weight:850;white-space:nowrap}
 .live-channels-carousel-wrap{position:relative;min-width:0;width:100%;max-width:100%}
-.live-channels-track{display:flex;align-items:center;gap:0;width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:3px 2px 9px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x}
+.live-channels-track{display:flex;align-items:center;gap:0;width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:3px 2px 9px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:auto}
 .live-channels-track::-webkit-scrollbar{display:none}
 
 .live-channel-card{display:flex;align-items:center;flex:0 0 auto;width:max-content;max-width:calc(100vw - 44px);min-width:0;min-height:64px;padding:8px 15px 8px 8px;border:0;border-radius:0;background:transparent;color:#f4f6fa;text-align:left;cursor:pointer;scroll-snap-align:start;overflow:hidden}
@@ -3105,7 +3105,7 @@ if(tiktokConnectionStatus){
 (function(){
  document.addEventListener('wheel',function(e){
   if(window.innerWidth<701 || e.ctrlKey) return;
-  const selector='#latestYoutubeTrack,#latestInstagramTrack,#liveChannelsTrack';
+  const selector='#latestYoutubeTrack,#latestInstagramTrack';
   const path=typeof e.composedPath==='function'?e.composedPath():[];
   let track=path.find(node=>node instanceof Element && node.matches(selector));
   if(!track){
