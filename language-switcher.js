@@ -132,7 +132,7 @@
     '9. Şartların güncellenmesi':['9. Updates to the terms','9. Aktualisierung der Bedingungen','9. Actualización de los términos','9. Mise à jour des conditions','9. 規約の更新','9. 약관 업데이트','9. Обновление условий','9. 条款更新'],
     '10. İletişim':['10. Contact','10. Kontakt','10. Contacto','10. Contact','10. お問い合わせ','10. 문의','10. Контакты','10. 联系方式']
   };
-  function normalize(value){return String(value||'').replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim();}
+  function normalize(value){return String(value||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();}
   const languageIndex=()=>['en','de','es','fr','ja','ko','ru','zh-CN'].indexOf(current);
   function translate(value){
     if(current==='tr'||value==null)return value;
@@ -145,7 +145,7 @@
     for(const key of keys){
       const target=DICT[key][idx];
       if(!target)continue;
-      const escaped=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      const escaped=key.replace(/([.*+?^|(){}[\]\\])/g,'\\$1');
       result=result.replace(new RegExp(escaped,'gi'),target);
     }
     return result;
