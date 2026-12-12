@@ -3389,7 +3389,7 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
  const install=()=>{
   const body=document.getElementById("modalBody");
   if(!body||!body.querySelector('.admin-tab-button.is-active[data-admin-tab="show"]'))return;
-  const panel=body.querySelector(".admin-tab-panel");
+  const panel=[...body.querySelectorAll(".admin-tab-panel")].find(item=>item.querySelector(".admin-show-options"));
   if(!panel||panel.querySelector("#monthlyTopVisibilitySetting"))return;
   let grid=panel.querySelector(".admin-show-options");
   if(!grid){grid=document.createElement("div");grid.className="admin-show-options";panel.appendChild(grid)}
