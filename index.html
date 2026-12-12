@@ -1787,6 +1787,25 @@ function initMonthlyTopArrows(){
  window.addEventListener("resize",updateMonthlyTopArrows);
  updateMonthlyTopArrows();
 }
+let monthlyTopSectionVisible=true;
+function applyMonthlyTopVisibility(visible){
+ monthlyTopSectionVisible=visible!==false;
+ const section=$("monthlyTopSection");
+ if(section)section.hidden=!monthlyTopSectionVisible;
+}
+async function loadMonthlyTopVisibility(){
+ let visible=true;
+ try{const cached=localStorage.getItem("nowa_monthly_top_visible");if(cached!==null)visible=cached==="true"}catch{}
+ applyMonthlyTopVisibility(visible);
+ try{
+  const result=await db.from("nowa_site_settings").select("monthly_top_visible").eq("id",true).maybeSingle();
+  if(result.error)throw result.error;
+  visible=result.data?.monthly_top_visible!==false;
+  try{localStorage.setItem("nowa_monthly_top_visible",String(visible))}catch{}
+  applyMonthlyTopVisibility(visible);
+ }catch(error){console.warn("Monthly visibility setting load failed:",error)}
+ return visible;
+}
 function formatMonthlyTopDuration(seconds){
  const total=Math.max(0,Math.floor(Number(seconds)||0)),hours=Math.floor(total/3600),minutes=Math.floor(total%3600/60);
  if(hours>=1)return hours+" sa. "+minutes+" dk.";
@@ -1830,7 +1849,7 @@ async function loadMonthlyTopPublishers(){
   }
   const ranked=[...totals.values()].sort((a,b)=>b.total-a.total).slice(0,10);
   if(count)count.textContent=ranked.length+" yayıncı";
-  if(!ranked.length){track.innerHTML='<div class="monthly-top-empty">Bu ay için yayın süresi kaydı bulunamadı.</div>';section.hidden=false;return}
+  if(!ranked.length){track.innerHTML='<div class="monthly-top-empty">Bu ay için yayın süresi kaydı bulunamadı.</div>';section.hidden=!monthlyTopSectionVisible;return}
   track.innerHTML=ranked.map((item,index)=>{
    const topPlatform=[...item.platforms.entries()].sort((a,b)=>b[1]-a[1])[0];
    const photo=item.publisher.avatar_url?'<img src="'+esc(item.publisher.avatar_url)+'" alt="'+esc(item.publisher.name)+'" loading="lazy" decoding="async" onerror="this.remove()">':esc((item.publisher.name||"NW").trim().slice(0,2).toUpperCase());
@@ -3064,6 +3083,7 @@ loadGameEvents();
 loadAnnouncement();
 loadGameEventsSectionVisibility();
 loadFlagVisibility();
+loadMonthlyTopVisibility();
 loadLogoFlagVisibility();
 const tiktokConnectionStatus=new URLSearchParams(location.search).get("tiktok_connection");
 if(tiktokConnectionStatus){
@@ -3364,6 +3384,40 @@ if(document.documentElement.classList.contains("admin-route")&&!window.nowaAdmin
   }
  })();
 }
+
+(function(){
+ const install=()=>{
+  const body=document.getElementById("modalBody");
+  if(!body||!body.querySelector('.admin-tab-button.is-active[data-admin-tab="show"]'))return;
+  const panel=body.querySelector(".admin-tab-panel");
+  if(!panel||panel.querySelector("#monthlyTopVisibilitySetting"))return;
+  let grid=panel.querySelector(".admin-show-options");
+  if(!grid){grid=document.createElement("div");grid.className="admin-show-options";panel.appendChild(grid)}
+  const label=document.createElement("label");
+  label.id="monthlyTopVisibilitySetting";
+  label.innerHTML='<input type="checkbox" id="monthlyTopVisibilityToggle"><span>Aylık En Çok Yayın Yapanlar</span>';
+  grid.appendChild(label);
+  const checkbox=label.querySelector("input");
+  checkbox.disabled=true;
+  db.from("nowa_site_settings").select("monthly_top_visible").eq("id",true).maybeSingle().then(result=>{
+   if(result.error)throw result.error;
+   checkbox.checked=result.data?.monthly_top_visible!==false;
+   checkbox.disabled=false;
+  }).catch(error=>{console.warn("Monthly visibility admin setting read failed:",error);checkbox.checked=monthlyTopSectionVisible;checkbox.disabled=false});
+  checkbox.addEventListener("change",async()=>{
+   const next=checkbox.checked;checkbox.disabled=true;
+   const result=await db.from("nowa_site_settings").update({monthly_top_visible:next}).eq("id",true);
+   if(result.error){checkbox.checked=!next;toast("Ayar kaydedilemedi: "+result.error.message);checkbox.disabled=false;return}
+   try{localStorage.setItem("nowa_monthly_top_visible",String(next))}catch{}
+   applyMonthlyTopVisibility(next);
+   toast(next?"Aylık yayıncı sıralaması gösterilecek.":"Aylık yayıncı sıralaması gizlendi.");
+   checkbox.disabled=false;
+  });
+ };
+ const body=document.getElementById("modalBody");
+ if(body)new MutationObserver(install).observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+ install();
+})();
 </script>
 
 <script id="nowa-desktop-menu-dismiss-v2">
