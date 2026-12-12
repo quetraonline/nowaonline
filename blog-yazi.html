@@ -1578,6 +1578,56 @@ renderDbPost().catch(e=>console.warn('Blog yazısı veritabanından alınamadı:
 })();
 </script>
 <script id="mobile-download-menu-script">(()=>{const init=()=>{const b=document.getElementById("mobileDownloadToggle"),o=document.getElementById("mobileDownloadOptions"),m=document.getElementById("mobileDownloadMenu");if(!b||!o||b.dataset.ready==="1")return;b.dataset.ready="1";b.addEventListener("click",()=>{const open=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!open));o.hidden=open;m?.classList.toggle("open",!open);});};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();</script>
+<script id="monthly-top-admin-visibility-control">
+(()=> {
+ const SUPABASE_URL="https://hfmosadynxpwkscvpard.supabase.co";
+ const SUPABASE_KEY="sb_publishable_1UDqJWj6DAKrx7tfWMs2lA_nW-Ee29S";
+ let client=null;
+ const getClient=()=>{
+  if(client)return client;
+  if(!window.supabase?.createClient)return null;
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  return client;
+ };
+ const install=()=>{
+  const modal=document.getElementById("modal");
+  if(!modal)return;
+  const activeShow=modal.querySelector('.admin-tab-button[data-admin-tab="show"].is-active');
+  if(!activeShow)return;
+  const panels=[...modal.querySelectorAll(".admin-tab-panel")];
+  const panel=panels.find(p=>!p.hidden&&p.offsetParent!==null)||panels.find(p=>!p.hidden)||panels[0];
+  if(!panel||panel.querySelector("#monthlyTopVisibleAdminSetting"))return;
+  let grid=panel.querySelector(".admin-show-options");
+  if(!grid){grid=document.createElement("div");grid.className="admin-show-options";panel.appendChild(grid)}
+  const label=document.createElement("label");
+  label.id="monthlyTopVisibleAdminSetting";
+  label.innerHTML='<input type="checkbox" id="monthlyTopVisibleAdminCheckbox"><span>Aylık En Çok Yayın Yapanlar</span>';
+  grid.appendChild(label);
+  const checkbox=label.querySelector("input");
+  checkbox.disabled=true;
+  const supabase=getClient();
+  if(!supabase){checkbox.disabled=false;checkbox.checked=true;return}
+  supabase.from("nowa_site_settings").select("monthly_top_visible").eq("id",true).maybeSingle().then(({data,error})=>{
+   if(error)throw error;
+   checkbox.checked=data?.monthly_top_visible!==false;
+   checkbox.disabled=false;
+  }).catch(error=>{console.error("Aylık sıralama görünürlük ayarı okunamadı",error);checkbox.disabled=false});
+  checkbox.addEventListener("change",async()=>{
+   const value=checkbox.checked;checkbox.disabled=true;
+   const {error}=await supabase.from("nowa_site_settings").update({monthly_top_visible:value}).eq("id",true);
+   if(error){checkbox.checked=!value;alert("Ayar kaydedilemedi: "+error.message);checkbox.disabled=false;return}
+   try{localStorage.setItem("nowa_monthly_top_visible",String(value))}catch{}
+   checkbox.disabled=false;
+  });
+ };
+ const start=()=>{
+  const modal=document.getElementById("modal");
+  if(modal)new MutationObserver(install).observe(modal,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
+  install();
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
 <script id="shared-flag-visibility-loader">
 (async()=>{
  const root=document.documentElement;
