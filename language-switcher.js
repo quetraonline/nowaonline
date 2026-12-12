@@ -62,6 +62,30 @@
     'Henüz yayın yok':['No streams yet','Noch keine Streams','Aún no hay directos','Aucun live pour le moment','まだ配信はありません','아직 방송이 없습니다','Пока нет трансляций','暂无直播'],
     'Not:':['Note:','Hinweis:','Nota:','Remarque :','注意：','참고:','Примечание:','注意：'],
     'Önemli ipucu:':['Important tip:','Wichtiger Tipp:','Consejo importante:','Conseil important :','重要なヒント：','중요 팁:','Важный совет:','重要提示：']
+    ,'1. Veri sorumlusu ve iletişim':['1. Data controller and contact','1. Verantwortlicher und Kontakt','1. Responsable del tratamiento y contacto','1. Responsable du traitement et contact','1. データ管理者と連絡先','1. 개인정보 처리자 및 연락처','1. Оператор данных и контакты','1. 数据控制者和联系方式']
+    ,'2. İşlenen bilgiler':['2. Information processed','2. Verarbeitete Informationen','2. Información tratada','2. Informations traitées','2. 取り扱う情報','2. 처리되는 정보','2. Обрабатываемая информация','2. 处理的信息']
+    ,'3. YouTube API Hizmetleri':['3. YouTube API Services','3. YouTube-API-Dienste','3. Servicios de API de YouTube','3. Services API YouTube','3. YouTube API サービス','3. YouTube API 서비스','3. Сервисы YouTube API','3. YouTube API 服务']
+    ,'4. Diğer yayın platformları':['4. Other streaming platforms','4. Andere Streaming-Plattformen','4. Otras plataformas de streaming','4. Autres plateformes de streaming','4. その他の配信プラットフォーム','4. 기타 스트리밍 플랫폼','4. Другие стриминговые платформы','4. 其他直播平台']
+    ,'5. Bilgilerin kullanım amaçları':['5. Purposes of using information','5. Zwecke der Informationsverwendung','5. Finalidades del uso de la información','5. Finalités de l’utilisation des informations','5. 情報の利用目的','5. 정보 이용 목적','5. Цели использования информации','5. 信息使用目的']
+    ,'6. Hizmet sağlayıcılar ve veri aktarımı':['6. Service providers and data transfers','6. Dienstleister und Datenübermittlung','6. Proveedores de servicios y transferencias de datos','6. Prestataires de services et transferts de données','6. サービス提供者とデータ移転','6. 서비스 제공업체 및 데이터 이전','6. Поставщики услуг и передача данных','6. 服务提供商和数据传输']
+    ,'7. Saklama ve güvenlik':['7. Retention and security','7. Speicherung und Sicherheit','7. Conservación y seguridad','7. Conservation et sécurité','7. 保存とセキュリティ','7. 보관 및 보안','7. Хранение и безопасность','7. 保存与安全']
+    ,'8. Çerezler ve yerel depolama':['8. Cookies and local storage','8. Cookies und lokaler Speicher','8. Cookies y almacenamiento local','8. Cookies et stockage local','8. Cookieとローカルストレージ','8. 쿠키 및 로컬 저장소','8. Файлы cookie и локальное хранилище','8. Cookie 和本地存储']
+    ,'9. Haklarınız ve talepleriniz':['9. Your rights and requests','9. Ihre Rechte und Anfragen','9. Tus derechos y solicitudes','9. Vos droits et demandes','9. お客様の権利と請求','9. 이용자의 권리 및 요청','9. Ваши права и запросы','9. 您的权利和请求']
+    ,'10. Çocukların gizliliği':['10. Children’s privacy','10. Datenschutz von Kindern','10. Privacidad de los menores','10. Confidentialité des enfants','10. 子どものプライバシー','10. 아동 개인정보 보호','10. Конфиденциальность детей','10. 儿童隐私']
+    ,'11. Politika değişiklikleri':['11. Policy changes','11. Änderungen der Richtlinie','11. Cambios en la política','11. Modifications de la politique','11. ポリシーの変更','11. 정책 변경','11. Изменения политики','11. 政策变更']
+    ,'1. Çerez nedir?':['1. What are cookies?','1. Was sind Cookies?','1. ¿Qué son las cookies?','1. Que sont les cookies ?','1. Cookieとは？','1. 쿠키란 무엇인가요?','1. Что такое файлы cookie?','1. 什么是 Cookie？']
+    ,'2. Sitede kullanılan teknolojiler':['2. Technologies used on the site','2. Auf der Website verwendete Technologien','2. Tecnologías utilizadas en el sitio','2. Technologies utilisées sur le site','2. サイトで使用される技術','2. 사이트에서 사용하는 기술','2. Технологии, используемые на сайте','2. 网站使用的技术']
+    ,'3. Çerez tercihleri':['3. Cookie preferences','3. Cookie-Einstellungen','3. Preferencias de cookies','3. Préférences des cookies','3. Cookie設定','3. 쿠키 설정','3. Настройки файлов cookie','3. Cookie 偏好设置']
+    ,'1. Site ve hizmet kapsamı':['1. Scope of the site and services','1. Umfang der Website und Dienste','1. Alcance del sitio y los servicios','1. Champ du site et des services','1. サイトとサービスの範囲','1. 사이트 및 서비스 범위','1. Область действия сайта и услуг','1. 网站和服务范围']
+    ,'2. Hizmetin kullanımı':['2. Use of the service','2. Nutzung des Dienstes','2. Uso del servicio','2. Utilisation du service','2. サービスの利用','2. 서비스 이용','2. Использование сервиса','2. 服务使用']
+    ,'3. Yayıncı ve platform bilgileri':['3. Streamer and platform information','3. Streamer- und Plattforminformationen','3. Información de streamers y plataformas','3. Informations sur les streamers et les plateformes','3. 配信者とプラットフォーム情報','3. 스트리머 및 플랫폼 정보','3. Информация о стримерах и платформах','3. 主播和平台信息']
+    ,'4. Üçüncü taraf platformlar':['4. Third-party platforms','4. Drittanbieterplattformen','4. Plataformas de terceros','4. Plateformes tierces','4. サードパーティプラットフォーム','4. 타사 플랫폼','4. Сторонние платформы','4. 第三方平台']
+    ,'5. Fikri mülkiyet ve içerik':['5. Intellectual property and content','5. Geistiges Eigentum und Inhalte','5. Propiedad intelectual y contenido','5. Propriété intellectuelle et contenu','5. 知的財産とコンテンツ','5. 지식재산권 및 콘텐츠','5. Интеллектуальная собственность и контент','5. 知识产权和内容']
+    ,'6. Sorumluluğun sınırları':['6. Limitation of liability','6. Haftungsbeschränkung','6. Limitación de responsabilidad','6. Limitation de responsabilité','6. 責任の制限','6. 책임의 제한','6. Ограничение ответственности','6. 责任限制']
+    ,'7. Hizmette değişiklik ve erişimin kısıtlanması':['7. Changes to the service and restriction of access','7. Änderungen des Dienstes und Zugangsbeschränkungen','7. Cambios en el servicio y restricción de acceso','7. Modifications du service et restriction d’accès','7. サービスの変更とアクセス制限','7. 서비스 변경 및 접근 제한','7. Изменение сервиса и ограничение доступа','7. 服务变更和访问限制']
+    ,'8. Gizlilik':['8. Privacy','8. Datenschutz','8. Privacidad','8. Confidentialité','8. プライバシー','8. 개인정보 보호','8. Конфиденциальность','8. 隐私']
+    ,'9. Şartların güncellenmesi':['9. Updates to the terms','9. Aktualisierung der Bedingungen','9. Actualización de los términos','9. Mise à jour des conditions','9. 規約の更新','9. 약관 업데이트','9. Обновление условий','9. 条款更新']
+    ,'10. İletişim':['10. Contact','10. Kontakt','10. Contacto','10. Contact','10. お問い合わせ','10. 문의','10. Контакты','10. 联系方式']
   };
   function normalize(value){return String(value||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();}
   function translate(value){const row=DICT[normalize(value)];return current==='tr'||!row?value:(row[['en','de','es','fr','ja','ko','ru','zh-CN'].indexOf(current)]||value);}
@@ -78,6 +102,13 @@
       if(el.closest('.nowa-language-switcher,[data-no-translate]'))return;
       ['placeholder','title','aria-label'].forEach(attr=>{if(!el.hasAttribute(attr))return;const marker='data-nowa-original-'+attr;if(!el.hasAttribute(marker))el.setAttribute(marker,el.getAttribute(attr));el.setAttribute(attr,translate(el.getAttribute(marker)));});
     });
+    if (root === document.body) {
+      const title = document.querySelector('title');
+      if (title) {
+        if (!title.dataset.nowaOriginalTitle) title.dataset.nowaOriginalTitle = title.textContent;
+        title.textContent = translated(title.dataset.nowaOriginalTitle);
+      }
+    }
   }
   const style = document.createElement('style');
   style.textContent = [
