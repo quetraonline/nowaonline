@@ -1303,6 +1303,7 @@ body,body button,body input,body select,body textarea{font-family:Inter,system-u
 
 <style id="desktop-brand-no-home-navigation-style">@media(min-width:701px){#siteMenu>a.brand-menu{pointer-events:none!important;cursor:default!important}}</style>
 <script id="desktop-brand-no-home-navigation">(function(){const brand=document.querySelector("#siteMenu>a.brand-menu");if(!brand)return;const home=brand.getAttribute("href")||"/";const media=window.matchMedia("(min-width:701px)");const apply=()=>{if(media.matches){brand.removeAttribute("href");brand.removeAttribute("aria-label");brand.setAttribute("aria-disabled","true");}else{brand.setAttribute("href",home);brand.setAttribute("aria-label","Ana sayfaya git");brand.removeAttribute("aria-disabled");}};apply();if(media.addEventListener)media.addEventListener("change",apply);else media.addListener(apply);})();</script>
+
 <style id="nowa-global-scrollbar-design">
 html,body,*{scrollbar-width:auto;scrollbar-color:#a6a6a6 #252b34}
 *::-webkit-scrollbar{width:15px;height:15px}
