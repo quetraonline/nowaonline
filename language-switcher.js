@@ -31,7 +31,9 @@
   }
   const style = document.createElement('style');
   style.textContent = [
-    '.nowa-language-switcher{position:relative;z-index:1002;flex:0 0 auto;margin-right:4px;font:inherit}',
+    '.nowa-language-strip{position:relative;z-index:1001;width:100%;min-height:38px;display:flex;align-items:center;border-top:1px solid #ffffff10;border-bottom:1px solid #ffffff12;background:rgba(11,14,20,.96)}',
+    '.nowa-language-strip-content{width:min(1160px,calc(100% - 32px));margin:0 auto;display:flex;align-items:center;justify-content:flex-end;padding:5px 0}',
+    '.nowa-language-switcher{position:relative;z-index:1002;flex:0 0 auto;margin:0;font:inherit}',
     '.nowa-language-trigger{height:30px;min-width:104px;display:inline-flex;align-items:center;justify-content:space-between;gap:7px;padding:0 9px;border:1px solid #3a414d;border-radius:8px;background:#11151d;color:#f3f4f6;font-size:11px;font-weight:800;line-height:1;cursor:pointer;white-space:nowrap}',
     '.nowa-language-trigger:hover,.nowa-language-trigger[aria-expanded="true"]{border-color:#d9ad57;background:#191b20}',
     '.nowa-language-trigger .nowa-language-flag{font-size:14px;line-height:1}',
@@ -48,16 +50,23 @@
     'body{top:0!important}',
     '.goog-te-gadget,.goog-te-gadget-simple{display:none!important}',
     'iframe.goog-te-menu-frame{max-width:95vw!important}',
-    '@media(max-width:600px){.nowa-language-switcher{margin-right:0}.nowa-language-trigger{height:28px;min-width:91px;padding:0 7px;font-size:10px}.nowa-language-menu{width:205px;max-height:65vh;left:0}.top-info-strip-content{gap:8px!important}}'
+    '@media(max-width:600px){.nowa-language-strip{min-height:34px}.nowa-language-strip-content{width:calc(100% - 24px);padding:4px 0}.nowa-language-trigger{height:28px;min-width:91px;padding:0 7px;font-size:10px}.nowa-language-menu{width:205px;max-height:65vh;left:auto;right:0}}'
   ].join('');
   document.head.appendChild(style);
   function mount() {
-    const host = document.querySelector('.top-info-strip-content');
-    if (!host || document.querySelector('.nowa-language-switcher')) return;
+    const infoStrip = document.querySelector('.top-info-strip');
+    if (!infoStrip || document.querySelector('.nowa-language-strip')) return;
+    const bar = document.createElement('div');
+    bar.className = 'nowa-language-strip';
+    bar.setAttribute('aria-label', 'Dil seçimi');
+    const host = document.createElement('div');
+    host.className = 'nowa-language-strip-content';
     const root = document.createElement('div');
     root.className = 'nowa-language-switcher';
     root.innerHTML = '<button class="nowa-language-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Dil seçimi"><span class="nowa-language-current"></span><span class="nowa-language-chevron" aria-hidden="true">▾</span></button><div class="nowa-language-menu" role="listbox" aria-label="Dil seçimi"></div>';
-    host.insertBefore(root, host.firstChild);
+    host.appendChild(root);
+    bar.appendChild(host);
+    infoStrip.insertAdjacentElement('afterend', bar);
     const trigger = root.querySelector('.nowa-language-trigger');
     const menu = root.querySelector('.nowa-language-menu');
     function render() {
