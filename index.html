@@ -1797,7 +1797,7 @@ async function loadMonthlyTopPublishers(){
  if(!section||!track)return;
  const bounds=getIstanbulMonthBounds();
  const monthName=new Intl.DateTimeFormat("tr-TR",{month:"long",timeZone:"Europe/Istanbul"}).format(new Date()).toLocaleUpperCase("tr-TR");
- if(title)title.textContent=monthName+" AYI EN ÇOK YAYIN YAPANLAR";
+ if(title)title.innerHTML='<span class="monthly-top-title-icon" aria-hidden="true">🏆</span> '+monthName+" AYI EN ÇOK YAYIN YAPANLAR";
  track.innerHTML='<div class="monthly-top-empty">Aylık yayın süreleri yükleniyor...</div>';
  try{
   const rows=[];
