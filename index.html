@@ -1856,12 +1856,12 @@ async function loadMonthlyTopPublishers(){
    return '<article class="monthly-top-card" title="'+esc(item.publisher.name)+' · '+esc(topPlatform[0])+' · '+esc(formatMonthlyTopDuration(topPlatform[1]))+'"><span class="monthly-top-rank">#'+(index+1)+'</span><div class="monthly-top-avatar">'+photo+'</div><span class="monthly-top-name">'+esc(item.publisher.name)+'</span><span class="monthly-top-platform">'+platformIcon(topPlatform[0])+' '+esc(topPlatform[0])+'</span><span class="monthly-top-duration">'+esc(formatMonthlyTopDuration(topPlatform[1]))+'</span></article>';
   }).join("");
   initMonthlyTopArrows();
-  section.hidden=false;
+  section.hidden=!monthlyTopSectionVisible;
  }catch(error){
   console.warn("Aylık en çok yayın yapanlar yüklenemedi:",error);
   if(count)count.textContent="";
   track.innerHTML='<div class="monthly-top-empty">Aylık yayın istatistikleri şu anda yüklenemedi.</div>';
-  section.hidden=false;
+  section.hidden=!monthlyTopSectionVisible;
  }
 }
 
