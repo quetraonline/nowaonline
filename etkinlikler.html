@@ -1019,7 +1019,10 @@ function specialDayDownloadMarkup(day){
    let start=rawStart-startDayOffset*86400,end=endSec(e,rawStart)-startDayOffset*86400,current=nowSeconds-effectiveOffset*86400;
    if(section==="special"&&rawStart<21600){start+=86400;end+=86400;}
    return {...e,start,end,current,_startDayOffset:startDayOffset,live:current>=start&&current<end,done:current>=end,remaining:Math.max(0,start-current),left:Math.max(0,end-current)};
-  }).filter(Boolean).filter(e=>!term||[e.event_title,e.event_name,e.server].some(value=>String(value||"").toLocaleLowerCase("tr-TR").includes(term))).sort((a,b)=>{const priority=e=>e.done?0:e.live?1:2;return priority(a)-priority(b)||(a.done?b.end-a.end:a.start-b.start)||Number(a.sort_order||0)-Number(b.sort_order||0)});\n  // Kural: bitenler en üstte, aktifler altında, yaklaşanlar en altta.\n  // Aktif etkinlik yoksa bitenleri koru ve yalnızca en yakın iki yaklaşanı göster.\n  if(!selected.some(e=>e.live)){let upcoming=0;selected=selected.filter(e=>e.done||e.live||upcoming++<2)}
+  }).filter(Boolean).filter(e=>!term||[e.event_title,e.event_name,e.server].some(value=>String(value||"").toLocaleLowerCase("tr-TR").includes(term))).sort((a,b)=>{const priority=e=>e.done?0:e.live?1:2;return priority(a)-priority(b)||(a.done?b.end-a.end:a.start-b.start)||Number(a.sort_order||0)-Number(b.sort_order||0)});
+  // Kural: bitenler en üstte, aktifler altında, yaklaşanlar en altta.
+  // Aktif etkinlik yoksa bitenleri koru ve yalnızca en yakın iki yaklaşanı göster.
+  if(!selected.some(e=>e.live)){let upcoming=0;selected=selected.filter(e=>e.done||e.live||upcoming++<2)}
   if(dayLabel)dayLabel.innerHTML=sectionDateText(effectiveOffset)+' <span style="color:#ffffff">· '+selected.length+' Etkinlik</span>';
   if(!selected.length){list.innerHTML='<div class="event-empty">'+(term?'Aramanızla eşleşen etkinlik bulunamadı.':'Bu gün için planlanmış etkinlik bulunmuyor.')+'</div>'+(section==="special"?specialDayDownloadMarkup(effectiveDay):"");return}
   list.innerHTML=selected.map(e=>{
