@@ -1860,7 +1860,7 @@ async function loadMonthlyTopPublishers(){
    item.platforms.set(label,(item.platforms.get(label)||0)+seconds);
    item.total+=seconds;
   }
-  const ranked=[...totals.values()].sort((a,b)=>Math.max(0,...b.platforms.values())-Math.max(0,...a.platforms.values())||b.total-a.total).slice(0,10);
+  const ranked=[...totals.values()].sort((a,b)=>Math.max(0,...b.platforms.values())-Math.max(0,...a.platforms.values())||b.total-a.total).slice(0,15);
   if(count)count.textContent=ranked.length+" yayıncı";
   if(!ranked.length){track.innerHTML='<div class="monthly-top-empty">Bu ay için yayın süresi kaydı bulunamadı.</div>';section.hidden=!monthlyTopSectionVisible;return}
   track.innerHTML=ranked.map((item,index)=>{
