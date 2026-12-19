@@ -1712,17 +1712,17 @@ function renderLiveChannels(){
  const section=$("liveChannelsSection"),track=$("liveChannelsTrack"),count=$("liveChannelsCount");
  if(!section||!track)return;
  const live=publishers.filter(p=>(livePublisherPlatforms.get(p.id)?.size||0)>0);
- section.hidden=!liveChannelsVisible||!live.length;
- if(count)count.textContent=live.length+" yayıncı canlı";
+ section.hidden=!liveChannelsVisible;
+ if(count)count.textContent=live.length?live.length+" yayıncı canlı":"";
  if(!section.hidden&&location.hash==="#liveChannelsSection"&&!window.nowaLiveHashScrolled){window.nowaLiveHashScrolled=true;requestAnimationFrame(()=>section.scrollIntoView({behavior:"smooth",block:"start"}));}
  const topLiveCount=$("topLiveCount");if(topLiveCount)topLiveCount.textContent=live.length+" yayıncı";
- track.innerHTML=live.map(p=>{
+ track.innerHTML=live.length?live.map(p=>{
   const platforms=Array.from(livePublisherPlatforms.get(p.id)||[]).sort((a,b)=>["TikTok","Twitch","YouTube","Kick"].indexOf(a)-["TikTok","Twitch","YouTube","Kick"].indexOf(b));
   const status='<button type="button" class="live-status live-stats-frame" data-live-stats-id="'+esc(p.id)+'" aria-label="'+esc(p.name)+' yayın istatistiklerini aç" title="Yayın istatistiklerini aç"></button>';
   const platformColors={TikTok:"#f5f5f5",Twitch:"#b58aff",YouTube:"#ff4545",Kick:"#53e39a"};
   const platformIcons=platforms.map(platform=>'<span class="live-channel-platform-icon '+platform.toLowerCase()+'" title="'+esc(platform)+'" aria-label="'+esc(platform)+'" style="color:'+(platformColors[platform]||"#d7dce5")+'">'+platformIcon(platform)+'</span>').join("");
   return '<div class="live-channel-card live-channel-avatar-only" data-live-stats-id="'+esc(p.id)+'" role="button" tabindex="0" aria-label="'+esc(p.name)+' yayın istatistiklerini aç"><div class="avatar live-avatar">'+avatar(p)+'</div><span class="live-channel-name" title="'+esc(p.name)+'">'+esc(p.name)+'</span><span class="live-channel-platforms" aria-label="Canlı yayın platformları">'+platformIcons+'</span></div>';
- }).join("");
+ }).join(""):'<div class="empty"><strong>Şu anda canlı yayında olan yayıncı yok.</strong></div>';
  requestAnimationFrame(updateLiveChannelsArrows);
 }
 function updateLiveChannelsArrows(){
