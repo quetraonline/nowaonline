@@ -571,6 +571,10 @@ body img{
 .mod-description-box .mod-description-thanks{margin:22px 0 0;color:#efc66f;font-weight:800}
 .mod-description-date{margin:9px 0 0!important;color:#aeb6c2;font-size:13px}
 .mod-description-date strong{color:#efc66f}
+.mod-update-gallery{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:center;margin:12px 0 4px}
+.mod-update-gallery img{display:block;width:100%;max-width:120px;max-height:105px;height:auto;aspect-ratio:1/1;justify-self:center;object-fit:contain;border:1px solid #ffffff18;border-radius:9px;background:#0b1017;padding:4px}
+@media(max-width:600px){.mod-update-gallery{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mod-update-gallery img{max-width:100%;max-height:88px;padding:3px}}
+
 .mod-video-divider{margin:16px 0 20px}
 .mod-description-box h3.mod-video-title{margin:0 0 14px;color:#efc66f}
 .mod-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
@@ -816,6 +820,15 @@ ead>
 
  <p class="mod-description-thanks">Desteğiniz için teşekkür ederim! Yamayı Geliştirmeye Devam Edeceğim. 😊</p>
  <p class="mod-description-date"><strong>Güncelleme Tarihi:</strong> 07.09.2025</p>
+ <div class="mod-update-gallery" aria-label="Mod görselleri">
+  <img src="/img/mod/1.png" alt="Mod görseli 1" loading="lazy" decoding="async">
+  <img src="/img/mod/2.png" alt="Mod görseli 2" loading="lazy" decoding="async">
+  <img src="/img/mod/3.png" alt="Mod görseli 3" loading="lazy" decoding="async">
+  <img src="/img/mod/4.png" alt="Mod görseli 4" loading="lazy" decoding="async">
+  <img src="/img/mod/5.png" alt="Mod görseli 5" loading="lazy" decoding="async">
+  <img src="/img/mod/6.png" alt="Mod görseli 6" loading="lazy" decoding="async">
+  <img src="/img/mod/7.png" alt="Mod görseli 7" loading="lazy" decoding="async">
+ </div>
  <div class="mod-forum-source-box">
   <strong class="mod-forum-source-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72"/></svg>Resmi Forum Konusu:</strong>
   <span class="mod-forum-source-divider" aria-hidden="true"></span>
