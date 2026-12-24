@@ -465,6 +465,8 @@ header .menu-dropdown{z-index:40}
 .game-events-admin-day-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-top:12px;scrollbar-width:thin}.game-events-admin-day-tab{flex:1;min-width:72px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}.game-events-admin-day-tab.active{border-color:#e8b95c;background:linear-gradient(135deg,#e8b95c,#ffdf83);color:#241b0b}.game-events-admin-day-tab span{display:block;margin-top:2px;font-size:10px;opacity:.75}.game-events-admin-items{display:flex;flex-direction:column;gap:8px;margin-top:4px}.game-events-admin-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 #gameEventsAdminPreview{display:block!important;width:100%;min-width:0;clear:both;margin-top:18px}
 .game-events-admin-preview{display:block;width:100%;box-sizing:border-box;margin-top:0;padding:14px;border:1px solid #66502f;border-radius:12px;background:rgba(35,30,23,.42)}
+.game-events-admin-preview-title{display:block;margin:0 0 10px;padding:0;color:#e8b95c;font-size:14px;font-weight:950;line-height:1.35}
+
 .game-events-admin-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #8d6a3655}
 .game-events-admin-preview-head strong{color:#e8b95c;font-size:14px;font-weight:950}
 .game-events-admin-preview-head small{color:#9aa5b4;font-size:11px}
@@ -3307,7 +3309,7 @@ function renderSpecialEventsAdminPreview(day){
   const bg=image?'--event-bg:url(&quot;'+esc(image)+'&quot;)':"";
   return '<article class="game-event-row is-next" style="'+bg+'"><img class="game-event-image" src="'+esc(image)+'" alt="" loading="lazy"><div class="game-event-info"><strong title="'+esc(e.event_title||e.event_name)+'">'+esc(e.event_title||e.event_name)+'</strong><small class="game-event-server">'+esc(e.server||"Ares - Atlas")+'</small><time>'+time+'</time></div></article>';
  }).join("");
- return '<section class="game-events-admin-preview"><div class="game-events-admin-preview-head"><strong>'+dateLabel+' '+dayLabel+' ETKİNLİKLERİ</strong></div><div class="game-events-admin-preview-list">'+(cards||'<div class="game-events-empty">Bu gün için planlanmış etkinlik bulunmuyor.</div>')+'</div></section>';
+ return '<div class="game-events-admin-preview-title">'+dateLabel+' '+dayLabel+' ETKİNLİKLERİ</div><section class="game-events-admin-preview"><div class="game-events-admin-preview-list">'+(cards||'<div class="game-events-empty">Bu gün için planlanmış etkinlik bulunmuyor.</div>')+'</div></section>';
 }
 function renderGameEventsAdminList(section=$("modal").dataset.gameEventSection||"weekly"){
  const box=$("gameEventsAdminList");if(!box)return;
