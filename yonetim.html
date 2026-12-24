@@ -3293,27 +3293,22 @@ async function refreshGameEventsAdminList(section=$("modal").dataset.gameEventSe
 function renderSpecialEventsAdminPreview(day){
  const now=turkeyClockParts(),nowSec=now.hour*3600+now.minute*60+now.second,displayWeekday=Number(day);
  const daysForward=(displayWeekday-now.weekday+7)%7;
- const selected=gameEventsCache.filter(e=>e.section==="special"&&e.is_active!==false).map(e=>{
-  const explicit=e.end_weekday!==null&&e.end_weekday!==undefined&&e.end_weekday!=="";
-  const elapsed=explicit?(displayWeekday-Number(e.weekday)+7)%7:0;
-  const endOffset=explicit?(Number(e.end_weekday)-Number(e.weekday)+7)%7:(gameEventEndSeconds(e,gameEventRawStartSeconds(e))>86400?1:0);
-  if(elapsed>endOffset)return null;
-  if(!explicit&&elapsed>0&&endOffset===0)return null;
-  const rawStart=specialEventStartSeconds(e);
-  const start=rawStart-elapsed*86400;
-  const end=specialEventEndSeconds(e,rawStart)-elapsed*86400;
-  const current=daysForward===0?nowSec:(daysForward<=3?0:86400);
-  return {...e,_start:start,_end:end,_current:current,_elapsed:elapsed,_live:current>=start&&current<end,_done:current>=end,_next:current<start};
- }).filter(Boolean).sort((a,b)=>{
+ // Yönetim önizlemesinde yalnızca seçilen güne başlangıcı tanımlanmış
+ // etkinlikleri göster. Gece yarısını aşan etkinlik de kendi başlangıç
+ // gününün sekmesinde kalır; diğer günlerin sekmelerinde tekrarlanmaz.
+ const selected=gameEventsCache.filter(e=>e.section==="special"&&e.is_active!==false&&Number(e.weekday)===displayWeekday).map(e=>{
+  const start=specialEventStartSeconds(e),end=specialEventEndSeconds(e,start);
+  const current=daysForward===0?nowSec:daysForward<=3?0:86400;
+  return {...e,_start:start,_end:end,_current:current,_elapsed:0,_live:current>=start&&current<end,_done:current>=end,_next:current<start};
+ }).sort((a,b)=>{
   const rank=e=>e._live?0:e._next?1:2;
   return rank(a)-rank(b)||(a._start-b._start)||Number(a.sort_order||0)-Number(b.sort_order||0);
  });
  const cards=selected.map(e=>{
   const image=gameEventImageFor(e)||"",cls=e._live?"is-live":e._done?"is-done":"is-next",status=e._live?"AKTİF":e._done?"BİTTİ":"SIRADA";
   const progress=e._live?Math.max(0,Math.min(100,((e._current-e._start)/Math.max(1,e._end-e._start))*100)):0;
-  const startDay=e._elapsed>0?GAME_EVENT_DAYS[Number(e.weekday)]+" ":"";
   const endDay=e.end_weekday!==null&&e.end_weekday!==undefined&&e.end_weekday!==""?GAME_EVENT_DAYS[Number(e.end_weekday)]+" ":"";
-  const time=startDay+gameEventClockText(e.start_time)+(e.end_time?" – "+endDay+gameEventClockText(e.end_time):"");
+  const time=gameEventClockText(e.start_time)+(e.end_time?" – "+endDay+gameEventClockText(e.end_time):"");
   const bg=image?'--event-bg:url(&quot;'+esc(image)+'&quot;)':"";
   return '<article class="game-event-row '+cls+'" style="'+bg+(e._live?';--special-progress:'+progress+'%':'')+'"><img class="game-event-image" src="'+esc(image)+'" alt="" loading="lazy"><div class="game-event-info"><strong title="'+esc(e.event_title||e.event_name)+'">'+esc(e.event_title||e.event_name)+'</strong><small class="game-event-server">'+esc(e.server||"Ares - Atlas")+'</small><time>'+time+'</time></div><span class="game-event-status">'+status+'</span>'+(e._live?'<div class="special-event-progress" aria-hidden="true"><i style="width:'+progress+'%"></i></div>':"")+'</article>';
  }).join("");
