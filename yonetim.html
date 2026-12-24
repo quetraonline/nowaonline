@@ -472,7 +472,7 @@ header .menu-dropdown{z-index:40}
 .game-events-admin-preview-head small{color:#9aa5b4;font-size:11px}
 .game-events-admin-preview-list{display:flex;flex-direction:column;gap:9px}
 .game-events-admin-preview .game-event-row{gap:10px;padding:10px 11px;border:1px solid #454550;border-radius:15px;background-color:#2b2a36}
-.game-events-admin-preview .special-preview-row{display:grid;grid-template-columns:64px 1px 112px 1px 82px 1px minmax(180px,1fr);align-items:center;gap:0;min-height:76px;padding:8px 12px}
+.game-events-admin-preview .special-preview-row{display:grid;grid-template-columns:64px 1px 100px 1px minmax(180px,1fr);align-items:center;gap:0;min-height:76px;padding:8px 12px}
 .special-preview-logo{display:flex;align-items:center;justify-content:center;padding:0 10px 0 0;min-width:0}
 .special-preview-logo .game-event-image{width:54px;height:54px;flex:0 0 54px;object-fit:contain}
 .special-preview-divider{display:block;width:1px;height:46px;background:linear-gradient(180deg,transparent,#d8ad55 15%,#f4d88b 50%,#d8ad55 85%,transparent);box-shadow:0 0 5px #d8ad5566}
@@ -495,7 +495,7 @@ header .menu-dropdown{z-index:40}
 .game-events-admin-preview .game-event-status{flex:none;min-width:max-content;padding:6px 9px;border-radius:8px;background:#454550;color:#c9c7d2;font-size:12px;font-weight:950;white-space:nowrap}
 .game-events-admin-preview .game-event-row.is-live .game-event-status{background:#193222;color:#3ecf5a}
 .game-events-admin-preview .game-event-row.is-next .game-event-status{background:#6b4b25;color:#ffcf7b}
-@media(max-width:700px){#gameEventsAdminPreview{margin-top:14px}.game-events-admin-preview{padding:0}.game-events-admin-preview .special-preview-row{grid-template-columns:48px 1px 84px 1px 62px 1px minmax(155px,1fr);min-width:390px;min-height:68px;padding:7px 9px}.special-preview-logo{padding-right:7px}.special-preview-logo .game-event-image{width:42px;height:42px;flex-basis:42px}.special-preview-divider{height:40px}.special-preview-date{gap:3px;padding:0 9px 0 12px}.special-preview-date strong,.special-preview-time{font-size:12px}.special-preview-date small,.special-preview-server{font-size:10px}.special-preview-time,.special-preview-server{padding-left:12px;padding-right:9px}.special-preview-name{padding-left:12px;font-size:12px}}
+@media(max-width:700px){#gameEventsAdminPreview{margin-top:14px}.game-events-admin-preview{padding:0}.game-events-admin-preview .special-preview-row{grid-template-columns:48px 1px 78px 1px minmax(155px,1fr);min-width:290px;min-height:68px;padding:7px 9px}.special-preview-logo{padding-right:7px}.special-preview-logo .game-event-image{width:42px;height:42px;flex-basis:42px}.special-preview-divider{height:40px}.special-preview-time{padding-left:12px;padding-right:9px;font-size:12px}.special-preview-server{font-size:10px}.special-preview-event{gap:4px;padding-left:12px}.special-preview-name{font-size:12px}}
 
 .game-events-admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .game-events-admin-row small{display:block;color:var(--muted);font-size:11px}
@@ -3318,7 +3318,7 @@ function renderSpecialEventsAdminPreview(day){
   const image=gameEventImageFor(e)||"";
   const time=gameEventClockText(e.start_time);
   const bg=image?'--event-bg:url(&quot;'+esc(image)+'&quot;)':"";
-  return '<article class="game-event-row is-next special-preview-row" style="'+bg+'"><div class="special-preview-logo"><img class="game-event-image" src="'+esc(image)+'" alt="" loading="lazy"></div><span class="special-preview-divider"></span><div class="special-preview-date"><strong>'+dateLabel+'</strong><small>'+dayLabel+'</small></div><span class="special-preview-divider"></span><div class="special-preview-time">'+time+'</div><span class="special-preview-divider"></span><div class="special-preview-event"><strong class="special-preview-name" title="'+esc(e.event_title||e.event_name)+'">'+esc(e.event_title||e.event_name)+'</strong><small class="special-preview-server">'+esc(e.server||"Ares - Atlas")+'</small></div></article>';
+  return '<article class="game-event-row is-next special-preview-row" style="'+bg+'"><div class="special-preview-logo"><img class="game-event-image" src="'+esc(image)+'" alt="" loading="lazy"></div><span class="special-preview-divider"></span><div class="special-preview-time">'+time+'</div><span class="special-preview-divider"></span><div class="special-preview-event"><strong class="special-preview-name" title="'+esc(e.event_title||e.event_name)+'">'+esc(e.event_title||e.event_name)+'</strong><small class="special-preview-server">'+esc(e.server||"Ares - Atlas")+'</small></div></article>';
  }).join("");
  return '<div class="game-events-admin-preview-title">'+dateLabel+' '+dayLabel+' ETKİNLİKLERİ</div><section class="game-events-admin-preview"><div class="game-events-admin-preview-list">'+(cards||'<div class="game-events-empty">Bu gün için planlanmış etkinlik bulunmuyor.</div>')+'</div></section>';
 }
