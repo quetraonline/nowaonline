@@ -3077,7 +3077,7 @@ function renderSpecialEventsAdminPreview(day){
   if(!hasEnd&&Number(e.weekday)!==Number(day))return null;
   const start=specialEventStartSeconds(e)-elapsedDays*86400;
   const end=specialEventEndSeconds(e,specialEventStartSeconds(e))-elapsedDays*86400;
-  return {...e,_start:start,_end:end,_live:nowSec>=start&&nowSec<end,_done:nowSec>=end,_remaining:Math.max(0,start-nowSec),_left:Math.max(0,end-nowSec)};
+  return {...e,_start:start,_end:end,_startDayOffset:elapsedDays,_live:nowSec>=start&&nowSec<end,_done:nowSec>=end,_remaining:Math.max(0,start-nowSec),_left:Math.max(0,end-nowSec)};
  }).filter(Boolean).sort((a,b)=>{
   const priority=e=>e._live?0:e._done?2:1;
   return priority(a)-priority(b)||(a._live||!a._done?a._start-b._start:b._end-a._end)||Number(a.sort_order||0)-Number(b.sort_order||0);
