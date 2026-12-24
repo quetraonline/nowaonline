@@ -3290,8 +3290,12 @@ async function refreshGameEventsAdminList(section=$("modal").dataset.gameEventSe
  gameEventsCache=data||[];renderGameEventsAdminList(section);
 }
 function renderSpecialEventsAdminPreview(day){
- const displayWeekday=Number(day);
- // Önizlemede yalnızca seçili güne ait etkinlikler gösterilir.
+ const displayWeekday=Number(day),now=turkeyClockParts();
+ const dateParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Etc/GMT-3",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const part=k=>Number(dateParts.find(p=>p.type===k)?.value||0);
+ const selectedDate=new Date(Date.UTC(part("year"),part("month")-1,part("day")+(displayWeekday-now.weekday)));
+ const dateLabel=new Intl.DateTimeFormat("tr-TR",{timeZone:"UTC",day:"numeric",month:"long"}).format(selectedDate).toLocaleUpperCase("tr-TR");
+ const dayLabel=GAME_EVENT_DAYS[displayWeekday].toLocaleUpperCase("tr-TR");
  const selected=gameEventsCache.filter(e=>e.section==="special"&&e.is_active!==false&&Number(e.weekday)===displayWeekday).sort((a,b)=>{
   const startA=specialEventStartSeconds(a),startB=specialEventStartSeconds(b);
   return startA-startB||Number(a.sort_order||0)-Number(b.sort_order||0);
@@ -3303,7 +3307,7 @@ function renderSpecialEventsAdminPreview(day){
   const bg=image?'--event-bg:url(&quot;'+esc(image)+'&quot;)':"";
   return '<article class="game-event-row is-next" style="'+bg+'"><img class="game-event-image" src="'+esc(image)+'" alt="" loading="lazy"><div class="game-event-info"><strong title="'+esc(e.event_title||e.event_name)+'">'+esc(e.event_title||e.event_name)+'</strong><small class="game-event-server">'+esc(e.server||"Ares - Atlas")+'</small><time>'+time+'</time></div></article>';
  }).join("");
- return '<section class="game-events-admin-preview"><div class="game-events-admin-preview-head"><strong>Özel Etkinlikler Önizlemesi</strong><small>'+GAME_EVENT_DAYS[displayWeekday]+' · Sayaçsız görünüm</small></div><div class="game-events-admin-preview-list">'+(cards||'<div class="game-events-empty">Bu gün için planlanmış etkinlik bulunmuyor.</div>')+'</div></section>';
+ return '<section class="game-events-admin-preview"><div class="game-events-admin-preview-head"><strong>'+dateLabel+' '+dayLabel+' ETKİNLİKLERİ</strong></div><div class="game-events-admin-preview-list">'+(cards||'<div class="game-events-empty">Bu gün için planlanmış etkinlik bulunmuyor.</div>')+'</div></section>';
 }
 function renderGameEventsAdminList(section=$("modal").dataset.gameEventSection||"weekly"){
  const box=$("gameEventsAdminList");if(!box)return;
