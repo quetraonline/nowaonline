@@ -3054,7 +3054,7 @@ async function gameEventsAdminView(section="weekly"){
  if(!isAdmin){const {data}=await db.auth.getUser();if(!await checkAdmin(data.user)){loginView();return}}
  $("modalTitle").textContent="YÖNETİM PANELİ";
  const sectionTitle=section==="special"?"ÖZEL ETKİNLİKLER":"HAFTALIK ETKİNLİKLER";
- $("modalBody").innerHTML=adminSidebarMarkup("",section)+'<section class="admin-tab-panel admin-event-workspace"><div class="admin-event-workspace-head"><div><h4>'+sectionTitle+'</h4><p>Seçili etkinlik türünün kayıtlarını buradan düzenleyebilirsin.</p></div><div class="admin-event-workspace-actions"><button class="btn goldbtn" type="button" id="newGameEvent">+ Etkinlik ekle</button></div></div><div class="game-events-admin-list" id="gameEventsAdminList">Yükleniyor...</div><div id="gameEventsAdminPreview"></div></section>';
+ $("modalBody").innerHTML=adminSidebarMarkup("",section)+'<section class="admin-tab-panel admin-event-workspace"><div class="admin-event-workspace-head"><div><h4>'+sectionTitle+'</h4><p>Seçili etkinlik türünün kayıtlarını buradan düzenleyebilirsin.</p></div><div class="admin-event-workspace-actions"><button class="btn goldbtn" type="button" id="newGameEvent">+ Etkinlik ekle</button></div></div><div class="game-events-admin-list" id="gameEventsAdminList">Yükleniyor...</div></section>';
  bindAdminSidebarNavigation(true);
  $("newGameEvent").onclick=()=>gameEventForm(null,section);
  if(section==="special")await loadSpecialDayMediaSettings();
@@ -3067,32 +3067,25 @@ async function refreshGameEventsAdminList(section=$("modal").dataset.gameEventSe
  gameEventsCache=data||[];renderGameEventsAdminList(section);
 }
 function renderSpecialEventsAdminPreview(day){
- const now=turkeyClockParts(),nowSec=now.hour*3600+now.minute*60+now.second;
- const formatClock=seconds=>{const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),sec=seconds%60;return (h?String(h).padStart(2,"0")+":":"")+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")};
+ const now=turkeyClockParts(),nowSec=now.hour*3600+now.minute*60+now.second,displayWeekday=Number(day);
  const selected=gameEventsCache.filter(e=>e.section==="special"&&e.is_active!==false).map(e=>{
-  const hasEnd=e.end_weekday!==null&&e.end_weekday!==undefined&&e.end_weekday!=="";
-  const elapsedDays=hasEnd?(Number(day)-Number(e.weekday)+7)%7:0;
-  const endOffset=hasEnd?(Number(e.end_weekday)-Number(e.weekday)+7)%7:0;
-  if(hasEnd&&elapsedDays>endOffset)return null;
-  if(!hasEnd&&Number(e.weekday)!==Number(day))return null;
-  const start=specialEventStartSeconds(e)-elapsedDays*86400;
-  const end=specialEventEndSeconds(e,specialEventStartSeconds(e))-elapsedDays*86400;
-  return {...e,_start:start,_end:end,_startDayOffset:elapsedDays,_live:nowSec>=start&&nowSec<end,_done:nowSec>=end,_remaining:Math.max(0,start-nowSec),_left:Math.max(0,end-nowSec)};
- }).filter(Boolean).sort((a,b)=>{
-  const priority=e=>e._live?0:e._done?2:1;
-  return priority(a)-priority(b)||(a._live||!a._done?a._start-b._start:b._end-a._end)||Number(a.sort_order||0)-Number(b.sort_order||0);
- });
+  const explicit=e.end_weekday!==null&&e.end_weekday!==undefined&&e.end_weekday!=="";
+  const elapsed=explicit?(displayWeekday-Number(e.weekday)+7)%7:0,endOffset=explicit?(Number(e.end_weekday)-Number(e.weekday)+7)%7:0;
+  if(explicit&&elapsed>endOffset)return null;
+  if(!explicit&&Number(e.weekday)!==displayWeekday)return null;
+  const start=specialEventStartSeconds(e)-elapsed*86400,end=specialEventEndSeconds(e,specialEventStartSeconds(e))-elapsed*86400;
+  const current=displayWeekday===now.weekday?nowSec:(displayWeekday>now.weekday?0:86400);
+  return {...e,_start:start,_end:end,_current:current,_elapsed:elapsed,_live:current>=start&&current<end,_done:current>=end};
+ }).filter(Boolean).sort((a,b)=>{const rank=e=>e._live?0:e._done?2:1;return rank(a)-rank(b)||(a._live||!a._done?a._start-b._start:b._end-a._end)||Number(a.sort_order||0)-Number(b.sort_order||0)});
  const cards=selected.map(e=>{
-  const image=gameEventImageFor(e),bg=image?'--event-bg:url(&quot;'+esc(image)+'&quot;)':'';
-  const cls=e._live?"is-live":e._done?"is-done":"is-next";
-  const status=e._live?"AKTİF":e._done?"BİTTİ":"SIRADA";
-  const progress=e._live?Math.max(0,Math.min(100,((nowSec-e._start)/Math.max(1,e._end-e._start))*100)):0;
-  const startDay=e._startDayOffset>0?GAME_EVENT_DAYS[Number(e.weekday)]+" ":"";
-  const endDay=e.end_weekday!==null&&e.end_weekday!==undefined&&e.end_weekday!==""?GAME_EVENT_DAYS[Number(e.end_weekday)]+" ":"";
+  const image=gameEventImageFor(e)||"",cls=e._live?"is-live":e._done?"is-done":"is-next",status=e._live?"AKTİF":e._done?"BİTTİ":"SIRADA";
+  const progress=e._live?Math.max(0,Math.min(100,((e._current-e._start)/Math.max(1,e._end-e._start))*100)):0;
+  const startDay=e._elapsed>0?GAME_EVENT_DAYS[Number(e.weekday)]+" ":"",endDay=e.end_weekday!==null&&e.end_weekday!==undefined&&e.end_weekday!==""?GAME_EVENT_DAYS[Number(e.end_weekday)]+" ":"";
   const time=startDay+gameEventClockText(e.start_time)+(e.end_time?" – "+endDay+gameEventClockText(e.end_time):"");
-  return '<article data-special-event-id="'+esc(e.id||e.event_name)+'" class="game-event-row '+cls+'" style="'+bg+(e._live?';--special-progress:'+progress+'%':'')+'"><img class="game-event-image" src="'+esc(image)+'" alt="" loading="lazy"><div class="game-event-info"><strong title="'+esc(e.event_title||e.event_name)+'">'+esc(e.event_title||e.event_name)+'</strong><small class="game-event-server">'+esc(e.server||"Ares - Atlas")+'</small><time>'+time+'</time></div><span class="game-event-status">'+status+'</span>'+(e._live?'<div class="special-event-progress" aria-hidden="true"><i style="width:'+progress+'%"></i></div>':'')+'</article>';
+  const bg=image?'--event-bg:url(&quot;'+esc(image)+'&quot;)':"";
+  return '<article class="game-event-row '+cls+'" style="'+bg+(e._live?';--special-progress:'+progress+'%':'')+'"><img class="game-event-image" src="'+esc(image)+'" alt="" loading="lazy"><div class="game-event-info"><strong title="'+esc(e.event_title||e.event_name)+'">'+esc(e.event_title||e.event_name)+'</strong><small class="game-event-server">'+esc(e.server||"Ares - Atlas")+'</small><time>'+time+'</time></div><span class="game-event-status">'+status+'</span>'+(e._live?'<div class="special-event-progress" aria-hidden="true"><i style="width:'+progress+'%"></i></div>':"")+'</article>';
  }).join("");
- return '<section class="game-events-admin-preview"><div class="game-events-admin-preview-head"><strong>Özel Etkinlikler Önizlemesi</strong><small>'+GAME_EVENT_DAYS[day]+' · Sayaçsız görünüm</small></div><div class="game-events-admin-preview-list">'+(cards||'<div class="game-events-empty">Bu gün için planlanmış etkinlik bulunmuyor.</div>')+'</div></section>';
+ return '<section class="game-events-admin-preview"><div class="game-events-admin-preview-head"><strong>Özel Etkinlikler Önizlemesi</strong><small>'+GAME_EVENT_DAYS[displayWeekday]+' · Sayaçsız görünüm</small></div><div class="game-events-admin-preview-list">'+(cards||'<div class="game-events-empty">Bu gün için planlanmış etkinlik bulunmuyor.</div>')+'</div></section>';
 }
 function renderGameEventsAdminList(section=$("modal").dataset.gameEventSection||"weekly"){
  const box=$("gameEventsAdminList");if(!box)return;
@@ -3101,7 +3094,7 @@ function renderGameEventsAdminList(section=$("modal").dataset.gameEventSection||
  const tabs=[1,2,3,4,5,6,0].map(index=>{const day=GAME_EVENT_DAYS[index],count=sectionEvents.filter(e=>Number(e.weekday)===index).length;return '<button type="button" class="game-events-admin-day-tab '+(selected===index?'active':'')+'" data-game-event-day="'+index+'">'+day+'<span>'+count+' etkinlik</span></button>'}).join("");
  const dayEvents=sectionEvents.filter(e=>Number(e.weekday)===selected).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time))||Number(a.sort_order||0)-Number(b.sort_order||0));
  const items=dayEvents.length?dayEvents.map(e=>'<div class="game-events-admin-row"><div><strong>'+esc(e.event_title||e.event_name)+'</strong><small>'+esc(e.event_name)+' · '+String(e.server||"Ares - Atlas").toLocaleUpperCase("tr-TR")+' · '+gameEventClockText(e.start_time)+' – '+(e.end_weekday!==null&&e.end_weekday!==undefined&&e.end_weekday!==''?GAME_EVENT_DAYS[Number(e.end_weekday)]+' '+gameEventClockText(e.end_time):gameEventClockText(e.end_time))+(e.is_active?" · Aktif":" · Gizli")+'</small></div><div class="game-events-admin-actions"><button class="btn" type="button" data-event-edit="'+e.id+'">Düzenle</button><button class="btn" type="button" data-event-delete="'+e.id+'">Sil</button></div></div>').join(""):'<div class="notice">'+GAME_EVENT_DAYS[selected]+' günü için henüz etkinlik eklenmedi.</div>';
- box.innerHTML='<div class="game-events-admin-day-tabs" role="tablist" aria-label="Etkinlik günleri">'+tabs+'</div>'+(section==="special"?specialDayMediaAdminEditor(selected):"")+'<div class="game-events-admin-items">'+items+'</div>';const preview=$("gameEventsAdminPreview");if(preview)preview.innerHTML=section==="special"?renderSpecialEventsAdminPreview(selected):"";
+ box.innerHTML='<div class="game-events-admin-day-tabs" role="tablist" aria-label="Etkinlik günleri">'+tabs+'</div>'+(section==="special"?specialDayMediaAdminEditor(selected):"")+'<div class="game-events-admin-items">'+items+'</div>'+(section==="special"?renderSpecialEventsAdminPreview(selected):"");
  box.onclick=async ev=>{const day=ev.target.closest("[data-game-event-day]"),edit=ev.target.closest("[data-event-edit]"),del=ev.target.closest("[data-event-delete]");if(day){$("modal").dataset.gameEventWeekday=day.dataset.gameEventDay;renderGameEventsAdminList(section);return}if(edit)gameEventForm(gameEventsCache.find(x=>x.id===edit.dataset.eventEdit),section);if(del){const item=gameEventsCache.find(x=>x.id===del.dataset.eventDelete);if(item&&confirm(item.event_name+" etkinliği silinsin mi?")){const {error}=await db.from("nowa_game_events").delete().eq("id",item.id);if(error)toast("Silinemedi: "+error.message);else{await logAdminActivity("delete","Etkinlik",item.event_title||item.event_name,(item.event_title||item.event_name)+" etkinliği silindi.",{section:item.section,weekday:item.weekday});toast("Etkinlik silindi.");await refreshGameEventsAdminList(section);await loadGameEvents()}}}};
  box.onchange=async ev=>{
   const toggle=ev.target.closest("[data-special-download-visible]");
