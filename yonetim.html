@@ -470,9 +470,10 @@ header .menu-dropdown{z-index:40}
 .game-events-admin-preview-head small{color:#9aa5b4;font-size:11px}
 .game-events-admin-preview-list{display:flex;flex-direction:column;gap:9px}
 .game-events-admin-preview .game-event-row{gap:10px;padding:10px 11px;border:1px solid #454550;border-radius:15px;background-color:#2b2a36}
-.game-events-admin-preview .game-event-row.is-live{border:1px solid #35f58a;background-color:#173d31;box-shadow:inset 3px 0 #45ff8e}
-.game-events-admin-preview .game-event-row.is-next{border:1px solid #f0a33d;background-color:#3b2b1c;box-shadow:inset 3px 0 #ffb347}
-.game-events-admin-preview .game-event-row.is-done{opacity:.72;background-color:#24232d}
+.game-events-admin-preview .game-event-row,
+.game-events-admin-preview .game-event-row.is-live,
+.game-events-admin-preview .game-event-row.is-next,
+.game-events-admin-preview .game-event-row.is-done{border:1px solid #f0a33d;background-color:#3b2b1c;box-shadow:inset 3px 0 #ffb347;opacity:1}
 .game-events-admin-preview .game-event-info{gap:4px}
 .game-events-admin-preview .game-event-info strong{overflow:hidden;color:#fff;font-size:15px;font-weight:950;line-height:normal;text-overflow:ellipsis;white-space:nowrap}
 .game-events-admin-preview .game-event-server{color:#e8c879;font-size:10px;font-weight:900;letter-spacing:.35px;line-height:1.2;text-transform:uppercase}
@@ -480,9 +481,7 @@ header .menu-dropdown{z-index:40}
 .game-events-admin-preview .game-event-status{flex:none;min-width:max-content;padding:6px 9px;border-radius:8px;background:#454550;color:#c9c7d2;font-size:12px;font-weight:950;white-space:nowrap}
 .game-events-admin-preview .game-event-row.is-live .game-event-status{background:#193222;color:#3ecf5a}
 .game-events-admin-preview .game-event-row.is-next .game-event-status{background:#6b4b25;color:#ffcf7b}
-.game-events-admin-preview .special-event-progress{position:absolute;left:78px;right:11px;bottom:9px;height:4px;overflow:hidden;border-radius:5px;background:#565562;pointer-events:none}
-.game-events-admin-preview .special-event-progress i{display:block;height:100%;border-radius:5px;background:#35f58a}
-@media(max-width:700px){#gameEventsAdminPreview{margin-top:14px}.game-events-admin-preview{padding:10px}.game-events-admin-preview .game-event-row{gap:9px;padding:9px}.game-events-admin-preview .game-event-image{width:52px;height:52px;flex-basis:52px}.game-events-admin-preview .special-event-progress{left:70px;right:9px;bottom:8px}}
+@media(max-width:700px){#gameEventsAdminPreview{margin-top:14px}.game-events-admin-preview{padding:10px}.game-events-admin-preview .game-event-row{gap:9px;padding:9px}.game-events-admin-preview .game-event-image{width:52px;height:52px;flex-basis:52px}}
 
 .game-events-admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .game-events-admin-row small{display:block;color:var(--muted);font-size:11px}
@@ -3291,26 +3290,18 @@ async function refreshGameEventsAdminList(section=$("modal").dataset.gameEventSe
  gameEventsCache=data||[];renderGameEventsAdminList(section);
 }
 function renderSpecialEventsAdminPreview(day){
- const now=turkeyClockParts(),nowSec=now.hour*3600+now.minute*60+now.second,displayWeekday=Number(day);
- const daysForward=(displayWeekday-now.weekday+7)%7;
- // Yönetim önizlemesinde yalnızca seçilen güne başlangıcı tanımlanmış
- // etkinlikleri göster. Gece yarısını aşan etkinlik de kendi başlangıç
- // gününün sekmesinde kalır; diğer günlerin sekmelerinde tekrarlanmaz.
- const selected=gameEventsCache.filter(e=>e.section==="special"&&e.is_active!==false&&Number(e.weekday)===displayWeekday).map(e=>{
-  const start=specialEventStartSeconds(e),end=specialEventEndSeconds(e,start);
-  const current=daysForward===0?nowSec:daysForward<=3?0:86400;
-  return {...e,_start:start,_end:end,_current:current,_elapsed:0,_live:current>=start&&current<end,_done:current>=end,_next:current<start};
- }).sort((a,b)=>{
-  const rank=e=>e._live?0:e._next?1:2;
-  return rank(a)-rank(b)||(a._start-b._start)||Number(a.sort_order||0)-Number(b.sort_order||0);
+ const displayWeekday=Number(day);
+ // Önizlemede yalnızca seçili güne ait etkinlikler gösterilir.
+ const selected=gameEventsCache.filter(e=>e.section==="special"&&e.is_active!==false&&Number(e.weekday)===displayWeekday).sort((a,b)=>{
+  const startA=specialEventStartSeconds(a),startB=specialEventStartSeconds(b);
+  return startA-startB||Number(a.sort_order||0)-Number(b.sort_order||0);
  });
  const cards=selected.map(e=>{
-  const image=gameEventImageFor(e)||"",cls=e._live?"is-live":e._done?"is-done":"is-next";
-  const progress=e._live?Math.max(0,Math.min(100,((e._current-e._start)/Math.max(1,e._end-e._start))*100)):0;
+  const image=gameEventImageFor(e)||"";
   const endDay=e.end_weekday!==null&&e.end_weekday!==undefined&&e.end_weekday!==""?GAME_EVENT_DAYS[Number(e.end_weekday)]+" ":"";
   const time=gameEventClockText(e.start_time)+(e.end_time?" – "+endDay+gameEventClockText(e.end_time):"");
   const bg=image?'--event-bg:url(&quot;'+esc(image)+'&quot;)':"";
-  return '<article class="game-event-row '+cls+'" style="'+bg+(e._live?';--special-progress:'+progress+'%':'')+'"><img class="game-event-image" src="'+esc(image)+'" alt="" loading="lazy"><div class="game-event-info"><strong title="'+esc(e.event_title||e.event_name)+'">'+esc(e.event_title||e.event_name)+'</strong><small class="game-event-server">'+esc(e.server||"Ares - Atlas")+'</small><time>'+time+'</time></div>'+(e._live?'<div class="special-event-progress" aria-hidden="true"><i style="width:'+progress+'%"></i></div>':"")+'</article>';
+  return '<article class="game-event-row is-next" style="'+bg+'"><img class="game-event-image" src="'+esc(image)+'" alt="" loading="lazy"><div class="game-event-info"><strong title="'+esc(e.event_title||e.event_name)+'">'+esc(e.event_title||e.event_name)+'</strong><small class="game-event-server">'+esc(e.server||"Ares - Atlas")+'</small><time>'+time+'</time></div></article>';
  }).join("");
  return '<section class="game-events-admin-preview"><div class="game-events-admin-preview-head"><strong>Özel Etkinlikler Önizlemesi</strong><small>'+GAME_EVENT_DAYS[displayWeekday]+' · Sayaçsız görünüm</small></div><div class="game-events-admin-preview-list">'+(cards||'<div class="game-events-empty">Bu gün için planlanmış etkinlik bulunmuyor.</div>')+'</div></section>';
 }
